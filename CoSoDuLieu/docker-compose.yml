@@ -1,0 +1,65 @@
+# Chạy CSDL + kho S3 (RustFS) cho cả nhóm:   cd CoSoDuLieu  &&  docker compose up -d
+# Nạp lại dữ liệu mẫu từ đầu:       docker compose down -v  &&  docker compose up -d
+name: cgv-rap-chieu-phim
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: cgv-postgres
+    environment:
+      POSTGRES_DB: ${PG_DB:-cgv}
+      POSTGRES_USER: ${PG_USER:-cgv}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-cgv_dev_2026}
+      TZ: Asia/Ho_Chi_Minh
+      PGTZ: Asia/Ho_Chi_Minh
+    command: ["postgres", "-c", "timezone=Asia/Ho_Chi_Minh"]
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Chạy theo thứ tự tên file ở lần khởi tạo đầu tiên (volume trống)
+      - ./01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./02_nghiep_vu.sql:/docker-entrypoint-initdb.d/02_nghiep_vu.sql:ro
+      - ./03_du_lieu_mau.sql:/docker-entrypoint-initdb.d/03_du_lieu_mau.sql:ro
+      - ./kiem-thu:/kiem-thu:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-cgv} -d ${PG_DB:-cgv}"]
+      interval: 5s
+      retries: 20
+
+  # Kho lưu trữ đối tượng chuẩn S3 (RustFS, image chính chủ rustfs/rustfs)
+  rustfs:
+    image: ${RUSTFS_IMAGE:-rustfs/rustfs:latest}
+    container_name: cgv-rustfs
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-cgvadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-cgv_s3_2026}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "${S3_PORT:-9000}:9000"              # S3 API
+      - "${S3_CONSOLE_PORT:-9001}:9001"      # giao diện quản trị http://localhost:9001
+    volumes:
+      - s3data:/data                         # volume có tên, không cần chown như khi bind thư mục
+
+  # Tạo bucket và đẩy ảnh poster/combo có sẵn trong GiaoDien/assets/images lên kho S3 (chạy 1 lần rồi thoát)
+  s3-init:
+    image: ${AWSCLI_IMAGE:-amazon/aws-cli:latest}
+    container_name: cgv-s3-init
+    depends_on:
+      - rustfs
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-cgvadmin}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-cgv_s3_2026}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_ENDPOINT: http://rustfs:9000
+    volumes:
+      - ./kho-s3/khoi_tao_kho_s3.sh:/khoi_tao_kho_s3.sh:ro
+      - ${THU_MUC_ANH:-../GiaoDien/assets/images}:/anh:ro
+    entrypoint: ["sh", "/khoi_tao_kho_s3.sh"]
+
+volumes:
+  pgdata:
+  s3data:

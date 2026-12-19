@@ -64,7 +64,7 @@
 
         <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">
           <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
-          <span>Số liệu khớp hệ thống</span>
+          <span id="hdr-status">Số liệu khớp hệ thống</span>
         </span>
       </header>
 
@@ -113,7 +113,7 @@
               </span>
             </div>
             <span id="shift-diff" class="font-mono text-headline-md text-success tabular-nums" data-design-text-token="headline-md">0đ</span>
-            <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Khớp 100% sổ quầy</span>
+            <span id="diff-sub" class="font-label text-label-sm text-success" data-design-text-token="label-sm">Khớp 100% sổ quầy</span>
           </article>
         </section>
 
@@ -182,27 +182,41 @@
 
           <!-- Right 5 Cols: Handover Checklist & Sign-off -->
           <div class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Biên bản bàn giao ca tối</h2>
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Xác nhận kết ca</h2>
 
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
-                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
-                <span class="font-body text-body-md text-light-on-surface">Đã kiểm đếm tiền mặt &amp; niêm phong két</span>
-              </label>
-              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
-                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
-                <span class="font-body text-body-md text-light-on-surface">Đã kết toán máy quẹt thẻ POS cuối ca</span>
-              </label>
-              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
-                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
-                <span class="font-body text-body-md text-light-on-surface">Đã bổ sung giấy in vé &amp; tem bắp nước</span>
-              </label>
-            </div>
+            <dl class="flex flex-col gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-light-on-surface-variant">Vé bán trong ca (hệ thống)</dt>
+                <dd class="font-mono text-mono-md text-light-on-surface tabular-nums">112 vé</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-light-on-surface-variant">Tiền mặt theo hệ thống</dt>
+                <dd class="font-mono text-mono-md text-light-on-surface tabular-nums">6.240.000đ</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-md text-light-on-surface-variant">Tiền mặt kiểm đếm</dt>
+                <dd id="sum-counted" class="font-mono text-mono-md text-light-on-surface tabular-nums">6.240.000đ</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                <dt class="font-label text-label-lg text-light-on-surface">Chênh lệch</dt>
+                <dd id="sum-diff" class="font-mono text-mono-md text-success tabular-nums">0đ</dd>
+              </div>
+            </dl>
+
+            <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+              <input id="match-check" type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Tiền thực tế khớp với số liệu hệ thống</span>
+            </label>
 
             <div class="flex flex-col gap-1.5">
-              <label for="shift-note" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ghi chú bàn giao ca sau</label>
-              <textarea id="shift-note" rows="3" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md p-gutter-sm focus:border-light-primary focus:ring-light-primary">Đã báo kho bổ sung thêm bắp Caramel cho suất tối 20:45. Máy in vé quầy 02 hoạt động ổn định.</textarea>
+              <label for="shift-note" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ghi chú chênh lệch (nếu có)</label>
+              <textarea id="shift-note" rows="3" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md p-gutter-sm focus:border-light-primary focus:ring-light-primary" placeholder="VD: thiếu 20.000đ do trả nhầm tiền thừa cho khách lúc 19:10"></textarea>
             </div>
+
+            <p id="shift-error" class="hidden rounded border border-light-error bg-light-error-container text-light-on-error-container font-body text-body-md p-gutter-sm items-start gap-gutter-xs" role="alert">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+              <span id="shift-error-text"></span>
+            </p>
 
             <button type="button" id="shift-submit-btn" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment_turned_in</span>
@@ -211,6 +225,49 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+
+  <!-- Shift close confirm / result dialog -->
+  <div id="shift-modal" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/60 items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="shift-modal-title">
+    <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+      <div id="modal-confirm" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assignment_turned_in</span>
+          </span>
+          <h2 id="shift-modal-title" class="font-headline text-title-lg text-light-on-surface">Chốt ca chiều 14:00 – 22:00?</h2>
+        </div>
+        <dl class="flex flex-col gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+          <div class="flex justify-between gap-gutter-sm"><dt class="font-body text-body-md text-light-on-surface-variant">Vé bán trong ca</dt><dd class="font-mono text-mono-md text-light-on-surface tabular-nums">112 vé + 48 combo</dd></div>
+          <div class="flex justify-between gap-gutter-sm"><dt class="font-body text-body-md text-light-on-surface-variant">Tổng thu</dt><dd class="font-mono text-mono-md text-light-on-surface tabular-nums">18.450.000đ</dd></div>
+          <div class="flex justify-between gap-gutter-sm"><dt class="font-body text-body-md text-light-on-surface-variant">Tiền mặt kiểm đếm</dt><dd id="m-counted" class="font-mono text-mono-md text-light-on-surface tabular-nums">6.240.000đ</dd></div>
+          <div class="flex justify-between gap-gutter-sm"><dt class="font-body text-body-md text-light-on-surface-variant">Chênh lệch</dt><dd id="m-diff" class="font-mono text-mono-md text-success tabular-nums">0đ</dd></div>
+          <div id="m-note-row" class="hidden flex-col gap-1 pt-gutter-xs border-t border-light-outline-variant"><dt class="font-body text-body-md text-light-on-surface-variant">Ghi chú</dt><dd id="m-note" class="font-body text-body-md text-light-on-surface"></dd></div>
+        </dl>
+        <p class="font-body text-body-md text-light-on-surface-variant">Sau khi chốt, tài khoản ca này không bán vé được nữa và số liệu được gửi vào báo cáo doanh thu của Quản lý rạp.</p>
+        <div class="flex gap-gutter-sm">
+          <button type="button" id="modal-cancel" class="flex-1 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors">Kiểm tra lại</button>
+          <button type="button" id="modal-ok" class="flex-1 h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">Chốt ca</button>
+        </div>
+      </div>
+      <div id="modal-done" class="hidden flex-col items-center text-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success text-light-on-primary">
+          <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">check_circle</span>
+        </span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">Đã kết ca thành công</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Biên bản kết ca <span class="font-mono text-mono-md text-light-primary">KC-1912-Q02-CHIEU</span> đã được lưu. Ca chiều đã đóng, vui lòng đăng xuất để nhân viên ca tối đăng nhập.</p>
+        <button type="button" id="modal-logout" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          Đăng xuất
+        </button>
+      </div>
+      <div id="modal-out" class="hidden flex-col items-center text-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-lg text-light-on-surface-variant" aria-hidden="true">lock</span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">Đã đăng xuất</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Màn hình đăng nhập nhân viên sẽ hiện ở đây cho ca tiếp theo.</p>
+      </div>
     </div>
   </div>
 
@@ -264,11 +321,108 @@
         });
       });
 
-      if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-          submitLabel.textContent = 'Đã xác nhận bàn giao ca ✓';
+      const sumCounted = document.getElementById('sum-counted');
+      const sumDiff = document.getElementById('sum-diff');
+      const matchCheck = document.getElementById('match-check');
+      const noteEl = document.getElementById('shift-note');
+      const errBox = document.getElementById('shift-error');
+      const errText = document.getElementById('shift-error-text');
+      const modal = document.getElementById('shift-modal');
+      let counted = EXPECTED_CASH;
+      let closed = false;
+
+      function syncSummary() {
+        let sum = 0;
+        document.querySelectorAll('.denom-qty').forEach((q) => {
+          sum += parseInt(q.dataset.val, 10) * (parseInt(q.textContent, 10) || 0);
+        });
+        counted = sum;
+        const diff = sum - EXPECTED_CASH;
+        sumCounted.textContent = formatVnd(sum);
+        sumDiff.textContent = formatVnd(diff);
+        sumDiff.className = 'font-mono text-mono-md tabular-nums ' + (diff === 0 ? 'text-success' : 'text-light-error');
+        const sub = document.getElementById('diff-sub');
+        sub.textContent = diff === 0 ? 'Khớp 100% sổ quầy' : (diff < 0 ? 'Thiếu so với sổ quầy' : 'Thừa so với sổ quầy');
+        sub.className = 'font-label text-label-sm ' + (diff === 0 ? 'text-success' : 'text-warning');
+        document.getElementById('hdr-status').textContent = diff === 0 ? 'Số liệu khớp hệ thống' : 'Có chênh lệch, cần ghi chú';
+        matchCheck.checked = diff === 0;
+        matchCheck.disabled = diff !== 0;
+        hideError();
+      }
+
+      function showError(msg) {
+        errText.textContent = msg;
+        errBox.classList.remove('hidden');
+        errBox.classList.add('flex');
+      }
+      function hideError() {
+        errBox.classList.add('hidden');
+        errBox.classList.remove('flex');
+      }
+
+      function setPanel(id) {
+        ['modal-confirm', 'modal-done', 'modal-out'].forEach((pid) => {
+          const el = document.getElementById(pid);
+          const on = pid === id;
+          el.classList.toggle('hidden', !on);
+          el.classList.toggle('flex', on);
         });
       }
+      function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.querySelectorAll('.denom-plus, .denom-minus').forEach((btn) => {
+        btn.addEventListener('click', syncSummary);
+      });
+      matchCheck.addEventListener('change', hideError);
+      noteEl.addEventListener('input', hideError);
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          if (closed) return;
+          const diff = counted - EXPECTED_CASH;
+          const note = noteEl.value.trim();
+          if (diff !== 0 && !note) {
+            showError('Tiền kiểm đếm lệch ' + formatVnd(diff) + ' so với hệ thống. Vui lòng ghi rõ lý do chênh lệch trước khi chốt ca.');
+            noteEl.focus();
+            return;
+          }
+          if (diff === 0 && !matchCheck.checked) {
+            showError('Vui lòng xác nhận tiền thực tế khớp với số liệu hệ thống.');
+            return;
+          }
+          hideError();
+          document.getElementById('m-counted').textContent = formatVnd(counted);
+          const mDiff = document.getElementById('m-diff');
+          mDiff.textContent = formatVnd(diff);
+          mDiff.className = 'font-mono text-mono-md tabular-nums ' + (diff === 0 ? 'text-success' : 'text-light-error');
+          const noteRow = document.getElementById('m-note-row');
+          noteRow.classList.toggle('hidden', !note);
+          noteRow.classList.toggle('flex', !!note);
+          document.getElementById('m-note').textContent = note;
+          setPanel('modal-confirm');
+          openModal();
+        });
+      }
+
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-ok').addEventListener('click', () => {
+        closed = true;
+        submitLabel.textContent = 'Ca đã kết thúc';
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        document.querySelectorAll('.denom-plus, .denom-minus').forEach((b) => { b.disabled = true; });
+        noteEl.readOnly = true;
+        matchCheck.disabled = true;
+        setPanel('modal-done');
+      });
+      document.getElementById('modal-logout').addEventListener('click', () => setPanel('modal-out'));
     })();
   </script>
 
