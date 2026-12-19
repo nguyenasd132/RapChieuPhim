@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ca trực &amp; Bàn giao — XiTrum Staff</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Staff Sidebar Shell -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">schedule</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-primary leading-none truncate" data-design-text-token="title-lg">XiTrum Staff</span>
+            <span class="font-label text-label-sm text-accent leading-none mt-1 truncate" data-design-text-token="label-sm">Cổng nhân viên rạp</span>
+          </div>
+        </div>
+
+        <nav aria-label="Điều hướng nhân viên" class="flex flex-col gap-1">
+          <a href="ban-ve-pos.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">point_of_sale</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Bán vé tại quầy</span>
+          </a>
+          <a href="#ca-truc" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Ca trực &amp; Bàn giao</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">
+          TH
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Lê Thu Hà</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">NV Bán vé • Quầy 02 • Q.1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
+            Ca trực &amp; Bàn giao két tiền
+          </h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">
+            XiTrum Quận 1 • Quầy số 02 • Ca chiều 14:00 – 22:00
+          </span>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
+          <span>Số liệu khớp hệ thống</span>
+        </span>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl max-w-7xl w-full mx-auto">
+
+        <!-- 4 KPI Cards -->
+        <section aria-label="Tổng kết ca trực" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tổng thu trong ca</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">18.450.000đ</span>
+            <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">112 vé + 48 combo</span>
+          </article>
+
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tiền mặt tại két</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">6.240.000đ</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Gồm 1.000.000đ tiền lẻ đầu ca</span>
+          </article>
+
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">QR &amp; Quẹt thẻ POS</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">12.210.000đ</span>
+            <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Đã đối soát ngân hàng</span>
+          </article>
+
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Chênh lệch kiểm kê</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-success flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">balance</span>
+              </span>
+            </div>
+            <span id="shift-diff" class="font-mono text-headline-md text-success tabular-nums" data-design-text-token="headline-md">0đ</span>
+            <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Khớp 100% sổ quầy</span>
+          </article>
+        </section>
+
+        <!-- 12-Col Cash Count & Handover Checklist -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left 7 Cols: Cash Denomination Counter -->
+          <div class="lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Bảng kê kiểm đếm tiền mặt</h2>
+              <span id="cash-counted-total" class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">6.240.000đ</span>
+            </div>
+
+            <div class="divide-y divide-light-outline-variant">
+              <div class="py-2.5 flex items-center justify-between gap-gutter-md">
+                <span class="font-mono text-label-lg text-light-on-surface tabular-nums w-28">500.000đ</span>
+                <div class="inline-flex items-center gap-2">
+                  <button type="button" class="denom-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm tờ 500k"><span class="material-symbols-outlined text-body-lg">remove</span></button>
+                  <span data-val="500000" class="denom-qty w-8 text-center font-mono text-label-lg tabular-nums">8</span>
+                  <button type="button" class="denom-plus w-8 h-8 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng tờ 500k"><span class="material-symbols-outlined text-body-lg">add</span></button>
+                </div>
+                <span class="denom-sub font-mono text-label-lg text-light-on-surface tabular-nums w-28 text-right">4.000.000đ</span>
+              </div>
+
+              <div class="py-2.5 flex items-center justify-between gap-gutter-md">
+                <span class="font-mono text-label-lg text-light-on-surface tabular-nums w-28">200.000đ</span>
+                <div class="inline-flex items-center gap-2">
+                  <button type="button" class="denom-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm tờ 200k"><span class="material-symbols-outlined text-body-lg">remove</span></button>
+                  <span data-val="200000" class="denom-qty w-8 text-center font-mono text-label-lg tabular-nums">7</span>
+                  <button type="button" class="denom-plus w-8 h-8 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng tờ 200k"><span class="material-symbols-outlined text-body-lg">add</span></button>
+                </div>
+                <span class="denom-sub font-mono text-label-lg text-light-on-surface tabular-nums w-28 text-right">1.400.000đ</span>
+              </div>
+
+              <div class="py-2.5 flex items-center justify-between gap-gutter-md">
+                <span class="font-mono text-label-lg text-light-on-surface tabular-nums w-28">100.000đ</span>
+                <div class="inline-flex items-center gap-2">
+                  <button type="button" class="denom-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm tờ 100k"><span class="material-symbols-outlined text-body-lg">remove</span></button>
+                  <span data-val="100000" class="denom-qty w-8 text-center font-mono text-label-lg tabular-nums">6</span>
+                  <button type="button" class="denom-plus w-8 h-8 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng tờ 100k"><span class="material-symbols-outlined text-body-lg">add</span></button>
+                </div>
+                <span class="denom-sub font-mono text-label-lg text-light-on-surface tabular-nums w-28 text-right">600.000đ</span>
+              </div>
+
+              <div class="py-2.5 flex items-center justify-between gap-gutter-md">
+                <span class="font-mono text-label-lg text-light-on-surface tabular-nums w-28">50.000đ</span>
+                <div class="inline-flex items-center gap-2">
+                  <button type="button" class="denom-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm tờ 50k"><span class="material-symbols-outlined text-body-lg">remove</span></button>
+                  <span data-val="50000" class="denom-qty w-8 text-center font-mono text-label-lg tabular-nums">4</span>
+                  <button type="button" class="denom-plus w-8 h-8 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng tờ 50k"><span class="material-symbols-outlined text-body-lg">add</span></button>
+                </div>
+                <span class="denom-sub font-mono text-label-lg text-light-on-surface tabular-nums w-28 text-right">200.000đ</span>
+              </div>
+
+              <div class="py-2.5 flex items-center justify-between gap-gutter-md">
+                <span class="font-mono text-label-lg text-light-on-surface tabular-nums w-28">20.000đ</span>
+                <div class="inline-flex items-center gap-2">
+                  <button type="button" class="denom-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm tờ 20k"><span class="material-symbols-outlined text-body-lg">remove</span></button>
+                  <span data-val="20000" class="denom-qty w-8 text-center font-mono text-label-lg tabular-nums">2</span>
+                  <button type="button" class="denom-plus w-8 h-8 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng tờ 20k"><span class="material-symbols-outlined text-body-lg">add</span></button>
+                </div>
+                <span class="denom-sub font-mono text-label-lg text-light-on-surface tabular-nums w-28 text-right">40.000đ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Handover Checklist & Sign-off -->
+          <div class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Biên bản bàn giao ca tối</h2>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-md text-light-on-surface">Đã kiểm đếm tiền mặt &amp; niêm phong két</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-md text-light-on-surface">Đã kết toán máy quẹt thẻ POS cuối ca</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-md text-light-on-surface">Đã bổ sung giấy in vé &amp; tem bắp nước</span>
+              </label>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="shift-note" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ghi chú bàn giao ca sau</label>
+              <textarea id="shift-note" rows="3" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md p-gutter-sm focus:border-light-primary focus:ring-light-primary">Đã báo kho bổ sung thêm bắp Caramel cho suất tối 20:45. Máy in vé quầy 02 hoạt động ổn định.</textarea>
+            </div>
+
+            <button type="button" id="shift-submit-btn" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment_turned_in</span>
+              <span id="shift-submit-label" data-design-text-token="label-lg">Xác nhận kết ca &amp; Bàn giao</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const EXPECTED_CASH = 6240000;
+      const totalEl = document.getElementById('cash-counted-total');
+      const diffEl = document.getElementById('shift-diff');
+      const submitBtn = document.getElementById('shift-submit-btn');
+      const submitLabel = document.getElementById('shift-submit-label');
+
+      function formatVnd(n) {
+        const sign = n < 0 ? '-' : '';
+        return sign + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+      }
+
+      function recalc() {
+        let sum = 0;
+        document.querySelectorAll('.denom-qty').forEach((qtyEl) => {
+          const val = parseInt(qtyEl.dataset.val, 10);
+          const count = parseInt(qtyEl.textContent, 10) || 0;
+          const sub = val * count;
+          sum += sub;
+          const row = qtyEl.closest('.py-2\\.5');
+          if (row) row.querySelector('.denom-sub').textContent = formatVnd(sub);
+        });
+        totalEl.textContent = formatVnd(sum);
+        const diff = sum - EXPECTED_CASH;
+        diffEl.textContent = formatVnd(diff);
+        diffEl.className = diff === 0
+          ? 'font-mono text-headline-md text-success tabular-nums'
+          : 'font-mono text-headline-md text-warning tabular-nums';
+      }
+
+      document.querySelectorAll('.denom-plus').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qtyEl = btn.parentElement.querySelector('.denom-qty');
+          qtyEl.textContent = String((parseInt(qtyEl.textContent, 10) || 0) + 1);
+          recalc();
+        });
+      });
+
+      document.querySelectorAll('.denom-minus').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qtyEl = btn.parentElement.querySelector('.denom-qty');
+          const cur = parseInt(qtyEl.textContent, 10) || 0;
+          if (cur > 0) {
+            qtyEl.textContent = String(cur - 1);
+            recalc();
+          }
+        });
+      });
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          submitLabel.textContent = 'Đã xác nhận bàn giao ca ✓';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

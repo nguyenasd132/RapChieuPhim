@@ -52,14 +52,18 @@
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
             <span class="font-label text-label-lg" data-design-text-token="label-lg">Mã khuyến mãi</span>
           </a>
+          <a href="khieu-nai.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Khiếu nại &amp; Hoàn vé</span>
+          </a>
         </nav>
       </div>
 
       <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
-        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">MA</div>
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">TN</div>
         <div class="flex flex-col min-w-0">
-          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Nguyễn Minh Anh</span>
-          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quản lý cụm rạp Q.1</span>
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Dương Trung Nguyên</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quản lý rạp XiTrum Quận 1</span>
         </div>
       </div>
     </aside>
@@ -69,41 +73,137 @@
       <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <div class="flex flex-col min-w-0">
           <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Báo cáo doanh thu &amp; Tra cứu vé</h1>
-          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Đối soát giao dịch trực tuyến và trạng thái soát vé tại cổng</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Thống kê doanh thu, lượng vé và tỷ lệ lấp đầy theo rạp phụ trách (UC07)</span>
         </div>
 
-        <select aria-label="Khoảng thời gian" class="shrink-0 rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs pr-8 focus:border-light-primary focus:ring-light-primary">
-          <option>Hôm nay • 03/12/2026</option>
-          <option>7 ngày gần nhất</option>
-          <option>Tháng 12/2026</option>
-        </select>
+        <button type="button" class="shrink-0 h-10 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg inline-flex items-center gap-gutter-xs transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          Xuất báo cáo (.xlsx)
+        </button>
       </header>
 
       <main class="flex-1 p-gutter-lg md:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
 
-        <!-- 3 Revenue Summary Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <!-- Report Filter Bar (UC07 - tham số đầu vào) -->
+        <section aria-label="Bộ lọc báo cáo" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Tham số báo cáo</h2>
+            <div class="inline-flex flex-wrap gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" aria-label="Khoảng nhanh">
+              <button type="button" data-range="today" class="range-btn px-gutter-md py-1 rounded-full font-label text-label-sm">Hôm nay</button>
+              <button type="button" data-range="3d" class="range-btn px-gutter-md py-1 rounded-full font-label text-label-sm">3 ngày</button>
+              <button type="button" data-range="month" class="range-btn px-gutter-md py-1 rounded-full font-label text-label-sm">Tháng 12</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-end">
+            <label class="flex flex-col gap-1 lg:col-span-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Từ ngày</span>
+              <input id="f-from" type="date" value="2026-12-01" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-xs focus:border-light-primary focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1 lg:col-span-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Đến ngày</span>
+              <input id="f-to" type="date" value="2026-12-03" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-xs focus:border-light-primary focus:ring-light-primary">
+            </label>
+            <label class="flex flex-col gap-1 lg:col-span-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Rạp</span>
+              <span class="h-[38px] rounded border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant font-label text-label-lg px-gutter-sm inline-flex items-center gap-gutter-xs" title="Quản lý rạp chỉ xem được rạp được phân công">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">lock</span>
+                XiTrum Quận 1
+              </span>
+            </label>
+            <label class="flex flex-col gap-1 lg:col-span-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Phim</span>
+              <select id="f-film" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs focus:border-light-primary focus:ring-light-primary">
+                <option value="all">Tất cả phim</option>
+                <option value="htc">Biên Niên Sử Hành Tinh Cát</option>
+                <option value="mmdm">Mật Mã Đêm Mưa</option>
+                <option value="mdhn">Mùa Đông Hà Nội 1946</option>
+                <option value="kvdl">Khu Vườn Đèn Lồng</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 lg:col-span-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Định dạng</span>
+              <select id="f-fmt" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs focus:border-light-primary focus:ring-light-primary">
+                <option value="all">Tất cả định dạng</option>
+                <option>IMAX 2D</option>
+                <option>2D Phụ đề</option>
+                <option>2D Lồng tiếng</option>
+              </select>
+            </label>
+            <button id="f-run" type="button" class="h-[38px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors lg:col-span-1">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">query_stats</span>
+              Lập báo cáo
+            </button>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant inline-flex items-start gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-info shrink-0" aria-hidden="true">info</span>
+            Chỉ tính các đơn ở trạng thái Đã thanh toán hoặc Đã hoàn tiền hợp lệ. Đơn chưa thanh toán hoặc hết hạn giữ ghế không được cộng vào báo cáo.
+          </p>
+        </section>
+
+        <!-- Summary Cards (tính theo bộ lọc) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
           <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Tổng doanh thu vé (Hôm nay)</span>
-            <span class="font-mono text-headline-md text-light-primary tabular-nums">184.650.000đ</span>
-            <span class="font-label text-label-sm text-success">MoMo 52% • ZaloPay 31% • Thẻ 17%</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Doanh thu thuần</span>
+            <span id="k-net" class="font-mono text-headline-md text-light-primary tabular-nums">0đ</span>
+            <span id="k-range" class="font-label text-label-sm text-light-on-surface-variant">01/12 – 03/12/2026</span>
           </article>
           <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Vé đã phát hành</span>
-            <span class="font-mono text-headline-md text-light-on-surface tabular-nums">1.428 vé</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant">Đã soát mã QR tại cổng: 914 vé</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Vé bán được</span>
+            <span id="k-tickets" class="font-mono text-headline-md text-light-on-surface tabular-nums">0 vé</span>
+            <span id="k-shows" class="font-label text-label-sm text-light-on-surface-variant">0 suất chiếu</span>
           </article>
           <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Giá trị trung bình / đơn</span>
-            <span class="font-mono text-headline-md text-light-on-surface tabular-nums">295.000đ</span>
-            <span class="font-label text-label-sm text-light-primary">Trung bình 2,1 ghế / đơn đặt</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tỷ lệ lấp đầy ghế</span>
+            <span id="k-fill" class="font-mono text-headline-md text-light-on-surface tabular-nums">0%</span>
+            <div class="h-2 rounded-full bg-light-surface-container overflow-hidden"><div id="k-fill-bar" class="h-full bg-light-primary rounded-full" style="width:0%"></div></div>
           </article>
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Giảm giá &amp; Hoàn tiền</span>
+            <span id="k-deduct" class="font-mono text-headline-md text-warning tabular-nums">0đ</span>
+            <span id="k-deduct-sub" class="font-label text-label-sm text-light-on-surface-variant">Giảm 0đ • Hoàn 0đ</span>
+          </article>
+        </section>
+
+        <!-- UC07 Report Table -->
+        <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+          <div class="p-gutter-lg border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-col">
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Báo cáo doanh thu &amp; lượng vé</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Rạp XiTrum Quận 1 • Sắp xếp giảm dần theo doanh thu thuần</span>
+            </div>
+            <div class="inline-flex gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" aria-label="Gom nhóm">
+              <button type="button" data-group="film" class="group-btn px-gutter-md py-1 rounded-full font-label text-label-sm">Theo phim</button>
+              <button type="button" data-group="day" class="group-btn px-gutter-md py-1 rounded-full font-label text-label-sm">Theo ngày chiếu</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <th id="col-key" class="py-gutter-sm px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase whitespace-nowrap">Tên phim</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">Số suất</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">Vé bán</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase whitespace-nowrap">Lấp đầy</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">DT vé</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">DT combo</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">Giảm giá</th>
+                  <th class="py-gutter-sm px-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">Hoàn tiền</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase text-right whitespace-nowrap">DT thuần</th>
+                </tr>
+              </thead>
+              <tbody id="report-body" class="divide-y divide-light-outline-variant"></tbody>
+              <tfoot>
+                <tr id="report-total" class="bg-light-surface-container-low border-t-2 border-light-outline-variant"></tr>
+              </tfoot>
+            </table>
+          </div>
+          <div id="report-empty" class="hidden p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant">Không có dữ liệu phù hợp với bộ lọc.</div>
         </section>
 
         <!-- Ticket Transactions Table -->
         <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
           <div class="p-gutter-lg border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
-            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Giao dịch đặt vé gần đây</h2>
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Tra cứu giao dịch đặt vé</h2>
             <input type="search" placeholder="Tìm mã vé (VD: XT-2026) hoặc SĐT..." aria-label="Tìm mã vé" class="w-full sm:w-72 rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-light-primary">
           </div>
 
@@ -163,6 +263,17 @@
                     <span class="inline-block whitespace-nowrap px-gutter-sm py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Đã soát cổng</span>
                   </td>
                 </tr>
+
+                <tr class="hover:bg-light-surface-container-low transition-colors">
+                  <td class="py-gutter-md px-gutter-lg font-mono text-mono-md text-light-primary tabular-nums whitespace-nowrap">XT-2026-8790</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface">Biên Niên Sử Hành Tinh Cát • 21:30</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap">E07</td>
+                  <td class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface whitespace-nowrap">Ví MoMo</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">-145.000đ</td>
+                  <td class="py-gutter-md px-gutter-lg whitespace-nowrap">
+                    <span class="inline-block whitespace-nowrap px-gutter-sm py-1 rounded-full bg-light-surface-container-high text-warning font-label text-label-sm">Đã hoàn tiền</span>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -172,4 +283,146 @@
   </div>
 
 
+  <script>
+    (function () {
+      // Dữ liệu mẫu: [mã phim, tên phim, định dạng, ngày chiếu, số suất, ghế/suất, vé bán, DT vé, DT combo, giảm giá, hoàn tiền]
+      var DATA = [["htc","Biên Niên Sử Hành Tinh Cát","IMAX 2D","2026-12-01",9,120,857,135690000,28935000,3840000,740000],["htc","Biên Niên Sử Hành Tinh Cát","IMAX 2D","2026-12-02",9,120,914,144735000,30865000,4095000,790000],["htc","Biên Niên Sử Hành Tinh Cát","IMAX 2D","2026-12-03",9,120,1085,171875000,36650000,4865000,935000],["mmdm","Mật Mã Đêm Mưa","2D Phụ đề","2026-12-01",9,100,616,52325000,12415000,1540000,255000],["mmdm","Mật Mã Đêm Mưa","2D Phụ đề","2026-12-02",9,100,657,55815000,13240000,1645000,275000],["mmdm","Mật Mã Đêm Mưa","2D Phụ đề","2026-12-03",9,100,779,66280000,15725000,1955000,325000],["mdhn","Mùa Đông Hà Nội 1946","2D Phụ đề","2026-12-01",9,90,510,43375000,8690000,1275000,355000],["mdhn","Mùa Đông Hà Nội 1946","2D Phụ đề","2026-12-02",9,90,544,46265000,9265000,1360000,380000],["mdhn","Mùa Đông Hà Nội 1946","2D Phụ đề","2026-12-03",9,90,647,54945000,11005000,1615000,455000],["kvdl","Khu Vườn Đèn Lồng","2D Lồng tiếng","2026-12-01",9,90,547,41020000,11915000,1080000,0],["kvdl","Khu Vườn Đèn Lồng","2D Lồng tiếng","2026-12-02",9,90,583,43750000,12710000,1150000,0],["kvdl","Khu Vườn Đèn Lồng","2D Lồng tiếng","2026-12-03",9,90,693,51955000,15095000,1370000,0]];
+      var group = 'film';
+      var fromEl = document.getElementById('f-from');
+      var toEl = document.getElementById('f-to');
+      var filmEl = document.getElementById('f-film');
+      var fmtEl = document.getElementById('f-fmt');
+      var body = document.getElementById('report-body');
+      var totalRow = document.getElementById('report-total');
+
+      function vnd(n) { return (n < 0 ? '-' : '') + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+      function num(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+      function pct(a, b) { return b ? (a * 100 / b).toFixed(1).replace('.', ',') + '%' : '0%'; }
+      function dmy(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+      function td(text, cls) {
+        var c = document.createElement('td');
+        c.className = cls; c.textContent = text; return c;
+      }
+      function fillCell(tickets, seats) {
+        var c = document.createElement('td');
+        c.className = 'py-gutter-md px-gutter-sm whitespace-nowrap';
+        var wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-gutter-sm';
+        var bar = document.createElement('div');
+        bar.className = 'w-10 h-1.5 rounded-full bg-light-surface-container overflow-hidden';
+        var fill = document.createElement('div');
+        fill.className = 'h-full rounded-full bg-light-primary';
+        fill.style.width = (seats ? tickets * 100 / seats : 0) + '%';
+        bar.appendChild(fill);
+        var label = document.createElement('span');
+        label.className = 'font-mono text-label-sm text-light-on-surface tabular-nums';
+        label.textContent = pct(tickets, seats);
+        wrap.appendChild(bar); wrap.appendChild(label); c.appendChild(wrap);
+        return c;
+      }
+
+      function render() {
+        var from = fromEl.value, to = toEl.value, film = filmEl.value, fmt = fmtEl.value;
+        var rows = DATA.filter(function (r) {
+          return (!from || r[3] >= from) && (!to || r[3] <= to) &&
+            (film === 'all' || r[0] === film) && (fmt === 'all' || r[2] === fmt);
+        });
+        var groups = {};
+        rows.forEach(function (r) {
+          var key = group === 'film' ? r[1] : r[3];
+          var g = groups[key] || (groups[key] = { key: key, sub: group === 'film' ? r[2] : '', shows: 0, seats: 0, tickets: 0, ve: 0, combo: 0, disc: 0, refund: 0 });
+          g.shows += r[4]; g.seats += r[4] * r[5]; g.tickets += r[6];
+          g.ve += r[7]; g.combo += r[8]; g.disc += r[9]; g.refund += r[10];
+        });
+        var list = Object.keys(groups).map(function (k) {
+          var g = groups[k]; g.net = g.ve + g.combo - g.disc - g.refund; return g;
+        }).sort(function (a, b) { return b.net - a.net; });
+
+        body.innerHTML = '';
+        var T = { shows: 0, seats: 0, tickets: 0, ve: 0, combo: 0, disc: 0, refund: 0, net: 0 };
+        list.forEach(function (g) {
+          Object.keys(T).forEach(function (k) { T[k] += g[k]; });
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-light-surface-container-low transition-colors';
+          var first = document.createElement('td');
+          first.className = 'py-gutter-md px-gutter-md';
+          var name = document.createElement('div');
+          name.className = 'font-body text-body-md text-light-on-surface whitespace-nowrap';
+          name.textContent = group === 'film' ? g.key : dmy(g.key);
+          first.appendChild(name);
+          if (g.sub) {
+            var sub = document.createElement('div');
+            sub.className = 'font-label text-label-sm text-light-on-surface-variant';
+            sub.textContent = g.sub;
+            first.appendChild(sub);
+          }
+          tr.appendChild(first);
+          var m = 'py-gutter-md px-gutter-sm font-mono text-mono-md tabular-nums text-right whitespace-nowrap ';
+          tr.appendChild(td(num(g.shows), m + 'text-light-on-surface'));
+          tr.appendChild(td(num(g.tickets), m + 'text-light-on-surface'));
+          tr.appendChild(fillCell(g.tickets, g.seats));
+          tr.appendChild(td(vnd(g.ve), m + 'text-light-on-surface'));
+          tr.appendChild(td(vnd(g.combo), m + 'text-light-on-surface'));
+          tr.appendChild(td(g.disc ? vnd(-g.disc) : '0đ', m + 'text-warning'));
+          tr.appendChild(td(g.refund ? vnd(-g.refund) : '0đ', m + 'text-warning'));
+          tr.appendChild(td(vnd(g.net), 'py-gutter-md px-gutter-md font-mono text-mono-md tabular-nums text-right whitespace-nowrap text-light-primary'));
+          body.appendChild(tr);
+        });
+
+        totalRow.innerHTML = '';
+        var b = 'py-gutter-md px-gutter-sm font-mono text-mono-md tabular-nums text-right whitespace-nowrap font-bold ';
+        totalRow.appendChild(td('Tổng cộng', 'py-gutter-md px-gutter-md font-headline text-title-md text-light-on-surface'));
+        totalRow.appendChild(td(num(T.shows), b + 'text-light-on-surface'));
+        totalRow.appendChild(td(num(T.tickets), b + 'text-light-on-surface'));
+        totalRow.appendChild(fillCell(T.tickets, T.seats));
+        totalRow.appendChild(td(vnd(T.ve), b + 'text-light-on-surface'));
+        totalRow.appendChild(td(vnd(T.combo), b + 'text-light-on-surface'));
+        totalRow.appendChild(td(T.disc ? vnd(-T.disc) : '0đ', b + 'text-warning'));
+        totalRow.appendChild(td(T.refund ? vnd(-T.refund) : '0đ', b + 'text-warning'));
+        totalRow.appendChild(td(vnd(T.net), 'py-gutter-md px-gutter-md font-mono text-mono-md tabular-nums text-right whitespace-nowrap font-bold text-light-primary'));
+        totalRow.classList.toggle('hidden', list.length === 0);
+        document.getElementById('report-empty').classList.toggle('hidden', list.length > 0);
+
+        document.getElementById('k-net').textContent = vnd(T.net);
+        document.getElementById('k-range').textContent = (from ? dmy(from) : '…') + ' – ' + (to ? dmy(to) : '…');
+        document.getElementById('k-tickets').textContent = num(T.tickets) + ' vé';
+        document.getElementById('k-shows').textContent = num(T.shows) + ' suất chiếu • ' + num(T.seats) + ' ghế mở bán';
+        document.getElementById('k-fill').textContent = pct(T.tickets, T.seats);
+        document.getElementById('k-fill-bar').style.width = (T.seats ? T.tickets * 100 / T.seats : 0) + '%';
+        document.getElementById('k-deduct').textContent = vnd(T.disc + T.refund);
+        document.getElementById('k-deduct-sub').textContent = 'Giảm ' + vnd(T.disc) + ' • Hoàn ' + vnd(T.refund);
+        document.getElementById('col-key').textContent = group === 'film' ? 'Tên phim' : 'Ngày chiếu';
+
+        document.querySelectorAll('.group-btn').forEach(function (btn) {
+          var on = btn.getAttribute('data-group') === group;
+          btn.className = 'group-btn px-gutter-md py-1 rounded-full font-label text-label-sm transition-colors ' +
+            (on ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant hover:text-light-primary');
+        });
+      }
+
+      function setRange(r) {
+        if (r === 'today') { fromEl.value = '2026-12-03'; toEl.value = '2026-12-03'; }
+        else if (r === '3d') { fromEl.value = '2026-12-01'; toEl.value = '2026-12-03'; }
+        else { fromEl.value = '2026-12-01'; toEl.value = '2026-12-31'; }
+        document.querySelectorAll('.range-btn').forEach(function (btn) {
+          var on = btn.getAttribute('data-range') === r;
+          btn.className = 'range-btn px-gutter-md py-1 rounded-full font-label text-label-sm transition-colors ' +
+            (on ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant hover:text-light-primary');
+        });
+        render();
+      }
+
+      document.querySelectorAll('.range-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { setRange(btn.getAttribute('data-range')); });
+      });
+      document.querySelectorAll('.group-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { group = btn.getAttribute('data-group'); render(); });
+      });
+      document.getElementById('f-run').addEventListener('click', render);
+      [filmEl, fmtEl].forEach(function (el) { el.addEventListener('change', render); });
+
+      setRange('3d');
+    })();
+  </script>
 </body></html>

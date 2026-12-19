@@ -213,7 +213,7 @@
         <span id="m-snack-summary" class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Vé 330.000đ + 1 món</span>
         <span id="m-grand-total" class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">445.000đ</span>
       </div>
-      <a href="ve-cua-toi.html" class="shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
+      <a href="thanh-toan.html" id="pay-btn" class="shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
         <span data-design-text-token="label-lg">Thanh toán</span>
       </a>
@@ -353,4 +353,21 @@
   </script>
 
 
+  <script>
+    // Chuyển sang cổng thanh toán, mang theo phương thức, tổng tiền và ưu đãi
+    (function () {
+      var btn = document.getElementById('pay-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var pm = document.querySelector('input[name="m-payment"]:checked');
+        var total = (document.getElementById('m-grand-total').textContent || '').replace(/\D/g, '');
+        var discRow = document.getElementById('m-discount-row');
+        var disc = '0';
+        if (discRow && !discRow.classList.contains('hidden')) {
+          disc = (document.getElementById('m-discount-amount').textContent || '').replace(/\D/g, '') || '0';
+        }
+        btn.href = 'thanh-toan.html?pm=' + encodeURIComponent(pm ? pm.value : 'momo') + '&total=' + total + '&disc=' + disc;
+      });
+    })();
+  </script>
 </body></html>

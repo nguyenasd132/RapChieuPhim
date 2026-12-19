@@ -44,7 +44,7 @@
           <a href="trang-chu.html#phim" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg">Phim đang chiếu</a>
           <a href="trang-chu.html#lich-chieu" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg">Lịch chiếu</a>
           <a href="#ve-cua-toi" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1 whitespace-nowrap" data-design-text-token="label-lg">Vé của tôi</a>
-          <a href="../admin/dashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg">Quản lý rạp</a>
+          <a href="khieu-nai.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg">Hỗ trợ</a>
         </nav>
 
         <div class="flex items-center gap-gutter-sm shrink-0">
@@ -53,7 +53,7 @@
           </button>
 
           <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
-            <span class="font-label text-label-lg" data-design-text-token="label-lg">Minh Anh</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Trung Nguyên</span>
           </button>
         </div>
       </div>
@@ -156,7 +156,7 @@
                 <div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
                   <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Mã đặt vé: XT-2612-8841</span>
                   <div class="flex items-center gap-gutter-sm">
-                    <button data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <button data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary" type="button" data-ticket="XT-2612-8841" class="change-showtime-btn inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
                       <span class="font-label text-label-sm" data-design-text-token="label-sm">Đổi suất</span>
                     </button>
                     <button type="button" class="select-ticket-btn px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change inline-flex items-center gap-1.5">
@@ -221,7 +221,7 @@
                 <div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
                   <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Mã đặt vé: XT-2612-9012</span>
                   <div class="flex items-center gap-gutter-sm">
-                    <button data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <button data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary" type="button" data-ticket="XT-2612-9012" class="change-showtime-btn inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
                       <span class="font-label text-label-sm" data-design-text-token="label-sm">Đổi suất</span>
                     </button>
                     <button type="button" class="select-ticket-btn px-gutter-md py-gutter-sm rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant transition-colors duration-state-change inline-flex items-center gap-1.5">
@@ -295,11 +295,11 @@
               </div>
 
               <div class="pt-gutter-md flex flex-col gap-gutter-sm">
-                <button data-component-id="button-save-ticket" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <button id="save-ticket-btn" data-component-id="button-save-ticket" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
                   <span class="font-label text-label-lg" data-design-text-token="label-lg">Lưu vé về máy</span>
                 </button>
-                <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container/40 transition-colors duration-state-change">
+                <button id="cancel-ticket-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container/40 transition-colors duration-state-change">
                   <span class="font-label text-label-lg" data-design-text-token="label-lg">Yêu cầu huỷ vé</span>
                 </button>
               </div>
@@ -359,12 +359,88 @@
       <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-light-on-surface-variant">
         <span class="font-body text-body-md" data-design-text-token="body-md">© 2026 XiTrum Cinemas. Hệ thống rạp chiếu phim Việt Nam.</span>
         <div class="flex items-center gap-gutter-lg">
-          <a href="#ho-tro" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
+          <a href="khieu-nai.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
           <a href="#dieu-khoan" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Điều khoản</a>
           <a href="#lien-he" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hotline: 1900 6868</a>
         </div>
       </div>
     </footer>
+  </div>
+
+  <!-- Modal: Đổi suất chiếu -->
+  <div id="d-showtime-modal" class="hidden fixed inset-0 z-50 bg-scrim/50 backdrop-blur-sm items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="d-showtime-title">
+    <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl overflow-hidden">
+      <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+        <div>
+          <h3 id="d-showtime-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Đổi suất chiếu</h3>
+          <p id="d-showtime-sub" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Mã vé: XT-2612-8841</p>
+        </div>
+        <button type="button" class="d-close-modal p-1.5 rounded-full hover:bg-light-surface-variant text-light-on-surface-variant" aria-label="Đóng">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Chọn suất chiếu mới cùng ngày (miễn phí đổi trước giờ chiếu 2 tiếng):</p>
+        <label class="flex items-center justify-between p-gutter-md rounded-md border border-light-outline-variant hover:border-light-primary cursor-pointer">
+          <div class="flex items-center gap-gutter-sm">
+            <input type="radio" name="d-new-showtime" value="03/12/2026 • 20:15" class="accent-light-primary" checked>
+            <span class="font-mono text-body-md font-semibold text-light-on-surface tabular-nums">20:15 • Hôm nay (03/12)</span>
+          </div>
+          <span class="font-label text-label-sm text-success">Còn 18 ghế</span>
+        </label>
+        <label class="flex items-center justify-between p-gutter-md rounded-md border border-light-outline-variant hover:border-light-primary cursor-pointer">
+          <div class="flex items-center gap-gutter-sm">
+            <input type="radio" name="d-new-showtime" value="03/12/2026 • 22:30" class="accent-light-primary">
+            <span class="font-mono text-body-md font-semibold text-light-on-surface tabular-nums">22:30 • Hôm nay (03/12)</span>
+          </div>
+          <span class="font-label text-label-sm text-success">Còn 32 ghế</span>
+        </label>
+        <label class="flex items-center justify-between p-gutter-md rounded-md border border-light-outline-variant hover:border-light-primary cursor-pointer">
+          <div class="flex items-center gap-gutter-sm">
+            <input type="radio" name="d-new-showtime" value="04/12/2026 • 18:30" class="accent-light-primary">
+            <span class="font-mono text-body-md font-semibold text-light-on-surface tabular-nums">18:30 • Ngày mai (04/12)</span>
+          </div>
+          <span class="font-label text-label-sm text-success">Còn 45 ghế</span>
+        </label>
+      </div>
+      <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
+        <button type="button" class="d-close-modal px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Huỷ</button>
+        <button id="d-confirm-showtime" type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">Xác nhận đổi suất</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Yêu cầu huỷ vé -->
+  <div id="d-cancel-modal" class="hidden fixed inset-0 z-50 bg-scrim/50 backdrop-blur-sm items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="d-cancel-title">
+    <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-xl overflow-hidden">
+      <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+        <div>
+          <h3 id="d-cancel-title" class="font-headline text-title-lg text-light-error" data-design-text-token="title-lg">Yêu cầu huỷ vé</h3>
+          <p id="d-cancel-sub" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Mã vé: XT-2612-8841</p>
+        </div>
+        <button type="button" class="d-close-modal p-1.5 rounded-full hover:bg-light-surface-variant text-light-on-surface-variant" aria-label="Đóng">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="p-gutter-md rounded-md bg-light-error-container/40 border border-light-error/30 text-light-on-surface">
+          <p class="font-label text-label-md text-light-error">Chính sách hoàn tiền</p>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Huỷ trước giờ chiếu tối thiểu 2 tiếng được hoàn 100% giá trị vé về ví XiTrum hoặc phương thức thanh toán ban đầu trong 24 giờ.</p>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="d-cancel-reason" class="font-label text-label-md text-light-on-surface">Lý do huỷ vé</label>
+          <select id="d-cancel-reason" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface">
+            <option value="Thay đổi lịch trình cá nhân">Thay đổi lịch trình cá nhân</option>
+            <option value="Đặt nhầm suất chiếu / rạp">Đặt nhầm suất chiếu / rạp</option>
+            <option value="Muốn đặt lại hạng ghế khác">Muốn đặt lại hạng ghế khác</option>
+          </select>
+        </div>
+      </div>
+      <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
+        <button type="button" class="d-close-modal px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Giữ lại vé</button>
+        <button id="d-confirm-cancel" type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-error text-light-on-primary font-label text-label-md hover:opacity-90">Xác nhận huỷ &amp; hoàn tiền</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -402,10 +478,12 @@
       const qrDatetime = document.getElementById('qr-datetime');
       const qrSeats = document.getElementById('qr-seats');
       const qrPrice = document.getElementById('qr-price');
+      let activeTicketId = 'XT-2612-8841';
 
       document.querySelectorAll('.ticket-card').forEach((card) => {
         const selectBtn = card.querySelector('.select-ticket-btn');
         selectBtn?.addEventListener('click', () => {
+          activeTicketId = card.dataset.ticketId || activeTicketId;
           document.querySelectorAll('.ticket-card').forEach((c) => {
             c.classList.remove('border-2', 'border-light-primary');
             c.classList.add('border', 'border-light-outline-variant');
@@ -430,6 +508,75 @@
           if (qrSeats) qrSeats.textContent = card.dataset.seats || '';
           if (qrPrice) qrPrice.textContent = card.dataset.price || '';
         });
+      });
+
+      const showtimeModal = document.getElementById('d-showtime-modal');
+      const cancelModal = document.getElementById('d-cancel-modal');
+      const showtimeSub = document.getElementById('d-showtime-sub');
+      const cancelSub = document.getElementById('d-cancel-sub');
+      let targetTicketForModal = activeTicketId;
+
+      function closeModals() {
+        showtimeModal?.classList.add('hidden');
+        showtimeModal?.classList.remove('flex');
+        cancelModal?.classList.add('hidden');
+        cancelModal?.classList.remove('flex');
+      }
+
+      document.querySelectorAll('.d-close-modal').forEach((btn) => {
+        btn.addEventListener('click', closeModals);
+      });
+
+      document.querySelectorAll('.change-showtime-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          targetTicketForModal = btn.dataset.ticket || activeTicketId;
+          if (showtimeSub) showtimeSub.textContent = 'Mã vé: ' + targetTicketForModal;
+          showtimeModal?.classList.remove('hidden');
+          showtimeModal?.classList.add('flex');
+        });
+      });
+
+      document.getElementById('d-confirm-showtime')?.addEventListener('click', () => {
+        const picked = document.querySelector('input[name="d-new-showtime"]:checked')?.value;
+        if (picked) {
+          const card = document.querySelector(`.ticket-card[data-ticket-id="${targetTicketForModal}"]`);
+          if (card) {
+            card.dataset.datetime = picked;
+            const timeSpan = card.querySelector('.tabular-nums[data-design-text-token="body-md"]');
+            if (timeSpan) timeSpan.textContent = picked;
+          }
+          if (qrId?.textContent?.trim() === targetTicketForModal && qrDatetime) {
+            qrDatetime.textContent = picked;
+          }
+        }
+        closeModals();
+      });
+
+      document.getElementById('cancel-ticket-btn')?.addEventListener('click', () => {
+        targetTicketForModal = qrId?.textContent?.trim() || activeTicketId;
+        if (cancelSub) cancelSub.textContent = 'Mã vé: ' + targetTicketForModal;
+        cancelModal?.classList.remove('hidden');
+        cancelModal?.classList.add('flex');
+      });
+
+      document.getElementById('d-confirm-cancel')?.addEventListener('click', () => {
+        const card = document.querySelector(`.ticket-card[data-ticket-id="${targetTicketForModal}"]`);
+        if (card) {
+          const statusBadge = card.querySelector('span.rounded-full');
+          if (statusBadge) {
+            statusBadge.textContent = 'Đang hoàn tiền';
+            statusBadge.className = 'px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+          }
+        }
+        closeModals();
+      });
+
+      document.getElementById('save-ticket-btn')?.addEventListener('click', function () {
+        const lbl = this.querySelector('span:last-child');
+        if (!lbl) return;
+        const orig = lbl.textContent;
+        lbl.textContent = 'Đã lưu thẻ vào máy ✓';
+        setTimeout(() => { lbl.textContent = orig; }, 2200);
       });
     })();
   </script>

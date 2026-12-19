@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quầy bắp nước Express — XiTrum Staff</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Staff Sidebar Shell -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">fastfood</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-primary leading-none truncate" data-design-text-token="title-lg">XiTrum Staff</span>
+            <span class="font-label text-label-sm text-accent leading-none mt-1 truncate" data-design-text-token="label-sm">Cổng nhân viên rạp</span>
+          </div>
+        </div>
+
+        <nav aria-label="Điều hướng nhân viên" class="flex flex-col gap-1">
+          <a href="#bap-nuoc" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fastfood</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Quầy bắp nước</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">
+          GH
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Phạm Gia Huy</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quầy F&amp;B 01 • Q.1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
+            Quầy bắp nước Express &amp; Giao đơn
+          </h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">
+            XiTrum Quận 1 • Quầy F&amp;B 01 • Ca chiều 14:00 – 22:00
+          </span>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">bolt</span>
+          <span>Đang nhận đơn Express</span>
+        </span>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl max-w-7xl w-full mx-auto">
+
+        <!-- 4 KPI Cards -->
+        <section aria-label="Thống kê quầy bắp nước" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Đơn đang chuẩn bị</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">skillet</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">06</span>
+            <span class="font-label text-label-sm text-warning" data-design-text-token="label-sm">Ưu tiên suất 18:30</span>
+          </article>
+
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Chờ khách nhận</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">takeout_dining</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">04</span>
+            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Đang hiển thị bảng số</span>
+          </article>
+
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Đã giao trong ca</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">142</span>
+            <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">TB 1 phút 45 giây/đơn</span>
+          </article>
+
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cảnh báo tồn kho</span>
+              <span class="w-8 h-8 rounded bg-light-surface-variant text-warning flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              </span>
+            </div>
+            <span class="font-mono text-headline-md text-warning tabular-nums" data-design-text-token="headline-md">01 món</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Bắp Caramel còn 8 phần</span>
+          </article>
+        </section>
+
+        <!-- 12-Col Express Queue + Inventory -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left 7 Cols: Express Order Queue -->
+          <div class="lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Hàng đợi đơn Express</h2>
+              <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist">
+                <button type="button" data-filter="all" class="fb-filter px-gutter-sm py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap">Tất cả (4)</button>
+                <button type="button" data-filter="prep" class="fb-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary">Đang làm</button>
+                <button type="button" data-filter="ready" class="fb-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary">Chờ nhận</button>
+                <button type="button" data-filter="done" class="fb-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary">Đã giao</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm" id="fb-orders">
+              <!-- Order 1 -->
+              <article data-state="prep" class="fb-order rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-title-md text-light-primary tabular-nums">#FB-209</span>
+                    <span class="fb-badge px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-warning font-label text-label-sm">Đang chuẩn bị</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">18:30 • P.01</span>
+                  </div>
+                  <span class="font-label text-label-lg text-light-on-surface">1x Combo Couple (Caramel + 2 Pepsi lớn)</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Khách: Lê Hoàng Nam • Ghế D05, D06</span>
+                </div>
+                <button type="button" class="fb-action-btn shrink-0 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap transition-colors">
+                  Xong món
+                </button>
+              </article>
+
+              <!-- Order 2 -->
+              <article data-state="prep" class="fb-order rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-title-md text-light-primary tabular-nums">#FB-210</span>
+                    <span class="fb-badge px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-warning font-label text-label-sm">Đang chuẩn bị</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">18:30 • P.01</span>
+                  </div>
+                  <span class="font-label text-label-lg text-light-on-surface">2x Combo Solo + 1x Trà Đào Cam Sả</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Khách: Phạm Ngọc Trâm • Ghế E03, E04</span>
+                </div>
+                <button type="button" class="fb-action-btn shrink-0 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap transition-colors">
+                  Xong món
+                </button>
+              </article>
+
+              <!-- Order 3 -->
+              <article data-state="ready" class="fb-order rounded-md border border-light-primary/40 bg-light-surface-container-lowest p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-title-md text-light-primary tabular-nums">#FB-206</span>
+                    <span class="fb-badge px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Chờ khách nhận</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">19:15 • P.03</span>
+                  </div>
+                  <span class="font-label text-label-lg text-light-on-surface">1x Bắp Caramel Thượng Hạng</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Khách: Trần Quốc Huy • Quầy Express 01</span>
+                </div>
+                <button type="button" class="fb-action-btn shrink-0 px-gutter-md py-2 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap transition-colors">
+                  Đã giao khách
+                </button>
+              </article>
+
+              <!-- Order 4 -->
+              <article data-state="done" class="fb-order rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-title-md text-light-on-surface-variant tabular-nums">#FB-204</span>
+                    <span class="fb-badge px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm">Đã giao</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">18:14</span>
+                  </div>
+                  <span class="font-label text-label-lg text-light-on-surface">1x Combo Couple + 1x Trà Đào</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Khách: Đặng Minh Tuấn • Ghế C07, C08</span>
+                </div>
+                <span class="font-mono text-label-sm text-success shrink-0">Hoàn tất</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Quick Counter Stock -->
+          <div class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Tồn kho nhanh tại quầy</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cập nhật ca chiều</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <img src="../assets/images/combo-couple.png" alt="Bắp vị bơ" class="w-12 h-12 rounded object-cover shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-lg text-light-on-surface truncate">Bắp rang vị bơ lớn</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Còn 42 hộp</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap">Còn hàng</span>
+              </div>
+
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <img src="../assets/images/snack-bap-caramel.png" alt="Bắp Caramel" class="w-12 h-12 rounded object-cover shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-lg text-light-on-surface truncate">Bắp Caramel mật ong</span>
+                    <span class="font-mono text-label-sm text-warning tabular-nums">Còn 08 hộp</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-warning font-label text-label-sm whitespace-nowrap">Sắp hết</span>
+              </div>
+
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <img src="../assets/images/drink-tra-dao-cam-sa.png" alt="Trà Đào Cam Sả" class="w-12 h-12 rounded object-cover shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-lg text-light-on-surface truncate">Trà Đào Cam Sả 700ml</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Còn 26 ly</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap">Còn hàng</span>
+              </div>
+
+              <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <img src="../assets/images/combo-solo.png" alt="Nước ngọt" class="w-12 h-12 rounded object-cover shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-lg text-light-on-surface truncate">Nước ngọt tươi (Pepsi / 7Up)</span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Đủ phục vụ</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap">Còn hàng</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const filters = document.querySelectorAll('.fb-filter');
+      const orders = document.querySelectorAll('.fb-order');
+
+      filters.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.filter;
+          filters.forEach((b) => {
+            b.className = b === btn
+              ? 'fb-filter px-gutter-sm py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
+              : 'fb-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary';
+          });
+          orders.forEach((o) => {
+            o.classList.toggle('hidden', f !== 'all' && o.dataset.state !== f);
+          });
+        });
+      });
+
+      document.querySelectorAll('.fb-action-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.fb-order');
+          const badge = card.querySelector('.fb-badge');
+          if (card.dataset.state === 'prep') {
+            card.dataset.state = 'ready';
+            badge.textContent = 'Chờ khách nhận';
+            badge.className = 'fb-badge px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm';
+            btn.textContent = 'Đã giao khách';
+            btn.className = 'fb-action-btn shrink-0 px-gutter-md py-2 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap transition-colors';
+          } else if (card.dataset.state === 'ready') {
+            card.dataset.state = 'done';
+            badge.textContent = 'Đã giao';
+            badge.className = 'fb-badge px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm';
+            btn.outerHTML = '<span class="font-mono text-label-sm text-success shrink-0">Hoàn tất</span>';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -42,7 +42,7 @@
             Vé đã đặt của tôi
           </h1>
           <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">
-            Minh Anh • 2 vé sắp chiếu
+            Trung Nguyên • 2 vé sắp chiếu
           </span>
         </div>
         <span class="shrink-0 px-gutter-sm py-1 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">1.240 điểm</span>
@@ -90,6 +90,18 @@
               </div>
             </div>
 
+            <!-- Mobile Ticket Actions (Đổi suất / Huỷ vé) -->
+            <div class="px-gutter-md pb-gutter-xs grid grid-cols-2 gap-gutter-xs">
+              <button type="button" data-ticket="XT-2612-8841" class="m-change-showtime-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-sm inline-flex items-center justify-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">event_repeat</span>
+                <span>Đổi suất</span>
+              </button>
+              <button type="button" data-ticket="XT-2612-8841" class="m-cancel-ticket-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container/40 font-label text-label-sm inline-flex items-center justify-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">cancel</span>
+                <span>Yêu cầu huỷ vé</span>
+              </button>
+            </div>
+
             <!-- Horizontal Perforated Cutout -->
             <div class="flex items-center justify-between h-4 relative" aria-hidden="true">
               <div class="w-2 h-4 rounded-r-full bg-light-surface border-y border-r border-light-outline-variant"></div>
@@ -119,18 +131,18 @@
           </article>
 
           <!-- Mobile Ticket 2 -->
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+          <article id="m-card-XT-2612-9012" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
             <div class="p-gutter-md grid grid-cols-[84px_1fr] gap-gutter-md items-start">
               <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="w-full aspect-[2/3] object-cover rounded shadow-sm">
               <div class="flex flex-col gap-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
                   <span class="px-gutter-xs py-0.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">2D Lồng tiếng</span>
-                  <span class="px-gutter-sm py-0.5 rounded-full bg-success text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">Đã thanh toán</span>
+                  <span class="m-ticket-status px-gutter-sm py-0.5 rounded-full bg-success text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">Đã thanh toán</span>
                 </div>
                 <h2 class="font-headline text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Khu Vườn Đèn Lồng</h2>
                 <span class="font-body text-body-md text-light-on-surface-variant inline-flex items-center gap-1 tabular-nums">
                   <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">schedule</span>
-                  <span data-design-text-token="body-md">05/12/2026 • 16:00</span>
+                  <span class="m-ticket-time" data-design-text-token="body-md">05/12/2026 • 16:00</span>
                 </span>
                 <span class="font-body text-body-md text-light-on-surface-variant inline-flex items-center gap-1">
                   <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
@@ -141,6 +153,18 @@
                   <span data-design-text-token="label-lg">Ghế: E05, E06</span>
                 </span>
               </div>
+            </div>
+
+            <!-- Mobile Ticket Actions (Đổi suất / Huỷ vé) -->
+            <div class="px-gutter-md pb-gutter-xs grid grid-cols-2 gap-gutter-xs">
+              <button type="button" data-ticket="XT-2612-9012" class="m-change-showtime-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-sm inline-flex items-center justify-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">event_repeat</span>
+                <span>Đổi suất</span>
+              </button>
+              <button type="button" data-ticket="XT-2612-9012" class="m-cancel-ticket-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container/40 font-label text-label-sm inline-flex items-center justify-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">cancel</span>
+                <span>Yêu cầu huỷ vé</span>
+              </button>
             </div>
 
             <!-- Horizontal Perforated Cutout -->
@@ -195,6 +219,20 @@
           </article>
         </div>
       </div>
+
+      <!-- Support Link -->
+      <a href="khieu-nai.html" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-light-primary transition-colors">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="w-9 h-9 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Gặp sự cố vé hoặc thanh toán?</span>
+            <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">Gửi khiếu nại &amp; yêu cầu hỗ trợ ngay</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+      </a>
     </main>
 
     <!-- Sticky Mobile Bottom Navigation -->
@@ -256,8 +294,92 @@
           target.classList.toggle('flex', isHidden);
         });
       });
+
+      const mShowtimeModal = document.getElementById('m-showtime-modal');
+      const mCancelModal = document.getElementById('m-cancel-modal');
+      const mShowtimeCode = document.getElementById('m-modal-showtime-code');
+      const mCancelCode = document.getElementById('m-modal-cancel-code');
+      let activeMobileTicket = 'XT-2612-8841';
+
+      document.querySelectorAll('.m-change-showtime-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMobileTicket = btn.dataset.ticket || 'XT-2612-8841';
+          if (mShowtimeCode) mShowtimeCode.textContent = activeMobileTicket;
+          mShowtimeModal?.classList.remove('hidden');
+          mShowtimeModal?.classList.add('flex');
+        });
+      });
+
+      document.querySelectorAll('.m-cancel-ticket-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMobileTicket = btn.dataset.ticket || 'XT-2612-8841';
+          if (mCancelCode) mCancelCode.textContent = activeMobileTicket;
+          mCancelModal?.classList.remove('hidden');
+          mCancelModal?.classList.add('flex');
+        });
+      });
+
+      document.querySelectorAll('.m-close-modal').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mShowtimeModal?.classList.add('hidden');
+          mShowtimeModal?.classList.remove('flex');
+          mCancelModal?.classList.add('hidden');
+          mCancelModal?.classList.remove('flex');
+        });
+      });
+
+      document.getElementById('m-confirm-showtime')?.addEventListener('click', () => {
+        const picked = document.querySelector('input[name="m-new-showtime"]:checked')?.value || '03/12/2026 • 20:45';
+        const card = document.getElementById('m-card-' + activeMobileTicket) || document.querySelector('#m-panel-upcoming article');
+        const timeEl = card?.querySelector('.m-ticket-time');
+        if (timeEl) timeEl.textContent = picked;
+        mShowtimeModal?.classList.add('hidden');
+        mShowtimeModal?.classList.remove('flex');
+      });
+
+      document.getElementById('m-confirm-cancel')?.addEventListener('click', () => {
+        const card = document.getElementById('m-card-' + activeMobileTicket) || document.querySelector('#m-panel-upcoming article');
+        const badge = card?.querySelector('.m-ticket-status');
+        if (badge) {
+          badge.textContent = 'Đang hoàn tiền';
+          badge.className = 'm-ticket-status px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+        }
+        mCancelModal?.classList.add('hidden');
+        mCancelModal?.classList.remove('flex');
+      });
     })();
   </script>
 
+  <!-- Mobile Modal: Đổi suất chiếu -->
+  <div id="m-showtime-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-end justify-center p-gutter-sm">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-lg flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-title-md text-light-on-surface">Đổi suất chiếu (<span id="m-modal-showtime-code" class="font-mono text-light-primary">XT-2612-8841</span>)</span>
+        <button type="button" class="m-close-modal w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-md">close</span></button>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="flex items-center justify-between p-gutter-sm rounded border border-light-primary bg-light-surface-container-low cursor-pointer">
+          <span class="flex items-center gap-2"><input type="radio" name="m-new-showtime" value="03/12/2026 • 20:45" checked class="text-light-primary"><span class="font-label text-label-lg">Hôm nay • 20:45 (IMAX 2D)</span></span>
+          <span class="font-label text-label-sm text-success">Miễn phí đổi</span>
+        </label>
+        <label class="flex items-center justify-between p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer">
+          <span class="flex items-center gap-2"><input type="radio" name="m-new-showtime" value="04/12/2026 • 18:30" class="text-light-primary"><span class="font-label text-label-lg">Ngày mai • 18:30 (IMAX 2D)</span></span>
+          <span class="font-label text-label-sm text-success">Miễn phí đổi</span>
+        </label>
+      </div>
+      <button type="button" id="m-confirm-showtime" class="w-full h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Xác nhận đổi suất</button>
+    </div>
+  </div>
 
+  <!-- Mobile Modal: Yêu cầu huỷ vé -->
+  <div id="m-cancel-modal" class="hidden fixed inset-0 z-50 bg-black/50 items-end justify-center p-gutter-sm">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-lg flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-title-md text-light-on-surface">Yêu cầu huỷ vé (<span id="m-modal-cancel-code" class="font-mono text-light-error">XT-2612-8841</span>)</span>
+        <button type="button" class="m-close-modal w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-md">close</span></button>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant">Hoàn 100% giá vé về ví điện tử trong 15 phút nếu huỷ trước giờ chiếu tối thiểu 2 tiếng.</p>
+      <button type="button" id="m-confirm-cancel" class="w-full h-10 rounded bg-light-error text-light-on-error font-label text-label-lg">Xác nhận huỷ &amp; hoàn tiền</button>
+    </div>
+  </div>
 </body></html>

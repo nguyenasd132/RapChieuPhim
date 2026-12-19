@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hàng đợi khiếu nại &amp; Hoàn vé — XiTrum Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Separate Admin Sidebar Shell -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-primary leading-none truncate" data-design-text-token="title-lg">XiTrum Admin</span>
+            <span class="font-label text-label-sm text-accent leading-none mt-1 truncate" data-design-text-token="label-sm">Cổng quản trị rạp</span>
+          </div>
+        </div>
+
+        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1">
+          <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tổng quan</span>
+          </a>
+          <a href="lich-chieu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Lịch chiếu &amp; Suất</span>
+          </a>
+          <a href="phim.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phim &amp; Định dạng</span>
+          </a>
+          <a href="phong-chieu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">weekend</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phòng chiếu &amp; Ghế</span>
+          </a>
+          <a href="doanh-thu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Doanh thu &amp; Vé</span>
+          </a>
+          <a href="khuyen-mai.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Mã khuyến mãi</span>
+          </a>
+          <a href="#khieu-nai" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Khiếu nại &amp; Hoàn vé</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">TN</div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Dương Trung Nguyên</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quản lý rạp XiTrum Quận 1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Hàng đợi khiếu nại &amp; Hoàn vé</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Đối soát giao dịch lỗi, duyệt hoàn tiền và phản hồi khách hàng</span>
+        </div>
+
+        <button id="export-refund-btn" type="button" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Xuất đối soát</span>
+        </button>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- KPI Metrics Row -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Đang chờ xử lý</span>
+            <span class="font-headline text-headline-md text-warning tabular-nums" data-design-text-token="headline-md">08 yêu cầu</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">3 trường hợp ưu tiên cao</span>
+          </article>
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Yêu cầu hoàn vé</span>
+            <span class="font-headline text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">920.000đ</span>
+            <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">05 đơn chờ duyệt hoàn ví</span>
+          </article>
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sự cố thanh toán</span>
+            <span class="font-headline text-headline-md text-light-error tabular-nums" data-design-text-token="headline-md">02 giao dịch</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Chờ đối soát với cổng thanh toán</span>
+          </article>
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Đã giải quyết hôm nay</span>
+            <span class="font-headline text-headline-md text-success tabular-nums" data-design-text-token="headline-md">19 yêu cầu</span>
+            <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Đã hoàn 3 vé • Đổi suất 2 vé</span>
+          </article>
+        </section>
+
+        <!-- Filter Bar -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs" id="queue-filters">
+            <button type="button" data-filter="all" class="queue-filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Tất cả (4)</button>
+            <button type="button" data-filter="refund" class="queue-filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm">Hoàn vé (2)</button>
+            <button type="button" data-filter="issue" class="queue-filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm">Sự cố thanh toán / Rạp (2)</button>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input id="queue-search" type="text" placeholder="Tìm mã yêu cầu, mã vé..." class="w-full pl-9 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </section>
+
+        <!-- 12-Column Queue + Detail Inspector -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left 7 Cols: Queue List -->
+          <div id="queue-list" class="lg:col-span-7 flex flex-col gap-gutter-sm">
+
+            <!-- Item 1 (Selected) -->
+            <article data-case-id="#CS-40918" data-category="issue" data-customer="Trung Nguyên • 0909 123 482" data-ticket="XT-2612-8841 • Hành Tinh Cát (18:30)" data-cinema="XiTrum Quận 1 • Phòng 01" data-amount="330.000đ (MoMo)" data-title="Đã trừ tiền ví MoMo nhưng chưa nhận được mã QR vé" data-desc="Khách đặt 2 vé VIP suất 18:30 và thanh toán qua MoMo lúc 17:50. Hệ thống cổng thanh toán đã ghi nhận giao dịch thành công nhưng vé chưa đồng bộ." class="queue-item cursor-pointer rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-gutter-md shadow-sm flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-primary tabular-nums">#CS-40918</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">Lỗi thanh toán</span>
+                </div>
+                <span class="status-badge px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-warning font-label text-label-sm">Chờ xử lý</span>
+              </div>
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Đã trừ tiền ví MoMo nhưng chưa nhận được mã QR vé</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-light-on-surface-variant">
+                <span class="font-body text-body-md">Trung Nguyên • Vé XT-2612-8841</span>
+                <span class="font-mono text-label-sm tabular-nums">330.000đ • 5 phút trước</span>
+              </div>
+            </article>
+
+            <!-- Item 2 -->
+            <article data-case-id="#RF-2612-9012" data-category="refund" data-customer="Lan Phương • 0918 442 109" data-ticket="XT-2612-9012 • Khu Vườn Đèn Lồng (16:00)" data-cinema="XiTrum Quận 1 • Phòng 02" data-amount="150.000đ (Ví XiTrum)" data-title="Yêu cầu huỷ vé &amp; hoàn tiền trước giờ chiếu 4 tiếng" data-desc="Khách gửi yêu cầu huỷ vé từ mục Vé của tôi với lý do: Thay đổi lịch trình cá nhân. Đủ điều kiện hoàn 100% theo chính sách." class="queue-item cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm hover:border-light-primary flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-primary tabular-nums">#RF-2612-9012</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-secondary font-label text-label-sm">Hoàn vé 100%</span>
+                </div>
+                <span class="status-badge px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-warning font-label text-label-sm">Chờ duyệt hoàn</span>
+              </div>
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Yêu cầu huỷ vé &amp; hoàn tiền trước giờ chiếu 4 tiếng</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-light-on-surface-variant">
+                <span class="font-body text-body-md">Lan Phương • Vé XT-2612-9012</span>
+                <span class="font-mono text-label-sm tabular-nums">150.000đ • 14 phút trước</span>
+              </div>
+            </article>
+
+            <!-- Item 3 -->
+            <article data-case-id="#RF-2612-8790" data-category="refund" data-customer="Minh Khôi • 0933 781 205" data-ticket="XT-2612-8790 • Mật Mã Đỏ (20:00)" data-cinema="XiTrum Quận 1 • Phòng 04" data-amount="240.000đ (VNPay)" data-title="Đặt nhầm suất chiếu 2D thay vì IMAX Laser" data-desc="Khách hàng đề nghị huỷ giao dịch cũ để đặt lại suất IMAX cùng tối. Vé chưa qua cổng soát và cách giờ chiếu 3 tiếng." class="queue-item cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm hover:border-light-primary flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-primary tabular-nums">#RF-2612-8790</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-secondary font-label text-label-sm">Hoàn vé 100%</span>
+                </div>
+                <span class="status-badge px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-warning font-label text-label-sm">Chờ duyệt hoàn</span>
+              </div>
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Đặt nhầm suất chiếu 2D thay vì IMAX Laser</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-light-on-surface-variant">
+                <span class="font-body text-body-md">Minh Khôi • Vé XT-2612-8790</span>
+                <span class="font-mono text-label-sm tabular-nums">240.000đ • 28 phút trước</span>
+              </div>
+            </article>
+
+            <!-- Item 4 -->
+            <article data-case-id="#CS-40295" data-category="issue" data-customer="Quốc Bảo • 0977 510 889" data-ticket="XT-2612-8611 • Hành Tinh Cát (15:00)" data-cinema="XiTrum Quận 1 • Phòng 02" data-amount="Tặng 01 voucher Solo" data-title="Ghế D08 bị kẹt tay vịn tại Phòng 02" data-desc="Nhân viên rạp đã hỗ trợ khách đổi sang ghế VIP E08 miễn phí và đề xuất gửi tặng voucher Combo Solo." class="queue-item cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm hover:border-light-primary flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">#CS-40295</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">Sự cố phòng</span>
+                </div>
+                <span class="status-badge px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm">Đã giải quyết</span>
+              </div>
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Ghế D08 bị kẹt tay vịn tại Phòng 02</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-light-on-surface-variant">
+                <span class="font-body text-body-md">Quốc Bảo • Vé XT-2612-8611</span>
+                <span class="font-mono text-label-sm tabular-nums">1 giờ trước</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right 5 Cols: Detail Inspector & Approval -->
+          <aside class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md lg:sticky lg:top-20">
+            <div class="flex items-center justify-between gap-2 pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex flex-col">
+                <span id="det-id" class="font-mono text-label-sm text-light-primary tabular-nums">#CS-40918</span>
+                <h2 id="det-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Đã trừ tiền ví MoMo nhưng chưa nhận được mã QR vé</h2>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs text-body-md">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Khách hàng</span>
+                <span id="det-customer" class="font-label text-label-sm text-light-on-surface tabular-nums text-right">Trung Nguyên • 0909 123 482</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Mã vé</span>
+                <span id="det-ticket" class="font-mono text-label-sm text-light-on-surface tabular-nums text-right">XT-2612-8841 • Hành Tinh Cát (18:30)</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Cụm rạp</span>
+                <span id="det-cinema" class="font-body text-body-md text-light-on-surface text-right">XiTrum Quận 1 • Phòng 01</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-gutter-xs border-t border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Giá trị đối soát</span>
+                <span id="det-amount" class="font-mono text-title-md text-light-primary tabular-nums text-right">330.000đ (MoMo)</span>
+              </div>
+            </div>
+
+            <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Nội dung chi tiết</span>
+              <p id="det-desc" class="font-body text-body-md text-light-on-surface mt-1 text-pretty">
+                Khách đặt 2 vé VIP suất 18:30 và thanh toán qua MoMo lúc 17:50. Hệ thống cổng thanh toán đã ghi nhận giao dịch thành công nhưng vé chưa đồng bộ.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="det-note" class="font-label text-label-sm text-light-on-surface">Ghi chú xử lý nội bộ / Phản hồi khách</label>
+              <textarea id="det-note" rows="2" class="w-full rounded border-light-outline-variant bg-light-surface-container-low font-body text-body-md p-gutter-sm" placeholder="Nhập mã đối soát hoàn tiền hoặc hướng giải quyết...">Đã đối soát với cổng thanh toán (GD thành công) và phát hành lại vé QR XT-2612-8841 vào mục Vé của tôi.</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+              <button id="reject-case-btn" type="button" class="h-10 rounded border border-light-error bg-light-surface-container-lowest text-light-error hover:bg-light-error-container/40 font-label text-label-lg transition-colors">
+                Từ chối
+              </button>
+              <button id="approve-case-btn" type="button" class="h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+                Duyệt &amp; Hoàn tất
+              </button>
+            </div>
+          </aside>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const items = document.querySelectorAll('.queue-item');
+      const detId = document.getElementById('det-id');
+      const detTitle = document.getElementById('det-title');
+      const detCustomer = document.getElementById('det-customer');
+      const detTicket = document.getElementById('det-ticket');
+      const detCinema = document.getElementById('det-cinema');
+      const detAmount = document.getElementById('det-amount');
+      const detDesc = document.getElementById('det-desc');
+      let activeItem = items[0];
+
+      items.forEach((item) => {
+        item.addEventListener('click', () => {
+          activeItem = item;
+          items.forEach((i) => {
+            i.classList.remove('border-2', 'border-light-primary');
+            i.classList.add('border', 'border-light-outline-variant');
+          });
+          item.classList.remove('border', 'border-light-outline-variant');
+          item.classList.add('border-2', 'border-light-primary');
+
+          if (detId) detId.textContent = item.dataset.caseId || '';
+          if (detTitle) detTitle.textContent = item.dataset.title || '';
+          if (detCustomer) detCustomer.textContent = item.dataset.customer || '';
+          if (detTicket) detTicket.textContent = item.dataset.ticket || '';
+          if (detCinema) detCinema.textContent = item.dataset.cinema || '';
+          if (detAmount) detAmount.textContent = item.dataset.amount || '';
+          if (detDesc) detDesc.textContent = item.dataset.desc || '';
+        });
+      });
+
+      document.getElementById('approve-case-btn')?.addEventListener('click', () => {
+        if (!activeItem) return;
+        const badge = activeItem.querySelector('.status-badge');
+        if (badge) {
+          badge.textContent = activeItem.dataset.category === 'refund' ? 'Đã duyệt hoàn' : 'Đã giải quyết';
+          badge.className = 'status-badge px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm';
+        }
+      });
+
+      document.getElementById('reject-case-btn')?.addEventListener('click', () => {
+        if (!activeItem) return;
+        const badge = activeItem.querySelector('.status-badge');
+        if (badge) {
+          badge.textContent = 'Từ chối';
+          badge.className = 'status-badge px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+        }
+      });
+
+      document.querySelectorAll('.queue-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.queue-filter-btn').forEach((b) => {
+            b.className = 'queue-filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm';
+          });
+          btn.className = 'queue-filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm';
+          const filter = btn.dataset.filter;
+          items.forEach((it) => {
+            const match = filter === 'all' || it.dataset.category === filter;
+            it.classList.toggle('hidden', !match);
+          });
+        });
+      });
+
+      document.getElementById('export-refund-btn')?.addEventListener('click', function () {
+        const lbl = this.querySelector('span:last-child');
+        if (!lbl) return;
+        const orig = lbl.textContent;
+        lbl.textContent = 'Đã xuất CSV ✓';
+        setTimeout(() => { lbl.textContent = orig; }, 2200);
+      });
+    })();
+  </script>
+
+
+</body></html>
