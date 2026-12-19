@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chọn ghế xem phim — XiTrum Cinemas (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Mobile Top Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="trang-chu.html" aria-label="Quay lại" class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Chọn ghế xem phim</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">XiTrum Quận 1 • Phòng 01</span>
+        </div>
+      </div>
+
+      <span class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">
+        <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
+        <span>09:45</span>
+      </span>
+    </header>
+
+    <!-- Main Single-Column Content -->
+    <main class="flex-1 px-gutter-sm py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Compact Mobile Booking Step Progress Bar -->
+      <nav aria-label="Tiến trình đặt vé" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-2 shadow-sm flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="w-5 h-5 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center tabular-nums">1</span>
+          <span class="font-label text-label-sm text-light-primary whitespace-nowrap" data-design-text-token="label-sm">Chọn ghế</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-light-outline-variant min-w-[8px]"></div>
+        <a href="combo.html" class="flex items-center gap-1 shrink-0">
+          <span class="w-5 h-5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center tabular-nums">2</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Combo &amp; Ưu đãi</span>
+        </a>
+        <div class="flex-1 h-0.5 bg-light-outline-variant min-w-[8px]"></div>
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="w-5 h-5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center tabular-nums">3</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Vé của tôi</span>
+        </div>
+      </nav>
+
+      <!-- Compact Movie & Showtime Strip -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm flex items-center gap-gutter-sm">
+        <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-12 h-16 rounded object-cover shrink-0 border border-light-outline-variant">
+        <div class="flex flex-col gap-1 min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">IMAX 2D</span>
+            <span class="px-1.5 py-0.5 rounded bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">T16</span>
+          </div>
+          <h2 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h2>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Hôm nay, 03/12 • 18:30</span>
+        </div>
+      </section>
+
+      <!-- Screen + Spacious Touch-Friendly 8-Column Seat Map -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm flex flex-col gap-gutter-md">
+        <!-- Screen Arc -->
+        <div class="flex flex-col items-center gap-1.5 pt-1">
+          <div class="w-11/12 h-2 rounded-full bg-gradient-to-r from-light-primary via-light-secondary to-light-primary shadow-sm"></div>
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Màn hình IMAX Laser</span>
+        </div>
+
+        <!-- 8-col fluid grid with comfortable 38px-40px touch targets -->
+        <div class="flex flex-col gap-gutter-xs">
+          <!-- Row A (Thường) -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 shrink-0 font-mono text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">A</span>
+            <div class="flex-1 grid grid-cols-8 gap-1.5">
+              <button type="button" data-seat="A01" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">A1</button>
+              <button type="button" data-seat="A02" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">A2</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">A3</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">A4</button>
+              <button type="button" data-seat="A05" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">A5</button>
+              <button type="button" data-seat="A06" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">A6</button>
+              <button type="button" data-seat="A07" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">A7</button>
+              <button type="button" data-seat="A08" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">A8</button>
+            </div>
+          </div>
+
+          <!-- Row B (Thường) -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 shrink-0 font-mono text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">B</span>
+            <div class="flex-1 grid grid-cols-8 gap-1.5">
+              <button type="button" data-seat="B01" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">B1</button>
+              <button type="button" data-seat="B02" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">B2</button>
+              <button type="button" data-seat="B03" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">B3</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">B4</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">B5</button>
+              <button type="button" data-seat="B06" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">B6</button>
+              <button type="button" data-seat="B07" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">B7</button>
+              <button type="button" data-seat="B08" data-type="Thường" data-price="145000" class="m-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change">B8</button>
+            </div>
+          </div>
+
+          <!-- Row C (VIP) -->
+          <div class="flex items-center gap-1.5 pt-1">
+            <span class="w-4 shrink-0 font-mono text-label-sm text-light-secondary text-center" data-design-text-token="label-sm">C</span>
+            <div class="flex-1 grid grid-cols-8 gap-1.5">
+              <button type="button" data-seat="C01" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C1</button>
+              <button type="button" data-seat="C02" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C2</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">C3</button>
+              <button type="button" data-seat="C04" data-type="VIP" data-price="165000" data-selected="true" class="m-seat-btn h-9 rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C4</button>
+              <button type="button" data-seat="C05" data-type="VIP" data-price="165000" data-selected="true" class="m-seat-btn h-9 rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C5</button>
+              <button type="button" data-seat="C06" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C6</button>
+              <button type="button" data-seat="C07" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C7</button>
+              <button type="button" data-seat="C08" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">C8</button>
+            </div>
+          </div>
+
+          <!-- Row D (VIP) -->
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 shrink-0 font-mono text-label-sm text-light-secondary text-center" data-design-text-token="label-sm">D</span>
+            <div class="flex-1 grid grid-cols-8 gap-1.5">
+              <button type="button" data-seat="D01" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D1</button>
+              <button type="button" data-seat="D02" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D2</button>
+              <button type="button" data-seat="D03" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D3</button>
+              <button type="button" data-seat="D04" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D4</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">D5</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">D6</button>
+              <button type="button" data-seat="D07" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D7</button>
+              <button type="button" data-seat="D08" data-type="VIP" data-price="165000" class="m-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D8</button>
+            </div>
+          </div>
+
+          <!-- Row E (Sweetbox) -->
+          <div class="flex items-center gap-1.5 pt-1">
+            <span class="w-4 shrink-0 font-mono text-label-sm text-light-primary text-center" data-design-text-token="label-sm">E</span>
+            <div class="flex-1 grid grid-cols-4 gap-1.5">
+              <button type="button" data-seat="E1-2" data-type="Sweetbox" data-price="340000" class="m-seat-btn h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E1-2</button>
+              <button type="button" disabled class="h-9 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums">E3-4</button>
+              <button type="button" data-seat="E5-6" data-type="Sweetbox" data-price="340000" class="m-seat-btn h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E5-6</button>
+              <button type="button" data-seat="E7-8" data-type="Sweetbox" data-price="340000" class="m-seat-btn h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E7-8</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Legend -->
+        <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-y-2 gap-x-3">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Thường 145k</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded border border-light-secondary bg-light-surface-variant"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">VIP 165k</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-3.5 rounded border border-light-primary bg-light-surface-container-lowest"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Đôi 340k</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-light-primary"></span>
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Đang chọn</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-light-surface-dim"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Đã đặt</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Next Step Preview: Combo & Promo -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fastfood</span>
+        </div>
+        <div class="flex flex-col min-w-0 flex-1">
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Tiếp theo: Combo &amp; Mã ưu đãi</span>
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Chọn thêm bắp nước, nhập mã giảm giá và thanh toán ở bước kế tiếp.</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Next-Step Bar -->
+    <footer class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md shadow-sm">
+      <div class="flex flex-col min-w-0">
+        <span id="m-seat-summary" class="font-label text-label-sm text-light-on-surface-variant truncate tabular-nums" data-design-text-token="label-sm">02 ghế • C04, C05</span>
+        <span id="m-total-price" class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">330.000đ</span>
+      </div>
+      <a href="combo.html" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-gutter-lg py-2.5 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg shadow-sm">
+        <span data-design-text-token="label-lg">Tiếp tục</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const mSeatBtns = document.querySelectorAll('.m-seat-btn');
+      const mSummary = document.getElementById('m-seat-summary');
+      const mTotal = document.getElementById('m-total-price');
+
+      function formatVND(amount) {
+        return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+      }
+
+      function renderMobileSummary() {
+        const selected = Array.from(mSeatBtns).filter((b) => b.dataset.selected === 'true');
+        const names = selected.map((b) => b.dataset.seat).join(', ');
+        const total = selected.reduce((sum, b) => sum + parseInt(b.dataset.price || '0', 10), 0);
+        if (mSummary) {
+          mSummary.textContent = selected.length
+            ? `${String(selected.length).padStart(2, '0')} ghế • ${names}`
+            : 'Chưa chọn ghế';
+        }
+        if (mTotal) mTotal.textContent = formatVND(total);
+      }
+
+      mSeatBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isSelected = btn.dataset.selected === 'true';
+          const isVip = btn.dataset.type === 'VIP';
+          const isSweet = btn.dataset.type === 'Sweetbox';
+
+          if (isSelected) {
+            btn.dataset.selected = 'false';
+            if (isVip) {
+              btn.className = 'm-seat-btn h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change';
+            } else if (isSweet) {
+              btn.className = 'm-seat-btn h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change';
+            } else {
+              btn.className = 'm-seat-btn h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm tabular-nums transition-colors duration-state-change';
+            }
+          } else {
+            btn.dataset.selected = 'true';
+            btn.className = 'm-seat-btn h-9 rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change';
+          }
+          renderMobileSummary();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

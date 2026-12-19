@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý lịch chiếu &amp; Tạo suất chiếu — XiTrum Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Separate Admin Sidebar Shell -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <!-- Admin Brand -->
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-primary leading-none truncate" data-design-text-token="title-lg">XiTrum Admin</span>
+            <span class="font-label text-label-sm text-accent leading-none mt-1 truncate" data-design-text-token="label-sm">Cổng quản trị rạp</span>
+          </div>
+        </div>
+
+        <!-- Admin Navigation -->
+        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1">
+          <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tổng quan</span>
+          </a>
+          <a href="#lich-chieu" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Lịch chiếu &amp; Suất</span>
+          </a>
+          <a href="#phim" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phim &amp; Định dạng</span>
+          </a>
+          <a href="#phong-chieu" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">weekend</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phòng chiếu &amp; Ghế</span>
+          </a>
+          <a href="#doanh-thu" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Doanh thu &amp; Vé</span>
+          </a>
+          <a href="#uu-dai" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Mã khuyến mãi</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Manager Profile Footer -->
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">
+          MA
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Nguyễn Minh Anh</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quản lý cụm rạp Q.1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Admin Top Header -->
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
+            Quản lý lịch chiếu &amp; Tạo suất chiếu
+          </h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">
+            Sắp xếp khung giờ theo phòng chiếu và kiểm tra trùng lịch tự động
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <select aria-label="Chọn cụm rạp" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs pr-8 focus:border-light-primary focus:ring-light-primary">
+            <option>XiTrum Quận 1</option>
+            <option>XiTrum Quận 7</option>
+            <option>XiTrum Thảo Điền</option>
+          </select>
+
+          <select aria-label="Chọn ngày chiếu" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs pr-8 focus:border-light-primary focus:ring-light-primary">
+            <option>Hôm nay • 03/12/2026</option>
+            <option>Thứ 5 • 04/12/2026</option>
+            <option>Thứ 6 • 05/12/2026</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left 7 Cols: Room-by-Room Schedule -->
+        <section aria-label="Lịch chiếu theo phòng" class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Lịch chiếu theo phòng hôm nay</h2>
+            <span class="font-label text-label-sm text-light-primary whitespace-nowrap" data-design-text-token="label-sm">04 phòng • 12 suất chiếu</span>
+          </div>
+
+          <!-- Room 01 -->
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">IMAX Laser</span>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Phòng 01 • 120 ghế</h3>
+              </div>
+              <button type="button" data-room="Phòng 01 • IMAX Laser" class="quick-room-btn inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add_circle</span>
+                <span>Thêm suất phòng này</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">15:00 – 17:34</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">88/120</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Biên Niên Sử Hành Tinh Cát</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-primary bg-light-surface-variant flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">18:30 – 21:04</span>
+                  <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">110/120</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Biên Niên Sử Hành Tinh Cát</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">21:30 – 00:04</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">74/120</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Biên Niên Sử Hành Tinh Cát</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Room 02 -->
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-0.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">2D Lồng tiếng</span>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Phòng 02 • 90 ghế</h3>
+              </div>
+              <button type="button" data-room="Phòng 02 • 2D Lồng tiếng" class="quick-room-btn inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add_circle</span>
+                <span>Thêm suất phòng này</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">13:30 – 15:06</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">54/90</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Khu Vườn Đèn Lồng</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">16:00 – 17:36</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">62/90</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Khu Vườn Đèn Lồng</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">18:15 – 19:51</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">68/90</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Khu Vườn Đèn Lồng</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Room 03 -->
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">2D Phụ đề</span>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Phòng 03 • 90 ghế</h3>
+              </div>
+              <button type="button" data-room="Phòng 03 • 2D Phụ đề" class="quick-room-btn inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add_circle</span>
+                <span>Thêm suất phòng này</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">14:15 – 16:03</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">49/90</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Mùa Đông Hà Nội 1946</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">16:40 – 18:28</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">58/90</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Mùa Đông Hà Nội 1946</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">19:30 – 21:18</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">61/90</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Mùa Đông Hà Nội 1946</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Room 04 -->
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">2D Phụ đề</span>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Phòng 04 • 100 ghế</h3>
+              </div>
+              <button type="button" data-room="Phòng 04 • 2D Phụ đề" class="quick-room-btn inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add_circle</span>
+                <span>Thêm suất phòng này</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">16:00 – 17:58</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">67/100</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Mật Mã Đêm Mưa</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">19:00 – 20:58</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">84/100</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Mật Mã Đêm Mưa</span>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">22:10 – 00:08</span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">52/100</span>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface truncate" data-design-text-token="label-sm">Mật Mã Đêm Mưa</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Right 5 Cols: Create Showtime Form -->
+        <aside aria-label="Tạo suất chiếu mới" class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg sticky top-24">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Tạo suất chiếu mới</h2>
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Suất chiếu hợp lệ sẽ mở bán ngay</span>
+            </div>
+            <span class="w-9 h-9 rounded-md bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_box</span>
+            </span>
+          </div>
+
+          <form id="create-showtime-form" class="flex flex-col gap-gutter-md">
+            <!-- Movie -->
+            <div class="flex flex-col gap-1.5">
+              <label for="cs-movie" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Phim chiếu</label>
+              <select id="cs-movie" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+                <option value="154">Biên Niên Sử Hành Tinh Cát (154 phút)</option>
+                <option value="108">Mùa Đông Hà Nội 1946 (108 phút)</option>
+                <option value="118">Mật Mã Đêm Mưa (118 phút)</option>
+                <option value="96">Khu Vườn Đèn Lồng (96 phút)</option>
+              </select>
+            </div>
+
+            <!-- Room -->
+            <div class="flex flex-col gap-1.5">
+              <label for="cs-room" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Phòng chiếu &amp; Định dạng</label>
+              <select id="cs-room" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+                <option>Phòng 01 • IMAX Laser</option>
+                <option>Phòng 02 • 2D Lồng tiếng</option>
+                <option>Phòng 03 • 2D Phụ đề</option>
+                <option>Phòng 04 • 2D Phụ đề</option>
+              </select>
+            </div>
+
+            <!-- Date & Start Time -->
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-1.5">
+                <label for="cs-date" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Ngày chiếu</label>
+                <input id="cs-date" type="date" value="2026-12-03" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="cs-time" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Giờ bắt đầu</label>
+                <input id="cs-time" type="time" value="20:15" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- End-time & Conflict Check Banner -->
+            <div class="p-gutter-sm rounded bg-light-surface-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs text-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Không trùng lịch phòng</span>
+              </div>
+              <span id="cs-end-time" class="font-mono text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm">Kết thúc: 22:49</span>
+            </div>
+
+            <!-- Base Ticket Prices -->
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-1.5">
+                <label for="cs-price-std" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Giá ghế Thường</label>
+                <input id="cs-price-std" type="text" value="145.000đ" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="cs-price-vip" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Giá ghế VIP</label>
+                <input id="cs-price-vip" type="text" value="165.000đ" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- Publish Mode -->
+            <div class="flex flex-col gap-1.5">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Trạng thái phát hành</span>
+              <div class="grid grid-cols-2 gap-gutter-xs">
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer">
+                  <input type="radio" name="cs-status" value="open" checked class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Mở bán ngay</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer">
+                  <input type="radio" name="cs-status" value="draft" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Lưu nháp</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Confirmation Message -->
+            <div id="cs-feedback" class="hidden p-gutter-sm rounded bg-light-surface-container-low border border-success text-success font-label text-label-sm">
+              Đã tạo và mở bán suất chiếu mới thành công!
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary hover:opacity-95 transition-opacity duration-state-change shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Lưu &amp; Mở bán suất chiếu</span>
+            </button>
+          </form>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const roomSelect = document.getElementById('cs-room');
+      const movieSelect = document.getElementById('cs-movie');
+      const timeInput = document.getElementById('cs-time');
+      const endTimeEl = document.getElementById('cs-end-time');
+      const form = document.getElementById('create-showtime-form');
+      const feedback = document.getElementById('cs-feedback');
+
+      function updateEndTime() {
+        if (!timeInput || !movieSelect || !endTimeEl) return;
+        const [hh, mm] = (timeInput.value || '20:15').split(':').map(Number);
+        const duration = parseInt(movieSelect.value || '120', 10);
+        const totalMins = (hh * 60 + mm + duration) % (24 * 60);
+        const endH = String(Math.floor(totalMins / 60)).padStart(2, '0');
+        const endM = String(totalMins % 60).padStart(2, '0');
+        endTimeEl.textContent = `Kết thúc: ${endH}:${endM}`;
+      }
+
+      movieSelect?.addEventListener('change', updateEndTime);
+      timeInput?.addEventListener('change', updateEndTime);
+
+      document.querySelectorAll('.quick-room-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roomSelect && btn.dataset.room) {
+            roomSelect.value = btn.dataset.room;
+          }
+        });
+      });
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (feedback) feedback.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

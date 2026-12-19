@@ -12,32 +12,32 @@
   <script src="../assets/app.js" defer></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Left Cinema Spotlight Panel -->
-    <aside class="lg:col-span-5 relative overflow-hidden bg-dark-surface-container-lowest text-dark-on-surface p-gutter-xl flex flex-col justify-between min-h-[360px] lg:min-h-screen">
-      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuWp0BbBCaIPv37Bh4zZE6vVhuQVl_I4ehOSi_tnu_bml_0DhXzFshreRAKFHlpoJLiWLFJukjjuG4vN_0XL-qzL9y0XsxE8BOODkB8PckLTtpObs1miJBuXQhB4JoQKef0G-NWQe_yhrGPTdozdgdyYeeGy3iExbXCSscliStwos_HeJTBk4qVhUODYXHTg-GPPlvI2hJX-gtsjEj-1nuZzZNsAgjAwxxf-QlHktWzw6Pit9_grOdpLGN9yPXrkTt" alt="Phòng chiếu IMAX Laser hiện đại tại XiTrum Cinemas" class="absolute inset-0 w-full h-full object-cover">
+    <aside class="lg:col-span-5 relative overflow-hidden bg-dark-surface-container-lowest text-dark-on-surface p-gutter-xl flex flex-col justify-between min-h-[360px] lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <img src="../assets/images/cinema-imax-laser.png" alt="Phòng chiếu IMAX Laser hiện đại tại XiTrum Cinemas" class="absolute inset-0 w-full h-full object-cover">
       <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/80 to-dark-surface-container-lowest/35"></div>
 
       <div class="relative z-10 flex items-center justify-between gap-gutter-sm">
         <a href="trang-chu.html" class="inline-flex items-center gap-gutter-sm">
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm">
-            <span class="material-symbols-outlined icon-filled text-title-lg" aria-hidden="true">theaters</span>
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
           </span>
-          <span class="font-headline text-title-lg text-light-on-primary whitespace-nowrap">XiTrum Cinemas</span>
+          <span class="font-headline text-title-lg text-light-on-primary whitespace-nowrap" data-design-text-token="title-lg">XiTrum Cinemas</span>
         </a>
         <a href="trang-chu.html" class="font-label text-label-sm text-light-on-primary-container inline-flex items-center gap-1 whitespace-nowrap">
           <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
-          <span>Trang chủ</span>
+          <span data-design-text-token="label-sm">Trang chủ</span>
         </a>
       </div>
 
       <div class="relative z-10 flex flex-col gap-gutter-sm max-w-md my-auto pt-gutter-xl">
-        <span class="self-start px-gutter-sm py-1 rounded-full bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap">Hệ thống rạp XiTrum</span>
-        <h2 class="font-display text-headline-lg text-light-on-primary text-balance">
+        <span class="self-start px-gutter-sm py-1 rounded-full bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hệ thống rạp XiTrum</span>
+        <h2 class="font-display text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">
           Không gian điện ảnh chuẩn IMAX Laser
         </h2>
-        <p class="font-body text-body-md text-light-on-primary-container text-pretty">
+        <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
           Trải nghiệm màn hình cong siêu nét, âm thanh vòm Dolby Atmos sống động cùng hàng ghế đôi Sweetbox êm ái tại các cụm rạp trung tâm.
         </p>
       </div>
@@ -45,25 +45,25 @@
       <div class="relative z-10 rounded-lg bg-dark-surface-container-lowest/80 border border-light-on-primary/15 p-gutter-md flex flex-col gap-gutter-md max-w-md">
         <div class="grid grid-cols-3 gap-gutter-sm text-center">
           <div class="flex flex-col">
-            <span class="font-mono text-title-lg text-accent tabular-nums">03</span>
-            <span class="font-label text-label-sm text-light-on-primary-container">Cụm rạp</span>
+            <span class="font-mono text-title-lg text-accent tabular-nums" data-design-text-token="title-lg">03</span>
+            <span class="font-label text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">Cụm rạp</span>
           </div>
           <div class="flex flex-col border-x border-light-on-primary/15 px-gutter-xs">
-            <span class="font-mono text-title-lg text-accent tabular-nums">18</span>
-            <span class="font-label text-label-sm text-light-on-primary-container">Phòng chiếu</span>
+            <span class="font-mono text-title-lg text-accent tabular-nums" data-design-text-token="title-lg">18</span>
+            <span class="font-label text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">Phòng chiếu</span>
           </div>
           <div class="flex flex-col">
-            <span class="font-mono text-title-lg text-accent tabular-nums">4K</span>
-            <span class="font-label text-label-sm text-light-on-primary-container">IMAX Laser</span>
+            <span class="font-mono text-title-lg text-accent tabular-nums" data-design-text-token="title-lg">4K</span>
+            <span class="font-label text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">IMAX Laser</span>
           </div>
         </div>
 
         <div class="border-t border-light-on-primary/15 pt-gutter-sm flex flex-col gap-gutter-xs text-light-on-primary-container">
-          <div class="flex items-center gap-gutter-sm font-body text-body-md">
+          <div class="flex items-center gap-gutter-sm font-body text-body-md" data-design-text-token="body-md">
             <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">location_on</span>
             <span>Quận 1 • Quận 7 • Thảo Điền</span>
           </div>
-          <div class="flex items-center gap-gutter-sm font-body text-body-md">
+          <div class="flex items-center gap-gutter-sm font-body text-body-md" data-design-text-token="body-md">
             <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">check_circle</span>
             <span>Giữ ghế yêu thích &amp; nhận vé QR trong 10 giây</span>
           </div>
@@ -76,26 +76,26 @@
       <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
 
         <div class="flex flex-col gap-gutter-xs">
-          <h1 class="font-headline text-headline-lg text-light-on-surface">Đăng nhập</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Đăng nhập</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
             Chào mừng bạn quay lại hệ thống rạp XiTrum Cinemas.
           </p>
         </div>
 
         <form action="trang-chu.html" method="get" class="flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
-            <label for="login-email" class="font-label text-label-lg text-light-on-surface">Email hoặc số điện thoại</label>
+            <label for="login-email" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Email hoặc số điện thoại</label>
             <input id="login-email" type="text" value="minh.anh@xitrum.vn" placeholder="nhap@email.com hoặc 090..." class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
             <div class="flex items-center justify-between gap-gutter-sm">
-              <label for="login-password" class="font-label text-label-lg text-light-on-surface">Mật khẩu</label>
-              <a href="quen-mat-khau.html" class="font-label text-label-sm text-light-primary whitespace-nowrap">Quên mật khẩu?</a>
+              <label for="login-password" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mật khẩu</label>
+              <a href="quen-mat-khau.html" class="font-label text-label-sm text-light-primary whitespace-nowrap" data-design-text-token="label-sm">Quên mật khẩu?</a>
             </div>
             <div class="relative">
               <input id="login-password" type="password" value="••••••••••" placeholder="Nhập mật khẩu" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
-              <button type="button" data-toggle-password="login-password" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
+              <button type="button" id="toggle-login-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
               </button>
             </div>
@@ -103,40 +103,55 @@
 
           <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
             <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
-            <span class="font-body text-body-md text-light-on-surface-variant">Ghi nhớ đăng nhập trên thiết bị này</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ghi nhớ đăng nhập trên thiết bị này</span>
           </label>
 
-          <button type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
-            <span class="font-label text-label-lg">Đăng nhập</span>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Đăng nhập</span>
           </button>
         </form>
 
         <div class="flex items-center gap-gutter-sm" aria-hidden="true">
           <div class="flex-1 border-t border-light-outline-variant"></div>
-          <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Hoặc tiếp tục với</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Hoặc tiếp tục với</span>
           <div class="flex-1 border-t border-light-outline-variant"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-gutter-sm">
           <button type="button" class="h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">mail</span>
-            <span>Google</span>
+            <span data-design-text-token="label-lg">Google</span>
           </button>
           <button type="button" class="h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs hover:border-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">smartphone</span>
-            <span>Số điện thoại</span>
+            <span data-design-text-token="label-lg">Số điện thoại</span>
           </button>
         </div>
 
-        <p class="text-center font-body text-body-md text-light-on-surface-variant">
+        <p class="text-center font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
           Chưa có tài khoản?
-          <a href="dang-ky.html" class="font-label text-label-lg text-light-primary hover:underline ml-1">Đăng ký ngay</a>
+          <a href="dang-ky.html" class="font-label text-label-lg text-light-primary hover:underline ml-1" data-design-text-token="label-lg">Đăng ký ngay</a>
         </p>
 
       </div>
-      <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums">Hỗ trợ thành viên: 1900 6868 • 08:00 - 23:00</span>
+      <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Hỗ trợ thành viên: 1900 6868 • 08:00 - 23:00</span>
     </main>
 
   </div>
-</body>
-</html>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('toggle-login-pw');
+      const input = document.getElementById('login-password');
+      if (btn && input) {
+        btn.addEventListener('click', function () {
+          const isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          btn.querySelector('.material-symbols-outlined').textContent = isPw ? 'visibility_off' : 'visibility';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

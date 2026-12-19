@@ -12,7 +12,7 @@
   <script src="../assets/app.js" defer></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <!-- Auth Top Header -->
     <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
@@ -21,53 +21,53 @@
       </a>
       <div class="flex items-center gap-gutter-xs">
         <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm">
-          <span class="material-symbols-outlined icon-filled text-body-lg" aria-hidden="true">theaters</span>
+          <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
         </span>
-        <span class="font-headline text-title-md text-light-on-surface whitespace-nowrap">XiTrum Cinemas</span>
+        <span class="font-headline text-title-md text-light-on-surface whitespace-nowrap" data-design-text-token="title-md">XiTrum Cinemas</span>
       </div>
       <div class="w-10" aria-hidden="true"></div>
     </header>
 
     <!-- Main Auth Body -->
     <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col justify-between gap-gutter-lg">
-      <div data-step-container class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-md">
 
         <!-- Step Switcher -->
         <div class="grid grid-cols-2 gap-gutter-xs rounded-md bg-light-surface-container-low p-1">
-          <button type="button" data-step-btn="1" class="py-2 px-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap">
+          <button type="button" id="m-step-btn-1" class="py-2 px-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap">
             1. Nhận mã OTP
           </button>
-          <button type="button" data-step-btn="2" class="py-2 px-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">
+          <button type="button" id="m-step-btn-2" class="py-2 px-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">
             2. Mật khẩu mới
           </button>
         </div>
 
         <!-- Step 1 -->
-        <div data-step-panel="1" class="flex flex-col gap-gutter-md">
+        <div id="m-forgot-step-1" class="flex flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
-            <h1 class="font-display text-headline-lg-mobile text-light-on-surface">Quên mật khẩu</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            <h1 class="font-display text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Quên mật khẩu</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
               Nhập email hoặc số điện thoại để nhận mã xác thực 6 chữ số.
             </p>
           </div>
 
-          <form data-next-step="2" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <form id="m-otp-request-form" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
-              <label for="m-forgot-email" class="font-label text-label-lg text-light-on-surface">Email hoặc số điện thoại</label>
+              <label for="m-forgot-email" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Email hoặc số điện thoại</label>
               <input id="m-forgot-email" type="text" value="minh.anh@xitrum.vn" placeholder="nhap@email.com hoặc 090..." class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
             </div>
 
-            <button type="submit" class="w-full h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
-              <span>Gửi mã xác nhận</span>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
+              <span data-design-text-token="label-lg">Gửi mã xác nhận</span>
             </button>
           </form>
         </div>
 
         <!-- Step 2 -->
-        <div data-step-panel="2" hidden class="hidden flex-col gap-gutter-md">
+        <div id="m-forgot-step-2" hidden class="hidden flex-col gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
-            <h1 class="font-display text-headline-lg-mobile text-light-on-surface">Đặt mật khẩu mới</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            <h1 class="font-display text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Đặt mật khẩu mới</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
               Nhập mã OTP đã gửi tới <span class="font-label text-light-on-surface">minh.anh@xitrum.vn</span>.
             </p>
           </div>
@@ -75,36 +75,86 @@
           <form action="dang-nhap.html" method="get" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <label for="m-forgot-otp" class="font-label text-label-lg text-light-on-surface">Mã OTP 6 số</label>
-                <span class="font-mono text-label-sm text-light-primary tabular-nums">00:45</span>
+                <label for="m-forgot-otp" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mã OTP 6 số</label>
+                <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">00:45</span>
               </div>
               <input id="m-forgot-otp" type="text" maxlength="6" value="482910" placeholder="Nhập 6 chữ số" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-title-md tracking-widest tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
-              <label for="m-forgot-new-pw" class="font-label text-label-lg text-light-on-surface">Mật khẩu mới</label>
+              <label for="m-forgot-new-pw" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mật khẩu mới</label>
               <div class="relative">
                 <input id="m-forgot-new-pw" type="password" placeholder="Tối thiểu 8 ký tự" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
-                <button type="button" data-toggle-password="m-forgot-new-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
+                <button type="button" id="m-toggle-forgot-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
                 </button>
               </div>
             </div>
 
-            <button type="submit" class="w-full h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
-              <span>Cập nhật mật khẩu</span>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
+              <span data-design-text-token="label-lg">Cập nhật mật khẩu</span>
             </button>
           </form>
         </div>
 
       </div>
 
-      <p class="text-center font-body text-body-md text-light-on-surface-variant pb-gutter-sm">
+      <p class="text-center font-body text-body-md text-light-on-surface-variant pb-gutter-sm" data-design-text-token="body-md">
         Đã nhớ mật khẩu?
-        <a href="dang-nhap.html" class="font-label text-label-lg text-light-primary ml-1">Đăng nhập</a>
+        <a href="dang-nhap.html" class="font-label text-label-lg text-light-primary ml-1" data-design-text-token="label-lg">Đăng nhập</a>
       </p>
     </main>
 
   </div>
-</body>
-</html>
+
+  <script>
+    (function () {
+      const s1Btn = document.getElementById('m-step-btn-1');
+      const s2Btn = document.getElementById('m-step-btn-2');
+      const s1Panel = document.getElementById('m-forgot-step-1');
+      const s2Panel = document.getElementById('m-forgot-step-2');
+      const otpForm = document.getElementById('m-otp-request-form');
+
+      function showStep(step) {
+        const isStep1 = step === 1;
+        s1Panel.hidden = !isStep1;
+        s1Panel.classList.toggle('hidden', !isStep1);
+        s1Panel.classList.toggle('flex', isStep1);
+
+        s2Panel.hidden = isStep1;
+        s2Panel.classList.toggle('hidden', isStep1);
+        s2Panel.classList.toggle('flex', !isStep1);
+
+        s1Btn.className = isStep1
+          ? 'py-2 px-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap'
+          : 'py-2 px-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap';
+        s2Btn.className = !isStep1
+          ? 'py-2 px-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap'
+          : 'py-2 px-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap';
+      }
+
+      if (s1Btn && s2Btn) {
+        s1Btn.addEventListener('click', function () { showStep(1); });
+        s2Btn.addEventListener('click', function () { showStep(2); });
+      }
+      if (otpForm) {
+        otpForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          showStep(2);
+        });
+      }
+
+      const toggleBtn = document.getElementById('m-toggle-forgot-pw');
+      const pwInput = document.getElementById('m-forgot-new-pw');
+      if (toggleBtn && pwInput) {
+        toggleBtn.addEventListener('click', function () {
+          const isPw = pwInput.type === 'password';
+          pwInput.type = isPw ? 'text' : 'password';
+          toggleBtn.querySelector('.material-symbols-outlined').textContent = isPw ? 'visibility_off' : 'visibility';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

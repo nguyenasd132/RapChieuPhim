@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chọn món &amp; Combo bắp nước — XiTrum Cinemas (Web)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant shadow-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="chon-ghe.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Quay lại</span>
+          </a>
+
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
+              Chọn món &amp; Combo bắp nước
+            </h1>
+            <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">
+              Biên Niên Sử Hành Tinh Cát • XiTrum Quận 1 • 18:30 (IMAX 2D)
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">timer</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Giữ ghế:</span>
+            <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">09:45</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 12-Column Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Booking Step Progress Bar -->
+      <nav aria-label="Tiến trình đặt vé" class="lg:col-span-12 w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
+        <a href="chon-ghe.html" class="flex items-center gap-gutter-sm group">
+          <span class="w-7 h-7 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">check</span>
+          </span>
+          <span class="font-label text-label-lg text-light-on-surface group-hover:text-light-primary whitespace-nowrap transition-colors" data-design-text-token="label-lg">Chọn ghế</span>
+        </a>
+        <div class="flex-1 h-0.5 bg-light-primary"></div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">2</span>
+          <span class="font-label text-label-lg text-light-primary whitespace-nowrap" data-design-text-token="label-lg">Combo &amp; Ưu đãi</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-light-outline-variant"></div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-7 h-7 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">3</span>
+          <span class="font-label text-label-lg text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-lg">Vé của tôi</span>
+        </div>
+      </nav>
+
+      <!-- Left 8 Columns: Category Filters + Concession Cards -->
+      <section class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+        <!-- Category Filter Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Danh mục bắp nước">
+            <button type="button" data-filter="all" class="cat-btn px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors">
+              <span data-design-text-token="label-lg">Tất cả (4)</span>
+            </button>
+            <button type="button" data-filter="combo" class="cat-btn px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:text-light-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Combo tiết kiệm</span>
+            </button>
+            <button type="button" data-filter="popcorn" class="cat-btn px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:text-light-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Bắp rang</span>
+            </button>
+            <button type="button" data-filter="drink" class="cat-btn px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:text-light-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Nước uống</span>
+            </button>
+          </div>
+
+          <span class="font-label text-label-sm text-light-primary inline-flex items-center gap-1 whitespace-nowrap" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">bolt</span>
+            <span>Nhận nhanh tại quầy Express</span>
+          </span>
+        </div>
+
+        <!-- 2-Column Concession Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+
+          <!-- Item 1: Combo Couple -->
+          <article data-category="combo" data-id="couple" data-name="Combo Couple XiTrum" data-price="115000" class="snack-card group rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary/50 transition duration-state-change ease-state-change flex flex-col justify-between">
+            <div class="relative aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+              <img src="../assets/images/combo-couple.png" alt="Combo Couple XiTrum" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+              <span class="absolute top-2 left-2 px-gutter-sm py-0.5 rounded-full bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap shadow-sm" data-design-text-token="label-sm">Bán chạy</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-md flex-1 justify-between">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Combo Couple XiTrum</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  1 Bắp lớn vị bơ hoặc caramel + 2 Nước ngọt lớn tự chọn.
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div class="flex flex-col">
+                  <span class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">115.000đ</span>
+                  <span class="font-label text-label-sm text-success whitespace-nowrap" data-design-text-token="label-sm">Tiết kiệm 25.000đ</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <button type="button" class="qty-minus w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary inline-flex items-center justify-center" aria-label="Giảm Combo Couple">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <span class="qty-val w-6 text-center font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">1</span>
+                  <button type="button" class="qty-plus w-10 h-10 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary/15 inline-flex items-center justify-center" aria-label="Tăng Combo Couple">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 2: Combo Solo -->
+          <article data-category="combo" data-id="solo" data-name="Combo Solo Tiết Kiệm" data-price="85000" class="snack-card group rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary/50 transition duration-state-change ease-state-change flex flex-col justify-between">
+            <div class="relative aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+              <img src="../assets/images/combo-solo.png" alt="Combo Solo Tiết Kiệm" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+              <span class="absolute top-2 left-2 px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-primary/20 font-label text-label-sm whitespace-nowrap shadow-sm" data-design-text-token="label-sm">Tiết kiệm 15k</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-md flex-1 justify-between">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Combo Solo Tiết Kiệm</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  1 Bắp lớn giòn thơm + 1 Nước ngọt vừa mát lạnh.
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div class="flex flex-col">
+                  <span class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">85.000đ</span>
+                  <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Giá gốc 100.000đ</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <button type="button" class="qty-minus w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary inline-flex items-center justify-center" aria-label="Giảm Combo Solo">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <span class="qty-val w-6 text-center font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">0</span>
+                  <button type="button" class="qty-plus w-10 h-10 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary/15 inline-flex items-center justify-center" aria-label="Tăng Combo Solo">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 3: Popcorn Caramel -->
+          <article data-category="popcorn" data-id="caramel" data-name="Bắp Caramel Thượng Hạng" data-price="65000" class="snack-card group rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary/50 transition duration-state-change ease-state-change flex flex-col justify-between">
+            <div class="relative aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+              <img src="../assets/images/snack-bap-caramel.png" alt="Bắp Caramel Thượng Hạng" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-md flex-1 justify-between">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Bắp Caramel Thượng Hạng</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Hộp lớn bắp rang phủ caramel mật ong giòn rụm.
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">65.000đ</span>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <button type="button" class="qty-minus w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary inline-flex items-center justify-center" aria-label="Giảm Bắp Caramel">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <span class="qty-val w-6 text-center font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">0</span>
+                  <button type="button" class="qty-plus w-10 h-10 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary/15 inline-flex items-center justify-center" aria-label="Tăng Bắp Caramel">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 4: Iced Tea -->
+          <article data-category="drink" data-id="tea" data-name="Trà Đào Cam Sả Đá" data-price="49000" class="snack-card group rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary/50 transition duration-state-change ease-state-change flex flex-col justify-between">
+            <div class="relative aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+              <img src="../assets/images/drink-tra-dao-cam-sa.png" alt="Trà Đào Cam Sả Đá" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-md flex-1 justify-between">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Trà Đào Cam Sả Đá</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Ly lớn 700ml thanh mát kèm lát đào tươi giòn ngọt.
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <span class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">49.000đ</span>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <button type="button" class="qty-minus w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary inline-flex items-center justify-center" aria-label="Giảm Trà Đào">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <span class="qty-val w-6 text-center font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">0</span>
+                  <button type="button" class="qty-plus w-10 h-10 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary/15 inline-flex items-center justify-center" aria-label="Tăng Trà Đào">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Right 4 Columns: Sticky Ticket-Style Summary -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+
+        <!-- Ticket Top Header -->
+        <div class="p-gutter-md bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary flex items-center gap-gutter-sm">
+          <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-12 h-16 rounded object-cover shrink-0 border border-light-on-primary/30">
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-light-on-primary-container uppercase" data-design-text-token="label-sm">IMAX 2D • Phòng 01</span>
+            <h2 class="font-headline text-title-md text-light-on-primary truncate" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h2>
+            <span class="font-mono text-label-sm text-light-on-primary tabular-nums" data-design-text-token="label-sm">18:30 • Ghế D05, D06</span>
+          </div>
+        </div>
+
+        <!-- Ticket Body -->
+        <div class="p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Vé xem phim (2x VIP)</span>
+            <span class="font-mono text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">330.000đ</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs border-t border-dashed border-light-outline-variant pt-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Bắp nước đã chọn</span>
+              <button type="button" id="clear-snacks-btn" class="font-label text-label-sm text-light-primary hover:underline">Bỏ qua bắp nước</button>
+            </div>
+            <div id="snack-summary-list" class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">1x Combo Couple XiTrum</span>
+                <span class="font-mono text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">115.000đ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Promo Code Section -->
+          <div class="flex flex-col gap-gutter-xs border-t border-dashed border-light-outline-variant pt-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <label for="d-promo-input" class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Mã khuyến mãi</label>
+              <button type="button" id="d-quick-promo" data-code="XITRUM40" data-discount="40000" class="px-2 py-0.5 rounded-full border border-light-primary/30 bg-light-surface-variant text-light-primary font-mono text-label-sm hover:bg-light-primary/15 transition-colors">
+                XITRUM40 (-40k)
+              </button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="d-promo-input" type="text" placeholder="Nhập mã (VD: XITRUM40)" class="flex-1 min-w-0 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-1.5 px-gutter-sm focus:border-light-primary focus:ring-light-primary">
+              <button type="button" id="d-apply-promo" class="shrink-0 px-gutter-md py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-surface-variant font-label text-label-sm transition-colors">
+                Áp dụng
+              </button>
+            </div>
+            <div id="d-discount-row" class="hidden items-center justify-between gap-gutter-sm pt-1">
+              <span id="d-discount-label" class="font-label text-label-sm text-success" data-design-text-token="label-sm">Ưu đãi (XITRUM40)</span>
+              <span id="d-discount-amount" class="font-mono text-body-md text-success tabular-nums" data-design-text-token="body-md">-40.000đ</span>
+            </div>
+          </div>
+
+          <!-- Payment Methods -->
+          <div class="flex flex-col gap-gutter-xs border-t border-dashed border-light-outline-variant pt-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Phương thức thanh toán</span>
+            <div class="grid grid-cols-1 gap-gutter-xs" id="desktop-payment-group">
+              <label class="d-pay-option flex items-center justify-between gap-gutter-xs p-gutter-sm rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer">
+                <span class="flex items-center gap-gutter-xs">
+                  <input type="radio" name="payment" value="momo" checked class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Ví MoMo</span>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">account_balance_wallet</span>
+              </label>
+              <label class="d-pay-option flex items-center justify-between gap-gutter-xs p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low">
+                <span class="flex items-center gap-gutter-xs">
+                  <input type="radio" name="payment" value="zalopay" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">ZaloPay QR</span>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">qr_code_2</span>
+              </label>
+              <label class="d-pay-option flex items-center justify-between gap-gutter-xs p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low">
+                <span class="flex items-center gap-gutter-xs">
+                  <input type="radio" name="payment" value="card" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Thẻ ATM / Visa</span>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">credit_card</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Perforated Divider -->
+          <div class="flex items-center justify-between h-4 relative -mx-gutter-md" aria-hidden="true">
+            <div class="w-2.5 h-5 rounded-r-full bg-light-surface border-y border-r border-light-outline-variant"></div>
+            <div class="flex-1 border-t-2 border-dashed border-light-outline-variant mx-1"></div>
+            <div class="w-2.5 h-5 rounded-l-full bg-light-surface border-y border-l border-light-outline-variant"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Tổng thanh toán</span>
+            <span id="grand-total" class="font-mono text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">445.000đ</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pt-1">
+            <a href="ve-cua-toi.html" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              <span data-design-text-token="label-lg">Xác nhận &amp; Thanh toán</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TICKET_TOTAL = 330000;
+      let activeDiscount = 0;
+      let activePromoCode = '';
+      const cards = Array.from(document.querySelectorAll('.snack-card'));
+      const summaryList = document.getElementById('snack-summary-list');
+      const grandTotalEl = document.getElementById('grand-total');
+      const catBtns = Array.from(document.querySelectorAll('.cat-btn'));
+      const clearSnacksBtn = document.getElementById('clear-snacks-btn');
+      const promoInput = document.getElementById('d-promo-input');
+      const applyPromoBtn = document.getElementById('d-apply-promo');
+      const quickPromoBtn = document.getElementById('d-quick-promo');
+      const discountRow = document.getElementById('d-discount-row');
+      const discountLabel = document.getElementById('d-discount-label');
+      const discountAmount = document.getElementById('d-discount-amount');
+      const dPayOptions = document.querySelectorAll('.d-pay-option');
+
+      function formatVnd(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+      }
+
+      function renderSummary() {
+        let snackTotal = 0;
+        const rows = [];
+        cards.forEach(function (card) {
+          const qty = parseInt(card.querySelector('.qty-val').textContent, 10) || 0;
+          if (qty > 0) {
+            const price = parseInt(card.dataset.price, 10);
+            const sub = qty * price;
+            snackTotal += sub;
+            rows.push(
+              '<div class="flex items-center justify-between gap-gutter-sm">' +
+                '<span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">' + qty + 'x ' + card.dataset.name + '</span>' +
+                '<span class="font-mono text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">' + formatVnd(sub) + '</span>' +
+              '</div>'
+            );
+          }
+        });
+        summaryList.innerHTML = rows.length
+          ? rows.join('')
+          : '<span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Chưa chọn món nào</span>';
+
+        if (activeDiscount > 0) {
+          discountRow.classList.remove('hidden');
+          discountRow.classList.add('flex');
+          discountLabel.textContent = 'Ưu đãi (' + activePromoCode + ')';
+          discountAmount.textContent = '-' + formatVnd(activeDiscount);
+        } else {
+          discountRow.classList.add('hidden');
+          discountRow.classList.remove('flex');
+        }
+
+        const total = Math.max(0, TICKET_TOTAL + snackTotal - activeDiscount);
+        grandTotalEl.textContent = formatVnd(total);
+      }
+
+      function applyPromo(code) {
+        const clean = (code || '').trim().toUpperCase();
+        if (clean === 'XITRUM40') {
+          activeDiscount = 40000;
+          activePromoCode = 'XITRUM40';
+        } else if (clean === 'XITRUM20') {
+          activeDiscount = 20000;
+          activePromoCode = 'XITRUM20';
+        } else {
+          activeDiscount = 0;
+          activePromoCode = '';
+        }
+        renderSummary();
+      }
+
+      if (quickPromoBtn) {
+        quickPromoBtn.addEventListener('click', function () {
+          if (activePromoCode === 'XITRUM40') {
+            promoInput.value = '';
+            applyPromo('');
+          } else {
+            promoInput.value = 'XITRUM40';
+            applyPromo('XITRUM40');
+          }
+        });
+      }
+
+      if (applyPromoBtn) {
+        applyPromoBtn.addEventListener('click', function () {
+          applyPromo(promoInput.value);
+        });
+      }
+
+      if (clearSnacksBtn) {
+        clearSnacksBtn.addEventListener('click', function () {
+          cards.forEach(function (card) {
+            card.querySelector('.qty-val').textContent = '0';
+          });
+          renderSummary();
+        });
+      }
+
+      cards.forEach(function (card) {
+        const valEl = card.querySelector('.qty-val');
+        card.querySelector('.qty-plus').addEventListener('click', function () {
+          const cur = parseInt(valEl.textContent, 10) || 0;
+          valEl.textContent = String(cur + 1);
+          renderSummary();
+        });
+        card.querySelector('.qty-minus').addEventListener('click', function () {
+          const cur = parseInt(valEl.textContent, 10) || 0;
+          if (cur > 0) {
+            valEl.textContent = String(cur - 1);
+            renderSummary();
+          }
+        });
+      });
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.dataset.filter;
+          catBtns.forEach(function (b) {
+            const active = b === btn;
+            b.className = active
+              ? 'cat-btn px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors'
+              : 'cat-btn px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg whitespace-nowrap transition-colors';
+          });
+          cards.forEach(function (card) {
+            const match = filter === 'all' || card.dataset.category === filter;
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      });
+
+      dPayOptions.forEach(function (label) {
+        const input = label.querySelector('input[type="radio"]');
+        if (!input) return;
+        input.addEventListener('change', function () {
+          dPayOptions.forEach(function (opt) {
+            opt.className = 'd-pay-option flex items-center justify-between gap-gutter-xs p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:bg-light-surface-container-low';
+            const icon = opt.querySelector('.material-symbols-outlined');
+            if (icon) {
+              icon.classList.remove('text-light-primary');
+              icon.classList.add('text-light-on-surface-variant');
+            }
+          });
+          label.className = 'd-pay-option flex items-center justify-between gap-gutter-xs p-gutter-sm rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer';
+          const activeIcon = label.querySelector('.material-symbols-outlined');
+          if (activeIcon) {
+            activeIcon.classList.remove('text-light-on-surface-variant');
+            activeIcon.classList.add('text-light-primary');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

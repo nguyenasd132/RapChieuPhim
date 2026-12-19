@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XiTrum Cinemas — Danh mục giao diện</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen">
+  <header class="bg-light-surface-container-lowest border-b border-light-outline-variant/60">
+    <div class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm">
+          <span class="material-symbols-outlined icon-filled text-headline-md" aria-hidden="true">theaters</span>
+        </span>
+        <div>
+          <h1 class="font-display text-headline-md text-light-on-surface">XiTrum Cinemas</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Danh mục 22 màn hình giao diện (Web, Mobile, Admin, Staff)</p>
+        </div>
+      </div>
+      <a href="xitrum_cinemas_design_system.md" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change whitespace-nowrap self-start sm:self-auto">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">palette</span>
+        <span>Design System</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+    <!-- Web -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">desktop_windows</span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">Khách hàng — Web (7)</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <a href="web/trang-chu.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Trang chủ &amp; Lịch chiếu</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/trang-chu.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="web/chon-ghe.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Chọn ghế &amp; Thanh toán</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/chon-ghe.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="web/combo.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Chọn món &amp; Combo bắp nước</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/combo.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="web/ve-cua-toi.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Vé đã đặt của tôi</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/ve-cua-toi.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="web/dang-nhap.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Đăng nhập</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/dang-nhap.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="web/dang-ky.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Đăng ký thành viên</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/dang-ky.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="web/quen-mat-khau.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-primary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-primary">Quên mật khẩu</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">web/quen-mat-khau.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Mobile -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">smartphone</span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">Khách hàng — Mobile (8)</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <a href="mobile/trang-chu.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Trang chủ &amp; Lịch chiếu</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/trang-chu.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/chon-ghe.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Chọn ghế xem phim</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/chon-ghe.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/combo.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Chọn món &amp; Combo bắp nước</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/combo.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/ve-cua-toi.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Vé đã đặt của tôi</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/ve-cua-toi.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/tai-khoan.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Tài khoản &amp; Điểm thành viên</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/tai-khoan.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/dang-nhap.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Đăng nhập</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/dang-nhap.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/dang-ky.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Đăng ký thành viên</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/dang-ky.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="mobile/quen-mat-khau.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-secondary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-secondary">Quên mật khẩu</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">mobile/quen-mat-khau.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-secondary" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-tertiary text-headline-md" aria-hidden="true">admin_panel_settings</span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">Quản trị viên — Admin (6)</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <a href="admin/dashboard.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-tertiary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-tertiary">Bảng điều khiển quản lý rạp</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">admin/dashboard.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-tertiary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="admin/phim.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-tertiary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-tertiary">Quản lý phim &amp; Định dạng</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">admin/phim.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-tertiary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="admin/phong-chieu.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-tertiary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-tertiary">Quản lý phòng chiếu &amp; Ghế</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">admin/phong-chieu.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-tertiary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="admin/lich-chieu.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-tertiary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-tertiary">Quản lý lịch chiếu &amp; Suất chiếu</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">admin/lich-chieu.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-tertiary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="admin/khuyen-mai.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-tertiary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-tertiary">Quản lý mã khuyến mãi</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">admin/khuyen-mai.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-tertiary" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="admin/doanh-thu.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-light-tertiary transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-light-tertiary">Doanh thu &amp; Vé bán</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">admin/doanh-thu.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-light-tertiary" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Staff -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-success text-headline-md" aria-hidden="true">qr_code_scanner</span>
+        <h2 class="font-headline text-title-lg text-light-on-surface">Nhân viên — Staff (1)</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <a href="staff/soat-ve.html" class="group p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 hover:border-success transition-colors duration-state-change flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface group-hover:text-success">Soát vé QR &amp; Quầy nhân viên</p>
+            <p class="font-mono text-label-sm text-light-on-surface-variant mt-1">staff/soat-ve.html</p>
+          </div>
+          <span class="material-symbols-outlined text-light-outline group-hover:text-success" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

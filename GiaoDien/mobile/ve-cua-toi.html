@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vé đã đặt của tôi — XiTrum Cinemas (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
+        </span>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none whitespace-nowrap" data-design-text-token="title-md">XiTrum Cinemas</span>
+          <span class="font-label text-label-sm text-light-primary leading-none mt-0.5 whitespace-nowrap" data-design-text-token="label-sm">Vé của tôi</span>
+        </div>
+      </div>
+
+      <a href="trang-chu.html" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-md border border-light-primary text-light-primary font-label text-label-sm whitespace-nowrap">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+        <span>Đặt vé mới</span>
+      </a>
+    </header>
+
+    <!-- Main Content (Single-Column Mobile Layout) -->
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Page Header Card -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
+            Vé đã đặt của tôi
+          </h1>
+          <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">
+            Minh Anh • 2 vé sắp chiếu
+          </span>
+        </div>
+        <span class="shrink-0 px-gutter-sm py-1 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">1.240 điểm</span>
+      </section>
+
+      <!-- Tabs -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="Phân loại vé" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
+          <button role="tab" id="m-tab-upcoming" aria-selected="true" aria-controls="m-panel-upcoming" tabindex="0" class="pb-gutter-sm border-b-2 border-light-primary text-light-primary transition-colors duration-state-change whitespace-nowrap">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sắp chiếu (2)</span>
+          </button>
+          <button role="tab" id="m-tab-watched" aria-selected="false" aria-controls="m-panel-watched" tabindex="-1" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Đã xem</span>
+          </button>
+          <button role="tab" id="m-tab-cancelled" aria-selected="false" aria-controls="m-panel-cancelled" tabindex="-1" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Đã huỷ</span>
+          </button>
+        </div>
+
+        <!-- Upcoming Single-Column Tickets -->
+        <div role="tabpanel" id="m-panel-upcoming" aria-labelledby="m-tab-upcoming" tabindex="0" class="grid grid-cols-1 gap-gutter-md">
+
+          <!-- Mobile Ticket 1 -->
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+            <div class="p-gutter-md grid grid-cols-[84px_1fr] gap-gutter-md items-start">
+              <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-full aspect-[2/3] object-cover rounded shadow-sm">
+              <div class="flex flex-col gap-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">IMAX 2D</span>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-success text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">Đã thanh toán</span>
+                </div>
+                <h2 class="font-headline text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h2>
+                <span class="font-body text-body-md text-light-on-surface-variant inline-flex items-center gap-1 tabular-nums">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">schedule</span>
+                  <span data-design-text-token="body-md">03/12/2026 • 18:30</span>
+                </span>
+                <span class="font-body text-body-md text-light-on-surface-variant inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md">XiTrum Quận 1 • Phòng 01</span>
+                </span>
+                <span class="font-mono text-label-lg text-light-primary inline-flex items-center gap-1 tabular-nums">
+                  <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">event_seat</span>
+                  <span data-design-text-token="label-lg">Ghế: G08, G09</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Horizontal Perforated Cutout -->
+            <div class="flex items-center justify-between h-4 relative" aria-hidden="true">
+              <div class="w-2 h-4 rounded-r-full bg-light-surface border-y border-r border-light-outline-variant"></div>
+              <div class="flex-1 border-t-2 border-dashed border-light-outline-variant mx-1"></div>
+              <div class="w-2 h-4 rounded-l-full bg-light-surface border-y border-l border-light-outline-variant"></div>
+            </div>
+
+            <!-- Bottom Stub -->
+            <div class="px-gutter-md py-gutter-sm bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span class="font-mono text-label-sm text-light-on-primary-container tabular-nums" data-design-text-token="label-sm">XT-2612-8841</span>
+                <span class="font-mono text-title-md text-light-on-primary tabular-nums" data-design-text-token="title-md">330.000đ</span>
+              </div>
+              <button type="button" data-qr-toggle="m-qr-1" class="qr-toggle-btn shrink-0 h-10 px-gutter-md rounded bg-accent text-light-on-surface font-label text-label-sm inline-flex items-center gap-1.5 shadow-sm">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">qr_code_2</span>
+                <span data-design-text-token="label-sm">Hiện mã QR</span>
+              </button>
+            </div>
+
+            <!-- Inline Expandable QR -->
+            <div id="m-qr-1" class="p-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex flex-col items-center gap-gutter-xs">
+              <div class="w-44 h-44 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-[144px] text-light-on-surface" aria-hidden="true">qr_code_2</span>
+              </div>
+              <span class="font-body text-body-md text-light-on-surface-variant text-center" data-design-text-token="body-md">Quét mã tại cổng soát vé trước 18:15</span>
+            </div>
+          </article>
+
+          <!-- Mobile Ticket 2 -->
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+            <div class="p-gutter-md grid grid-cols-[84px_1fr] gap-gutter-md items-start">
+              <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="w-full aspect-[2/3] object-cover rounded shadow-sm">
+              <div class="flex flex-col gap-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="px-gutter-xs py-0.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">2D Lồng tiếng</span>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-success text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">Đã thanh toán</span>
+                </div>
+                <h2 class="font-headline text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Khu Vườn Đèn Lồng</h2>
+                <span class="font-body text-body-md text-light-on-surface-variant inline-flex items-center gap-1 tabular-nums">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">schedule</span>
+                  <span data-design-text-token="body-md">05/12/2026 • 16:00</span>
+                </span>
+                <span class="font-body text-body-md text-light-on-surface-variant inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md">Quận 7 • Phòng 02</span>
+                </span>
+                <span class="font-mono text-label-lg text-light-primary inline-flex items-center gap-1 tabular-nums">
+                  <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">event_seat</span>
+                  <span data-design-text-token="label-lg">Ghế: E05, E06</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Horizontal Perforated Cutout -->
+            <div class="flex items-center justify-between h-4 relative" aria-hidden="true">
+              <div class="w-2 h-4 rounded-r-full bg-light-surface border-y border-r border-light-outline-variant"></div>
+              <div class="flex-1 border-t-2 border-dashed border-light-outline-variant mx-1"></div>
+              <div class="w-2 h-4 rounded-l-full bg-light-surface border-y border-l border-light-outline-variant"></div>
+            </div>
+
+            <!-- Bottom Stub -->
+            <div class="px-gutter-md py-gutter-sm bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span class="font-mono text-label-sm text-light-on-primary-container tabular-nums" data-design-text-token="label-sm">XT-2612-9012</span>
+                <span class="font-mono text-title-md text-light-on-primary tabular-nums" data-design-text-token="title-md">150.000đ</span>
+              </div>
+              <button type="button" data-qr-toggle="m-qr-2" class="qr-toggle-btn shrink-0 h-10 px-gutter-md rounded bg-accent text-light-on-surface font-label text-label-sm inline-flex items-center gap-1.5 shadow-sm">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">qr_code_2</span>
+                <span data-design-text-token="label-sm">Hiện mã QR</span>
+              </button>
+            </div>
+
+            <div id="m-qr-2" hidden class="hidden p-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex-col items-center gap-gutter-xs">
+              <div class="w-44 h-44 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-[144px] text-light-on-surface" aria-hidden="true">qr_code_2</span>
+              </div>
+              <span class="font-body text-body-md text-light-on-surface-variant text-center" data-design-text-token="body-md">Quét mã tại cổng soát vé trước 15:45</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Watched Mobile Panel -->
+        <div role="tabpanel" id="m-panel-watched" aria-labelledby="m-tab-watched" tabindex="0" hidden class="hidden grid-cols-1 gap-gutter-md">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md grid grid-cols-[72px_1fr] gap-gutter-md items-center">
+            <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="w-full aspect-[2/3] object-cover rounded">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">24/11/2026 • Đã xem</span>
+              <h3 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Mùa Đông Hà Nội 1946</h3>
+              <span class="font-mono text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">Ghế F04, F05 • 190.000đ</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Cancelled Mobile Panel -->
+        <div role="tabpanel" id="m-panel-cancelled" aria-labelledby="m-tab-cancelled" tabindex="0" hidden class="hidden grid-cols-1 gap-gutter-md">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md grid grid-cols-[72px_1fr] gap-gutter-md items-center">
+            <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-full aspect-[2/3] object-cover rounded opacity-80">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="font-label text-label-sm text-light-error" data-design-text-token="label-sm">10/11/2026 • Đã hoàn tiền</span>
+              <h3 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h3>
+              <span class="font-mono text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Ghế D07 • Hoàn 145.000đ</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sticky Mobile Bottom Navigation -->
+    <nav aria-label="Điều hướng ứng dụng" class="sticky bottom-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-t border-light-outline-variant px-gutter-sm h-16 grid grid-cols-4 items-center">
+      <a href="trang-chu.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Phim</span>
+      </a>
+      <a href="trang-chu.html#cum-rap" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">theaters</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Cụm rạp</span>
+      </a>
+      <a href="#ve-cua-toi" class="flex flex-col items-center justify-center gap-0.5 text-light-primary">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">confirmation_number</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Vé của tôi</span>
+      </a>
+      <a href="tai-khoan.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Tài khoản</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const mTabs = [
+        { btn: document.getElementById('m-tab-upcoming'), panel: document.getElementById('m-panel-upcoming') },
+        { btn: document.getElementById('m-tab-watched'), panel: document.getElementById('m-panel-watched') },
+        { btn: document.getElementById('m-tab-cancelled'), panel: document.getElementById('m-panel-cancelled') },
+      ];
+
+      mTabs.forEach((item) => {
+        item.btn?.addEventListener('click', () => {
+          mTabs.forEach((t) => {
+            const active = t.btn === item.btn;
+            t.btn?.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.btn?.setAttribute('tabindex', active ? '0' : '-1');
+            if (t.btn) {
+              t.btn.className = active
+                ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary transition-colors duration-state-change whitespace-nowrap'
+                : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap';
+            }
+            if (t.panel) {
+              t.panel.hidden = !active;
+              t.panel.classList.toggle('hidden', !active);
+              t.panel.classList.toggle('grid', active);
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.qr-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.qrToggle);
+          if (!target) return;
+          const isHidden = target.classList.contains('hidden');
+          target.hidden = !isHidden;
+          target.classList.toggle('hidden', !isHidden);
+          target.classList.toggle('flex', isHidden);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

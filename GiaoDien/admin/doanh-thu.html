@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doanh thu &amp; Vé bán — XiTrum Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Separate Admin Sidebar Shell -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-primary leading-none truncate" data-design-text-token="title-lg">XiTrum Admin</span>
+            <span class="font-label text-label-sm text-accent leading-none mt-1 truncate" data-design-text-token="label-sm">Cổng quản trị rạp</span>
+          </div>
+        </div>
+
+        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1">
+          <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tổng quan</span>
+          </a>
+          <a href="lich-chieu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Lịch chiếu &amp; Suất</span>
+          </a>
+          <a href="phim.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phim &amp; Định dạng</span>
+          </a>
+          <a href="phong-chieu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">weekend</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phòng chiếu &amp; Ghế</span>
+          </a>
+          <a href="#doanh-thu" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Doanh thu &amp; Vé</span>
+          </a>
+          <a href="khuyen-mai.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Mã khuyến mãi</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">MA</div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Nguyễn Minh Anh</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quản lý cụm rạp Q.1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Báo cáo doanh thu &amp; Tra cứu vé</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Đối soát giao dịch trực tuyến và trạng thái soát vé tại cổng</span>
+        </div>
+
+        <select aria-label="Khoảng thời gian" class="shrink-0 rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs pr-8 focus:border-light-primary focus:ring-light-primary">
+          <option>Hôm nay • 03/12/2026</option>
+          <option>7 ngày gần nhất</option>
+          <option>Tháng 12/2026</option>
+        </select>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- 3 Revenue Summary Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tổng doanh thu vé (Hôm nay)</span>
+            <span class="font-mono text-headline-md text-light-primary tabular-nums">184.650.000đ</span>
+            <span class="font-label text-label-sm text-success">MoMo 52% • ZaloPay 31% • Thẻ 17%</span>
+          </article>
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Vé đã phát hành</span>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums">1.428 vé</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Đã soát mã QR tại cổng: 914 vé</span>
+          </article>
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Giá trị trung bình / đơn</span>
+            <span class="font-mono text-headline-md text-light-on-surface tabular-nums">295.000đ</span>
+            <span class="font-label text-label-sm text-light-primary">Trung bình 2,1 ghế / đơn đặt</span>
+          </article>
+        </section>
+
+        <!-- Ticket Transactions Table -->
+        <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+          <div class="p-gutter-lg border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Giao dịch đặt vé gần đây</h2>
+            <input type="search" placeholder="Tìm mã vé (VD: XT-2026) hoặc SĐT..." aria-label="Tìm mã vé" class="w-full sm:w-72 rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-xs px-gutter-sm focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <th class="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant uppercase">Mã vé</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase">Phim &amp; Suất chiếu</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase">Ghế</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase">Thanh toán</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase">Tổng tiền</th>
+                  <th class="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant uppercase">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low transition-colors">
+                  <td class="py-gutter-md px-gutter-lg font-mono text-mono-md text-light-primary tabular-nums whitespace-nowrap">XT-2026-8841</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface">Biên Niên Sử Hành Tinh Cát • 18:30</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap">D05, D06</td>
+                  <td class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface whitespace-nowrap">Ví MoMo</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">330.000đ</td>
+                  <td class="py-gutter-md px-gutter-lg whitespace-nowrap">
+                    <span class="inline-block whitespace-nowrap px-gutter-sm py-1 rounded-full bg-light-surface-container-low text-success border border-light-outline-variant font-label text-label-sm">Đã thanh toán</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-surface-container-low transition-colors">
+                  <td class="py-gutter-md px-gutter-lg font-mono text-mono-md text-light-primary tabular-nums whitespace-nowrap">XT-2026-8839</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface">Mật Mã Đêm Mưa • 19:00</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap">E03, E04</td>
+                  <td class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface whitespace-nowrap">ZaloPay QR</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">190.000đ</td>
+                  <td class="py-gutter-md px-gutter-lg whitespace-nowrap">
+                    <span class="inline-block whitespace-nowrap px-gutter-sm py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Đã soát cổng</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-surface-container-low transition-colors">
+                  <td class="py-gutter-md px-gutter-lg font-mono text-mono-md text-light-primary tabular-nums whitespace-nowrap">XT-2026-8835</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface">Khu Vườn Đèn Lồng • 18:15</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap">F01-02</td>
+                  <td class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface whitespace-nowrap">Thẻ ATM / Visa</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">340.000đ</td>
+                  <td class="py-gutter-md px-gutter-lg whitespace-nowrap">
+                    <span class="inline-block whitespace-nowrap px-gutter-sm py-1 rounded-full bg-light-surface-container-low text-success border border-light-outline-variant font-label text-label-sm">Đã thanh toán</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-surface-container-low transition-colors">
+                  <td class="py-gutter-md px-gutter-lg font-mono text-mono-md text-light-primary tabular-nums whitespace-nowrap">XT-2026-8828</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface">Mùa Đông Hà Nội 1946 • 16:40</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap">C07, C08</td>
+                  <td class="py-gutter-md px-gutter-md font-label text-label-sm text-light-on-surface whitespace-nowrap">Ví MoMo</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">170.000đ</td>
+                  <td class="py-gutter-md px-gutter-lg whitespace-nowrap">
+                    <span class="inline-block whitespace-nowrap px-gutter-sm py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Đã soát cổng</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

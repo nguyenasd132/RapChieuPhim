@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý phòng chiếu &amp; Ghế — XiTrum Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Separate Admin Sidebar Shell -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-lg text-light-on-primary leading-none truncate" data-design-text-token="title-lg">XiTrum Admin</span>
+            <span class="font-label text-label-sm text-accent leading-none mt-1 truncate" data-design-text-token="label-sm">Cổng quản trị rạp</span>
+          </div>
+        </div>
+
+        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-1">
+          <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tổng quan</span>
+          </a>
+          <a href="lich-chieu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Lịch chiếu &amp; Suất</span>
+          </a>
+          <a href="phim.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phim &amp; Định dạng</span>
+          </a>
+          <a href="#phong-chieu" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">weekend</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Phòng chiếu &amp; Ghế</span>
+          </a>
+          <a href="doanh-thu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Doanh thu &amp; Vé</span>
+          </a>
+          <a href="khuyen-mai.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Mã khuyến mãi</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">MA</div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Nguyễn Minh Anh</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Quản lý cụm rạp Q.1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Quản lý phòng chiếu &amp; Cấu hình ghế</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Thiết lập loại ghế Thường, VIP, Sweetbox và đánh dấu ghế bảo trì</span>
+        </div>
+
+        <select aria-label="Chọn cụm rạp" class="shrink-0 rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs pr-8 focus:border-light-primary focus:ring-light-primary">
+          <option>XiTrum Quận 1</option>
+          <option>XiTrum Quận 7</option>
+          <option>XiTrum Thảo Điền</option>
+        </select>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- 4 Rooms Selector Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <button type="button" class="text-left rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-gutter-md shadow-sm flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-headline text-title-md text-light-on-surface">Phòng 01</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap">IMAX Laser</span>
+            </div>
+            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">120 ghế • 02 bảo trì</span>
+          </button>
+
+          <button type="button" class="text-left rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary p-gutter-md shadow-sm flex flex-col gap-1 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-headline text-title-md text-light-on-surface">Phòng 02</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm whitespace-nowrap">2D Lồng tiếng</span>
+            </div>
+            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">90 ghế • Hoạt động</span>
+          </button>
+
+          <button type="button" class="text-left rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary p-gutter-md shadow-sm flex flex-col gap-1 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-headline text-title-md text-light-on-surface">Phòng 03</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm whitespace-nowrap">2D Phụ đề</span>
+            </div>
+            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">90 ghế • Hoạt động</span>
+          </button>
+
+          <button type="button" class="text-left rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary p-gutter-md shadow-sm flex flex-col gap-1 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-headline text-title-md text-light-on-surface">Phòng 04</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm whitespace-nowrap">2D Phụ đề</span>
+            </div>
+            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">100 ghế • Hoạt động</span>
+          </button>
+        </section>
+
+        <!-- Seat Configuration Editor -->
+        <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Sơ đồ cấu hình — Phòng 01 (IMAX Laser)</h2>
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Nhấp vào ghế để chuyển đổi trạng thái hoạt động hoặc khóa bảo trì</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg whitespace-nowrap">Khôi phục mặc định</button>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap">Lưu sơ đồ phòng</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="w-2/3 h-2 rounded-full bg-gradient-to-r from-light-primary via-light-secondary to-light-primary"></div>
+            <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-widest">Màn hình IMAX Laser</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-sm overflow-x-auto py-gutter-sm">
+            <!-- Row A -->
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-6 font-mono text-label-sm text-light-on-surface-variant text-center">A</span>
+              <div class="grid grid-cols-10 gap-gutter-sm">
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A1</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A2</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A3</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A4</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A5</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A6</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A7</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A8</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A9</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">A10</button>
+              </div>
+            </div>
+            <!-- Row B -->
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-6 font-mono text-label-sm text-light-on-surface-variant text-center">B</span>
+              <div class="grid grid-cols-10 gap-gutter-sm">
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B1</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B2</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B3</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-error bg-light-error-container text-light-on-error-container font-mono text-label-sm">B4</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-error bg-light-error-container text-light-on-error-container font-mono text-label-sm">B5</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B6</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B7</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B8</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B9</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-label-sm">B10</button>
+              </div>
+            </div>
+            <!-- Row C (VIP) -->
+            <div class="flex items-center gap-gutter-md pt-1">
+              <span class="w-6 font-mono text-label-sm text-light-secondary text-center">C</span>
+              <div class="grid grid-cols-10 gap-gutter-sm">
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C1</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C2</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C3</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C4</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C5</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C6</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C7</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C8</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C9</button>
+                <button type="button" class="w-10 h-9 rounded border border-light-secondary bg-light-surface-variant text-light-secondary font-mono text-label-sm">C10</button>
+              </div>
+            </div>
+            <!-- Row D (Sweetbox) -->
+            <div class="flex items-center gap-gutter-md pt-1">
+              <span class="w-6 font-mono text-label-sm text-light-primary text-center">D</span>
+              <div class="grid grid-cols-5 gap-gutter-md">
+                <button type="button" class="w-24 h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm">D1-D2</button>
+                <button type="button" class="w-24 h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm">D3-D4</button>
+                <button type="button" class="w-24 h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm">D5-D6</button>
+                <button type="button" class="w-24 h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm">D7-D8</button>
+                <button type="button" class="w-24 h-9 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-mono text-label-sm">D9-D10</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-center gap-gutter-lg">
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded border border-light-outline-variant bg-light-surface-container-lowest"></span>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Ghế Thường (60)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded border border-light-secondary bg-light-surface-variant"></span>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Ghế VIP (48)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-6 h-4 rounded border border-light-primary bg-light-surface-container-lowest"></span>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Sweetbox (10)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded border border-light-error bg-light-error-container"></span>
+              <span class="font-label text-label-sm text-light-error">Đang bảo trì (02)</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
