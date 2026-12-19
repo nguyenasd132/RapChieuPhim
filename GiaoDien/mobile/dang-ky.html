@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký thành viên — XiTrum Cinemas (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Auth Top Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <a href="trang-chu.html" aria-label="Quay lại trang chủ" class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm">
+          <span class="material-symbols-outlined icon-filled text-body-lg" aria-hidden="true">theaters</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface whitespace-nowrap">XiTrum Cinemas</span>
+      </div>
+      <div class="w-10" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Auth Body -->
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-headline-lg-mobile text-light-on-surface">Đăng ký thành viên</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Nhận ngay 100 điểm thưởng và ưu đãi đặt vé mỗi tuần.
+          </p>
+        </div>
+
+        <form action="tai-khoan.html" method="get" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reg-name" class="font-label text-label-lg text-light-on-surface">Họ và tên</label>
+            <input id="m-reg-name" type="text" placeholder="Nguyễn Minh Anh" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reg-phone" class="font-label text-label-lg text-light-on-surface">Số điện thoại</label>
+            <input id="m-reg-phone" type="tel" placeholder="0901 234 567" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reg-email" class="font-label text-label-lg text-light-on-surface">Email</label>
+            <input id="m-reg-email" type="email" placeholder="minh.anh@xitrum.vn" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reg-password" class="font-label text-label-lg text-light-on-surface">Mật khẩu</label>
+            <div class="relative">
+              <input id="m-reg-password" type="password" placeholder="Tối thiểu 8 ký tự" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <button type="button" data-toggle-password="m-reg-password" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reg-branch" class="font-label text-label-lg text-light-on-surface">Rạp yêu thích</label>
+            <select id="m-reg-branch" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <option value="q1">XiTrum Quận 1</option>
+              <option value="q7">XiTrum Quận 7</option>
+              <option value="td">XiTrum Thảo Điền</option>
+            </select>
+          </div>
+
+          <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-md text-light-on-surface-variant">Tôi đồng ý với Điều khoản sử dụng của XiTrum Cinemas.</span>
+          </label>
+
+          <button type="submit" class="w-full h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
+            <span>Tạo tài khoản</span>
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center font-body text-body-md text-light-on-surface-variant pb-gutter-sm">
+        Đã có tài khoản?
+        <a href="dang-nhap.html" class="font-label text-label-lg text-light-primary ml-1">Đăng nhập</a>
+      </p>
+    </main>
+
+  </div>
+</body>
+</html>

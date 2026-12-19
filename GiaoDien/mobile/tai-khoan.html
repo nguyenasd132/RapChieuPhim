@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tài khoản &amp; Điểm thành viên — XiTrum Cinemas (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Mobile Top Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
+          <span class="material-symbols-outlined icon-filled text-title-md" aria-hidden="true">theaters</span>
+        </span>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-none whitespace-nowrap">XiTrum Cinemas</span>
+          <span class="font-label text-label-sm text-light-primary leading-none mt-0.5 whitespace-nowrap">Tài khoản thành viên</span>
+        </div>
+      </div>
+
+      <a href="dang-nhap.html" class="shrink-0 h-9 px-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">swap_horiz</span>
+        <span>Đổi tài khoản</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Profile + Gold Member Card -->
+      <section class="rounded-lg bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-12 h-12 rounded-full bg-light-surface-container-lowest/20 border border-light-on-primary/30 flex items-center justify-center shrink-0">
+              <span class="font-headline text-title-lg text-light-on-primary">MA</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h1 class="font-headline text-title-lg text-light-on-primary truncate">Minh Anh</h1>
+              <span class="font-body text-body-md text-light-on-primary-container truncate">minh.anh@xitrum.vn</span>
+            </div>
+          </div>
+          <span class="shrink-0 px-gutter-sm py-1 rounded-full bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap">Hạng Vàng</span>
+        </div>
+
+        <div class="rounded-md bg-dark-surface-container-lowest/25 border border-light-on-primary/15 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-primary-container">Điểm tích luỹ hiện tại</span>
+            <span class="font-mono text-title-lg text-accent tabular-nums">1.240 điểm</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-on-primary/20 overflow-hidden">
+            <div class="h-full w-3/5 rounded-full bg-accent"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-label-sm text-light-on-primary-container tabular-nums">Mã thẻ: XT-MEM-88412</span>
+            <span class="font-label text-label-sm text-light-on-primary-container tabular-nums">Còn 760 điểm lên Bạch Kim</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Summary Shortcuts -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <a href="ve-da-dat.html" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">confirmation_number</span>
+            <span class="font-mono text-title-lg text-light-primary tabular-nums">02</span>
+          </div>
+          <span class="font-label text-label-lg text-light-on-surface">Vé sắp chiếu</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Xem mã QR vào cổng</span>
+        </a>
+
+        <a href="trang-chu.html" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">local_activity</span>
+            <span class="font-mono text-title-lg text-light-secondary tabular-nums">03</span>
+          </div>
+          <span class="font-label text-label-lg text-light-on-surface">Ưu đãi của bạn</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Giảm đến 40.000đ</span>
+        </a>
+      </section>
+
+      <!-- Account Settings Menu -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm divide-y divide-light-outline-variant overflow-hidden">
+        <button type="button" class="w-full px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container-low transition-colors">
+          <span class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">person</span>
+            <span class="font-label text-label-lg text-light-on-surface truncate">Thông tin cá nhân</span>
+          </span>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <button type="button" class="w-full px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container-low transition-colors">
+          <span class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">history</span>
+            <span class="font-label text-label-lg text-light-on-surface truncate">Lịch sử giao dịch &amp; Điểm</span>
+          </span>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <button type="button" class="w-full px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container-low transition-colors">
+          <span class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">location_on</span>
+            <span class="flex flex-col min-w-0">
+              <span class="font-label text-label-lg text-light-on-surface truncate">Rạp yêu thích</span>
+              <span class="font-body text-body-md text-light-on-surface-variant truncate">XiTrum Quận 1</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <button type="button" class="w-full px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container-low transition-colors">
+          <span class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">lock</span>
+            <span class="font-label text-label-lg text-light-on-surface truncate">Đổi mật khẩu &amp; Bảo mật</span>
+          </span>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </button>
+      </section>
+
+      <!-- Auth Actions -->
+      <section class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <a href="dang-nhap.html" class="w-full h-11 rounded border border-light-error bg-light-surface-container-lowest text-light-error font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Đăng xuất</span>
+        </a>
+        <div class="text-center">
+          <a href="dang-ky.html" class="font-label text-label-sm text-light-primary">Tạo tài khoản thành viên mới</a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Mobile Bottom Navigation -->
+    <nav aria-label="Điều hướng ứng dụng" class="sticky bottom-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-t border-light-outline-variant px-gutter-sm h-16 grid grid-cols-4 items-center">
+      <a href="trang-chu.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm">Phim</span>
+      </a>
+      <a href="trang-chu.html#cum-rap" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">theaters</span>
+        <span class="font-label text-label-sm">Cụm rạp</span>
+      </a>
+      <a href="ve-da-dat.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
+        <span class="font-label text-label-sm">Vé của tôi</span>
+      </a>
+      <a href="#tai-khoan" class="flex flex-col items-center justify-center gap-0.5 text-light-primary">
+        <span class="material-symbols-outlined icon-filled text-title-lg" aria-hidden="true">person</span>
+        <span class="font-label text-label-sm">Tài khoản</span>
+      </a>
+    </nav>
+
+  </div>
+</body>
+</html>
