@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<body data-payment-layout="web" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Contextual Task Flow Header -->
@@ -33,7 +33,7 @@
         <div id="hold-chip" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary inline-flex items-center gap-gutter-xs shrink-0">
           <span class="material-symbols-outlined text-body-lg" aria-hidden="true">timer</span>
           <span class="font-label text-label-sm" data-design-text-token="label-sm">Giữ ghế:</span>
-          <span id="hold-timer" class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">08:30</span>
+          <span id="hold-timer" class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">05:00</span>
         </div>
       </div>
     </header>
@@ -70,7 +70,7 @@
       <!-- Demo state switcher (dùng để chụp hình cho báo cáo) -->
       <div class="lg:col-span-12 flex flex-wrap items-center gap-gutter-sm">
         <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">Mô phỏng phản hồi cổng thanh toán:</span>
-        <div class="inline-flex flex-wrap gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" role="tablist" aria-label="Trạng thái thanh toán">
+        <div class="inline-flex flex-wrap gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Trạng thái thanh toán mô phỏng">
           <button type="button" data-state-btn="pending" class="state-btn px-gutter-md py-1.5 rounded-full font-label text-label-sm">Đang chờ</button>
           <button type="button" data-state-btn="success" class="state-btn px-gutter-md py-1.5 rounded-full font-label text-label-sm">Thành công</button>
           <button type="button" data-state-btn="failed" class="state-btn px-gutter-md py-1.5 rounded-full font-label text-label-sm">Thất bại</button>
@@ -89,13 +89,13 @@
                 <span id="pm-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
               </span>
               <div class="flex flex-col min-w-0">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cổng thanh toán (môi trường thử nghiệm)</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cổng thanh toán mô phỏng</span>
                 <span id="pm-name" class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Ví MoMo</span>
               </div>
             </div>
             <span class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap">
               <span class="material-symbols-outlined text-label-lg" aria-hidden="true">lock</span>
-              Kết nối bảo mật
+              Môi trường mô phỏng
             </span>
           </div>
 
@@ -103,42 +103,19 @@
             <!-- QR (ví điện tử) -->
             <div id="qr-area" class="flex flex-col items-center gap-gutter-sm">
               <div class="p-gutter-md rounded-md border-2 border-light-primary bg-light-surface-container-lowest">
-                <svg id="qr-box" width="184" height="184" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR thanh toán" role="img"></svg>
+                <svg id="qr-box" width="184" height="184" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR thanh toán minh họa" role="img"></svg>
               </div>
-              <span class="font-label text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">Mở ứng dụng và quét mã để thanh toán</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">Mã minh họa, không dùng để chuyển tiền</span>
               <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-variant text-light-primary">
                 <span class="material-symbols-outlined text-body-lg" aria-hidden="true">hourglass_top</span>
                 <span class="font-label text-label-sm">Mã QR hết hạn sau</span>
-                <span id="qr-timer" class="font-mono text-mono-md tabular-nums">08:30</span>
+                <span id="qr-timer" class="font-mono text-mono-md tabular-nums">05:00</span>
               </span>
             </div>
 
-            <!-- Card form (thẻ ATM / Visa) -->
-            <div id="card-area" class="hidden flex-col gap-gutter-sm">
-              <label class="flex flex-col gap-1">
-                <span class="font-label text-label-sm text-light-on-surface-variant">Số thẻ</span>
-                <input type="text" inputmode="numeric" value="4111 1111 1111 1111" class="rounded border-light-outline-variant bg-light-surface-container-low font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="font-label text-label-sm text-light-on-surface-variant">Tên chủ thẻ</span>
-                <input type="text" value="NGUYEN VAN A" class="rounded border-light-outline-variant bg-light-surface-container-low font-label text-label-lg text-light-on-surface uppercase focus:border-light-primary focus:ring-light-primary">
-              </label>
-              <div class="grid grid-cols-2 gap-gutter-sm">
-                <label class="flex flex-col gap-1">
-                  <span class="font-label text-label-sm text-light-on-surface-variant">Hết hạn</span>
-                  <input type="text" value="12/28" class="rounded border-light-outline-variant bg-light-surface-container-low font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
-                </label>
-                <label class="flex flex-col gap-1">
-                  <span class="font-label text-label-sm text-light-on-surface-variant">CVV</span>
-                  <input type="password" value="123" class="rounded border-light-outline-variant bg-light-surface-container-low font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
-                </label>
-              </div>
-              <span class="font-label text-label-sm text-light-on-surface-variant inline-flex items-center gap-gutter-xs">
-                <span class="material-symbols-outlined text-body-lg text-success" aria-hidden="true">shield_lock</span>
-                Thông tin thẻ do cổng thanh toán xử lý, rạp không lưu số thẻ.
-              </span>
-            </div>
-
+            <p id="card-area" class="hidden font-body text-body-md text-light-on-surface-variant">
+              Dùng giao dịch mẫu để thử thanh toán bằng thẻ.
+            </p>
             <!-- Transaction details -->
             <div class="flex flex-col gap-gutter-md">
               <dl class="flex flex-col gap-gutter-sm">
@@ -164,12 +141,13 @@
                 <span class="js-total font-mono text-headline-md text-light-primary tabular-nums">445.000đ</span>
               </div>
               <div class="flex flex-col gap-gutter-sm">
-                <button type="button" data-goto="success" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
+                <button type="button" data-payment-confirm class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-                  <span id="confirm-label">Tôi đã thanh toán</span>
+                  <span id="confirm-label">Xác nhận mô phỏng</span>
                 </button>
+                <p role="status" data-payment-waiting class="hidden font-body text-body-md text-light-on-surface-variant">Đang chờ phản hồi mô phỏng…</p>
                 <a href="combo.html" class="w-full h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
-                  Huỷ giao dịch
+                  Quay về bước combo
                 </a>
               </div>
             </div>
@@ -214,7 +192,7 @@
             </div>
             <div class="md:col-span-4 flex flex-col items-center gap-gutter-xs">
               <div class="p-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest">
-                <svg id="ticket-qr" width="140" height="140" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR vào cổng" role="img"></svg>
+                <svg id="ticket-qr" width="140" height="140" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR vé minh họa" role="img"></svg>
               </div>
               <span class="font-label text-label-sm text-light-on-surface-variant text-center">Đưa mã tại cổng soát vé</span>
             </div>
@@ -247,7 +225,7 @@
             </span>
             <div class="flex flex-col gap-1 min-w-0">
               <h2 class="font-headline text-headline-md text-light-on-surface">Thanh toán không thành công</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant">Cổng thanh toán từ chối giao dịch. Bạn chưa bị trừ tiền.</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Cổng mô phỏng từ chối giao dịch. Bạn có thể thử lại trong thời gian giữ ghế.</p>
             </div>
           </div>
           <div class="p-gutter-lg flex flex-col gap-gutter-md">
@@ -285,7 +263,7 @@
             </span>
             <div class="flex flex-col gap-1 min-w-0">
               <h2 class="font-headline text-headline-md text-light-on-surface">Hết thời gian giữ ghế</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant">Đơn DH-2612-8841 đã tự huỷ, ghế D05, D06 được trả lại để bán cho khách khác. Không có khoản tiền nào bị trừ.</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Đơn DH-2612-8841 đã tự huỷ, ghế D05, D06 được trả lại để bán cho khách khác. Vui lòng chọn lại ghế để tiếp tục.</p>
             </div>
           </div>
           <div class="p-gutter-lg flex flex-wrap gap-gutter-sm">
@@ -338,7 +316,7 @@
           <span class="font-headline text-title-md text-light-on-surface">Tổng thanh toán</span>
           <span class="js-total font-mono text-headline-md text-light-primary tabular-nums">445.000đ</span>
         </div>
-        <div id="sum-status" class="rounded bg-light-surface-variant text-light-primary px-gutter-md py-gutter-sm font-label text-label-lg inline-flex items-center gap-gutter-xs">
+        <div id="sum-status" role="status" class="rounded bg-light-surface-variant text-light-primary px-gutter-md py-gutter-sm font-label text-label-lg inline-flex items-center gap-gutter-xs">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">pending</span>
           <span>Chờ phản hồi cổng thanh toán</span>
         </div>
@@ -346,137 +324,6 @@
     </main>
   </div>
 
-  <script>
-    (function () {
-      var TICKET = 330000;
-      var params = new URLSearchParams(window.location.search);
-      var PM = {
-        momo: { name: 'Ví MoMo', icon: 'account_balance_wallet' },
-        zalopay: { name: 'ZaloPay QR', icon: 'qr_code_2' },
-        card: { name: 'Thẻ ATM / Visa', icon: 'credit_card' }
-      };
-      var pm = PM[params.get('pm')] || PM.momo;
-      var total = parseInt(params.get('total'), 10);
-      if (isNaN(total) || total <= 0) total = 445000;
-      var disc = parseInt(params.get('disc'), 10);
-      if (isNaN(disc) || disc < 0) disc = 0;
-      var snack = Math.max(0, total - TICKET + disc);
-
-      function vnd(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
-
-      document.getElementById('pm-name').textContent = pm.name;
-      document.getElementById('pm-icon').textContent = pm.icon;
-      if (pm === PM.card) {
-        document.getElementById('qr-area').classList.add('hidden');
-        var ca = document.getElementById('card-area');
-        ca.classList.remove('hidden'); ca.classList.add('flex');
-        document.getElementById('confirm-label').textContent = 'Thanh toán bằng thẻ';
-      }
-      document.querySelectorAll('.js-pm-name').forEach(function (el) { el.textContent = pm.name; });
-      document.querySelectorAll('.js-total').forEach(function (el) { el.textContent = vnd(total); });
-      document.getElementById('sum-snack').textContent = snack > 0 ? vnd(snack) : 'Không chọn';
-      if (disc > 0) {
-        var row = document.getElementById('sum-disc-row');
-        row.classList.remove('hidden'); row.classList.add('flex');
-        document.getElementById('sum-disc').textContent = '-' + vnd(disc);
-      }
-
-      // Simple deterministic QR-like pattern
-      function drawQr(svgId, seed) {
-        var svg = document.getElementById(svgId);
-        var ns = 'http://www.w3.org/2000/svg';
-        var s = seed;
-        function rnd() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
-        function finder(x, y) {
-          for (var i = 0; i < 7; i++) for (var j = 0; j < 7; j++) {
-            var edge = i === 0 || i === 6 || j === 0 || j === 6;
-            var core = i >= 2 && i <= 4 && j >= 2 && j <= 4;
-            if (edge || core) cell(x + i, y + j);
-          }
-        }
-        function inFinder(x, y) {
-          return (x < 8 && y < 8) || (x > 14 && y < 8) || (x < 8 && y > 14);
-        }
-        function cell(x, y) {
-          var r = document.createElementNS(ns, 'rect');
-          r.setAttribute('x', x); r.setAttribute('y', y);
-          r.setAttribute('width', 1); r.setAttribute('height', 1);
-          r.setAttribute('fill', '#181C21');
-          svg.appendChild(r);
-        }
-        finder(0, 0); finder(16, 0); finder(0, 16);
-        for (var x = 0; x < 23; x++) for (var y = 0; y < 23; y++) {
-          if (!inFinder(x, y) && rnd() > 0.52) cell(x, y);
-        }
-      }
-      drawQr('qr-box', 8841);
-      drawQr('ticket-qr', 2612);
-
-      // Countdown nối tiếp thời gian giữ ghế từ bước Combo
-      var remain = 510;
-      var holdEl = document.getElementById('hold-timer');
-      var qrEl = document.getElementById('qr-timer');
-      var current = 'pending';
-      function fmt(sec) {
-        var m = Math.floor(sec / 60), ss = sec % 60;
-        return (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
-      }
-      var timer = setInterval(function () {
-        if (current === 'success' || current === 'expired') return;
-        remain = Math.max(0, remain - 1);
-        holdEl.textContent = fmt(remain);
-        qrEl.textContent = fmt(remain);
-        if (remain === 0) show('expired');
-      }, 1000);
-
-      var STATUS = {
-        pending: { icon: 'pending', text: 'Chờ phản hồi cổng thanh toán', cls: 'bg-light-surface-variant text-light-primary' },
-        success: { icon: 'check_circle', text: 'Đã thanh toán • Vé đã phát hành', cls: 'bg-light-surface-container-low text-success border border-light-outline-variant' },
-        failed: { icon: 'error', text: 'Giao dịch bị từ chối', cls: 'bg-light-error-container text-light-on-error-container' },
-        expired: { icon: 'hourglass_disabled', text: 'Đơn đã huỷ do hết giờ giữ ghế', cls: 'bg-light-surface-container-high text-warning' }
-      };
-
-      function show(state) {
-        current = state;
-        document.querySelectorAll('[data-state-panel]').forEach(function (p) {
-          p.classList.toggle('hidden', p.getAttribute('data-state-panel') !== state);
-        });
-        document.querySelectorAll('.state-btn').forEach(function (b) {
-          var on = b.getAttribute('data-state-btn') === state;
-          b.className = 'state-btn px-gutter-md py-1.5 rounded-full font-label text-label-sm transition-colors ' +
-            (on ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant hover:text-light-primary');
-        });
-        var st = STATUS[state];
-        var box = document.getElementById('sum-status');
-        box.className = 'rounded px-gutter-md py-gutter-sm font-label text-label-lg inline-flex items-center gap-gutter-xs ' + st.cls;
-        box.querySelector('.material-symbols-outlined').textContent = st.icon;
-        box.querySelector('span:last-child').textContent = st.text;
-
-        var done = state === 'success';
-        document.getElementById('step3-dot').className = done
-          ? 'w-7 h-7 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0'
-          : 'w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums';
-        document.getElementById('step3-dot').innerHTML = done ? '<span class="material-symbols-outlined text-body-lg" aria-hidden="true">check</span>' : '3';
-        document.getElementById('step4-line').className = 'flex-1 h-0.5 ' + (done ? 'bg-light-primary' : 'bg-light-outline-variant');
-        document.getElementById('step4-dot').className = done
-          ? 'w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums'
-          : 'w-7 h-7 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums';
-        document.getElementById('step4-label').className = 'font-label text-label-lg whitespace-nowrap ' + (done ? 'text-light-primary' : 'text-light-on-surface-variant');
-
-        document.getElementById('hold-chip').classList.toggle('hidden', state === 'success' || state === 'expired');
-        if (state === 'pending' && remain === 0) remain = 510;
-      }
-
-      document.querySelectorAll('[data-state-btn]').forEach(function (b) {
-        b.addEventListener('click', function () { show(b.getAttribute('data-state-btn')); });
-      });
-      document.querySelectorAll('[data-goto]').forEach(function (b) {
-        b.addEventListener('click', function () { show(b.getAttribute('data-goto')); });
-      });
-
-      var initial = params.get('state');
-      show(STATUS[initial] ? initial : 'pending');
-    })();
-  </script>
+  <script src="../assets/payment-demo.js"></script>
 </body>
 </html>

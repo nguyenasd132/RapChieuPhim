@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<body data-payment-layout="mobile" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <!-- Contextual Mobile Top Header -->
@@ -27,7 +27,7 @@
       </div>
       <span id="hold-chip" class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">
         <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
-        <span id="hold-timer">08:30</span>
+        <span id="hold-timer">05:00</span>
       </span>
     </header>
 
@@ -57,7 +57,7 @@
       <!-- Demo state switcher -->
       <div class="flex flex-col gap-1">
         <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Mô phỏng phản hồi cổng</span>
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" role="tablist" aria-label="Trạng thái thanh toán">
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Trạng thái thanh toán mô phỏng">
           <button type="button" data-state-btn="pending" class="state-btn py-1.5 rounded-full font-label text-label-sm">Chờ</button>
           <button type="button" data-state-btn="success" class="state-btn py-1.5 rounded-full font-label text-label-sm">Thành công</button>
           <button type="button" data-state-btn="failed" class="state-btn py-1.5 rounded-full font-label text-label-sm">Thất bại</button>
@@ -72,25 +72,27 @@
             <span id="pm-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
           </span>
           <div class="flex flex-col min-w-0 flex-1">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Cổng thanh toán (thử nghiệm)</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Cổng thanh toán mô phỏng</span>
             <span id="pm-name" class="font-headline text-title-md text-light-on-surface truncate">Ví MoMo</span>
           </div>
-          <span class="material-symbols-outlined text-title-md text-success" aria-label="Kết nối bảo mật">lock</span>
+          <span class="material-symbols-outlined text-title-md text-success" aria-label="Môi trường mô phỏng">lock</span>
         </div>
         <div class="p-gutter-md flex flex-col items-center gap-gutter-sm">
-          <div class="p-gutter-sm rounded-md border-2 border-light-primary bg-light-surface-container-lowest">
-            <svg id="qr-box" width="168" height="168" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR thanh toán" role="img"></svg>
+          <div id="qr-area" class="p-gutter-sm rounded-md border-2 border-light-primary bg-light-surface-container-lowest">
+            <svg id="qr-box" width="168" height="168" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR thanh toán minh họa" role="img"></svg>
           </div>
-          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-variant text-light-primary">
+          <p id="card-area" class="hidden font-body text-body-md text-light-on-surface-variant">Dùng giao dịch mẫu để thử thanh toán bằng thẻ.</p>
+          <span id="qr-expiry" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-variant text-light-primary">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">hourglass_top</span>
             <span class="font-label text-label-sm">QR hết hạn sau</span>
-            <span id="qr-timer" class="font-mono text-mono-md tabular-nums">08:30</span>
+            <span id="qr-timer" class="font-mono text-mono-md tabular-nums">05:00</span>
           </span>
           <dl class="w-full flex flex-col gap-gutter-xs pt-gutter-sm">
             <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Mã đơn hàng</dt><dd class="font-mono text-mono-md text-light-primary">DH-2612-8841</dd></div>
             <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Mã giao dịch</dt><dd class="font-mono text-mono-md text-light-on-surface">GD-56093317</dd></div>
             <div class="flex justify-between items-end pt-gutter-xs border-t border-dashed border-light-outline-variant"><dt class="font-headline text-title-md text-light-on-surface">Số tiền</dt><dd class="js-total font-mono text-title-lg text-light-primary tabular-nums">445.000đ</dd></div>
           </dl>
+          <p role="status" data-payment-waiting class="hidden font-body text-body-md text-light-on-surface-variant">Đang chờ phản hồi mô phỏng…</p>
           <p class="font-body text-body-md text-light-on-surface-variant text-center">Vé chỉ được phát hành khi cổng thanh toán xác nhận giao dịch hợp lệ.</p>
         </div>
       </section>
@@ -124,7 +126,7 @@
             <div class="w-2.5 h-5 rounded-l-full bg-light-surface border-y border-l border-light-outline-variant"></div>
           </div>
           <div class="p-gutter-md flex flex-col items-center gap-gutter-xs">
-            <svg id="ticket-qr" width="140" height="140" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR vào cổng" role="img"></svg>
+            <svg id="ticket-qr" width="140" height="140" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR vé minh họa" role="img"></svg>
             <span class="font-label text-label-sm text-light-on-surface-variant">Quét mã tại cổng soát vé trước 18:15</span>
           </div>
         </article>
@@ -144,7 +146,7 @@
             <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">error</span>
           </span>
           <h2 class="font-headline text-headline-lg-mobile text-light-on-surface">Thanh toán không thành công</h2>
-          <p class="font-body text-body-md text-light-on-surface-variant">Cổng thanh toán từ chối giao dịch. Bạn chưa bị trừ tiền.</p>
+          <p class="font-body text-body-md text-light-on-surface-variant">Cổng mô phỏng từ chối giao dịch. Bạn có thể thử lại trong thời gian giữ ghế.</p>
         </div>
         <dl class="flex flex-col gap-gutter-xs">
           <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Lý do</dt><dd class="font-label text-label-lg text-light-error">Số dư không đủ (mã 51)</dd></div>
@@ -167,19 +169,19 @@
           <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hourglass_disabled</span>
         </span>
         <h2 class="font-headline text-headline-lg-mobile text-light-on-surface">Hết thời gian giữ ghế</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant">Đơn DH-2612-8841 đã tự huỷ và ghế C04, C05 được trả lại. Không có khoản tiền nào bị trừ.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant">Đơn DH-2612-8841 đã tự huỷ và ghế C04, C05 được trả lại. Vui lòng chọn lại ghế để tiếp tục.</p>
       </section>
     </main>
 
     <!-- Sticky Bottom Action Bar -->
     <footer class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
       <div class="flex flex-col min-w-0">
-        <span id="foot-note" class="font-label text-label-sm text-light-on-surface-variant truncate">Tổng thanh toán</span>
+        <span id="foot-note" role="status" class="font-label text-label-sm text-light-on-surface-variant truncate">Tổng thanh toán</span>
         <span class="js-total font-mono text-title-lg text-light-primary tabular-nums">445.000đ</span>
       </div>
-      <button type="button" data-action="pending" data-goto="success" class="foot-btn shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
+      <button type="button" data-action="pending" data-payment-confirm class="foot-btn shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-        Tôi đã thanh toán
+        Xác nhận mô phỏng
       </button>
       <a href="ve-cua-toi.html" data-action="success" class="foot-btn hidden shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
@@ -196,102 +198,6 @@
     </footer>
   </div>
 
-  <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var PM = {
-        momo: { name: 'Ví MoMo', icon: 'account_balance_wallet' },
-        zalopay: { name: 'ZaloPay QR', icon: 'qr_code_2' },
-        card: { name: 'Thẻ / ATM', icon: 'credit_card' }
-      };
-      var pm = PM[params.get('pm')] || PM.momo;
-      var total = parseInt(params.get('total'), 10);
-      if (isNaN(total) || total <= 0) total = 445000;
-      function vnd(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
-
-      document.getElementById('pm-name').textContent = pm.name;
-      document.getElementById('pm-icon').textContent = pm.icon;
-      document.querySelectorAll('.js-pm-name').forEach(function (el) { el.textContent = pm.name; });
-      document.querySelectorAll('.js-total').forEach(function (el) { el.textContent = vnd(total); });
-
-      function drawQr(svgId, seed) {
-        var svg = document.getElementById(svgId);
-        var ns = 'http://www.w3.org/2000/svg';
-        var s = seed;
-        function rnd() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
-        function cell(x, y) {
-          var r = document.createElementNS(ns, 'rect');
-          r.setAttribute('x', x); r.setAttribute('y', y);
-          r.setAttribute('width', 1); r.setAttribute('height', 1);
-          r.setAttribute('fill', '#181C21');
-          svg.appendChild(r);
-        }
-        function finder(x, y) {
-          for (var i = 0; i < 7; i++) for (var j = 0; j < 7; j++) {
-            if (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) cell(x + i, y + j);
-          }
-        }
-        function inFinder(x, y) { return (x < 8 && y < 8) || (x > 14 && y < 8) || (x < 8 && y > 14); }
-        finder(0, 0); finder(16, 0); finder(0, 16);
-        for (var x = 0; x < 23; x++) for (var y = 0; y < 23; y++) if (!inFinder(x, y) && rnd() > 0.52) cell(x, y);
-      }
-      drawQr('qr-box', 8841);
-      drawQr('ticket-qr', 2612);
-
-      var remain = 510, current = 'pending';
-      var holdEl = document.getElementById('hold-timer');
-      var qrEl = document.getElementById('qr-timer');
-      function fmt(sec) { var m = Math.floor(sec / 60), ss = sec % 60; return (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss; }
-      setInterval(function () {
-        if (current === 'success' || current === 'expired') return;
-        remain = Math.max(0, remain - 1);
-        holdEl.textContent = fmt(remain); qrEl.textContent = fmt(remain);
-        if (remain === 0) show('expired');
-      }, 1000);
-
-      var NOTE = { pending: 'Tổng thanh toán', success: 'Đã thanh toán', failed: 'Chưa thanh toán', expired: 'Đơn đã huỷ' };
-
-      function show(state) {
-        current = state;
-        document.querySelectorAll('[data-state-panel]').forEach(function (p) {
-          var on = p.getAttribute('data-state-panel') === state;
-          p.classList.toggle('hidden', !on);
-        });
-        document.querySelectorAll('.state-btn').forEach(function (b) {
-          var on = b.getAttribute('data-state-btn') === state;
-          b.className = 'state-btn py-1.5 rounded-full font-label text-label-sm transition-colors ' +
-            (on ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface-variant');
-        });
-        document.querySelectorAll('.foot-btn').forEach(function (b) {
-          b.classList.toggle('hidden', b.getAttribute('data-action') !== state);
-        });
-        document.getElementById('foot-note').textContent = NOTE[state];
-        document.getElementById('hold-chip').classList.toggle('hidden', state === 'success' || state === 'expired');
-
-        var done = state === 'success';
-        var s3 = document.getElementById('step3-dot');
-        s3.className = done
-          ? 'w-5 h-5 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center'
-          : 'w-5 h-5 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center tabular-nums';
-        s3.innerHTML = done ? '<span class="material-symbols-outlined text-label-sm" aria-hidden="true">check</span>' : '3';
-        document.getElementById('step4-line').className = 'flex-1 h-0.5 ' + (done ? 'bg-light-primary' : 'bg-light-outline-variant');
-        document.getElementById('step4-dot').className = done
-          ? 'w-5 h-5 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center tabular-nums'
-          : 'w-5 h-5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center tabular-nums';
-        document.getElementById('step4-label').className = 'font-label text-label-sm whitespace-nowrap ' + (done ? 'text-light-primary' : 'text-light-on-surface-variant');
-        if (state === 'pending' && remain === 0) remain = 510;
-      }
-
-      document.querySelectorAll('[data-state-btn]').forEach(function (b) {
-        b.addEventListener('click', function () { show(b.getAttribute('data-state-btn')); });
-      });
-      document.querySelectorAll('[data-goto]').forEach(function (b) {
-        b.addEventListener('click', function () { show(b.getAttribute('data-goto')); });
-      });
-
-      var initial = params.get('state');
-      show(NOTE[initial] ? initial : 'pending');
-    })();
-  </script>
+  <script src="../assets/payment-demo.js"></script>
 </body>
 </html>
