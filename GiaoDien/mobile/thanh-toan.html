@@ -10,194 +10,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
+  <link rel="stylesheet" href="../assets/tv2.css">
+  <script src="../assets/tv2.js" defer></script>
 </head>
-<body data-payment-layout="mobile" class="bg-light-surface text-light-on-surface font-body antialiased">
+<body data-tv2-page="payment" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- Contextual Mobile Top Header -->
-    <header class="sticky top-0 z-30 bg-light-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
-      <div class="flex items-center gap-gutter-sm min-w-0">
-        <a href="combo.html" aria-label="Quay lại" class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shrink-0">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
-        </a>
-        <div class="flex flex-col min-w-0">
-          <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Thanh toán</h1>
-          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Đơn DH-2612-8841 • Ghế C04, C05</span>
-        </div>
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md h-14 flex items-center">
+        <a href="trang-chu.html" class="font-headline text-title-md text-light-primary">XiTrum Cinemas</a>
       </div>
-      <span id="hold-chip" class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">
-        <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
-        <span id="hold-timer">05:00</span>
-      </span>
     </header>
 
-    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
-
-      <!-- Compact Step Progress -->
-      <nav aria-label="Tiến trình đặt vé" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-2 shadow-sm flex items-center justify-between gap-1">
-        <span class="w-5 h-5 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check</span>
-        </span>
-        <div class="flex-1 h-0.5 bg-light-primary"></div>
-        <span class="w-5 h-5 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check</span>
-        </span>
-        <div class="flex-1 h-0.5 bg-light-primary"></div>
-        <div class="flex items-center gap-1 shrink-0">
-          <span id="step3-dot" class="w-5 h-5 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center tabular-nums">3</span>
-          <span class="font-label text-label-sm text-light-primary whitespace-nowrap" data-design-text-token="label-sm">Thanh toán</span>
-        </div>
-        <div id="step4-line" class="flex-1 h-0.5 bg-light-outline-variant"></div>
-        <div class="flex items-center gap-1 shrink-0">
-          <span id="step4-dot" class="w-5 h-5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center tabular-nums">4</span>
-          <span id="step4-label" class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Vé</span>
-        </div>
-      </nav>
-
-      <!-- Demo state switcher -->
-      <div class="flex flex-col gap-1">
-        <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Mô phỏng phản hồi cổng</span>
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Trạng thái thanh toán mô phỏng">
-          <button type="button" data-state-btn="pending" class="state-btn py-1.5 rounded-full font-label text-label-sm">Chờ</button>
-          <button type="button" data-state-btn="success" class="state-btn py-1.5 rounded-full font-label text-label-sm">Thành công</button>
-          <button type="button" data-state-btn="failed" class="state-btn py-1.5 rounded-full font-label text-label-sm">Thất bại</button>
-          <button type="button" data-state-btn="expired" class="state-btn py-1.5 rounded-full font-label text-label-sm">Hết giờ</button>
-        </div>
-      </div>
-
-      <!-- STATE: PENDING -->
-      <section data-state-panel="pending" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
-        <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center gap-gutter-sm">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-light-on-primary shrink-0">
-            <span id="pm-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
-          </span>
-          <div class="flex flex-col min-w-0 flex-1">
-            <span class="font-label text-label-sm text-light-on-surface-variant">Cổng thanh toán mô phỏng</span>
-            <span id="pm-name" class="font-headline text-title-md text-light-on-surface truncate">Ví MoMo</span>
-          </div>
-          <span class="material-symbols-outlined text-title-md text-success" aria-label="Môi trường mô phỏng">lock</span>
-        </div>
-        <div class="p-gutter-md flex flex-col items-center gap-gutter-sm">
-          <div id="qr-area" class="p-gutter-sm rounded-md border-2 border-light-primary bg-light-surface-container-lowest">
-            <svg id="qr-box" width="168" height="168" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR thanh toán minh họa" role="img"></svg>
-          </div>
-          <p id="card-area" class="hidden font-body text-body-md text-light-on-surface-variant">Dùng giao dịch mẫu để thử thanh toán bằng thẻ.</p>
-          <span id="qr-expiry" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-variant text-light-primary">
-            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">hourglass_top</span>
-            <span class="font-label text-label-sm">QR hết hạn sau</span>
-            <span id="qr-timer" class="font-mono text-mono-md tabular-nums">05:00</span>
-          </span>
-          <dl class="w-full flex flex-col gap-gutter-xs pt-gutter-sm">
-            <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Mã đơn hàng</dt><dd class="font-mono text-mono-md text-light-primary">DH-2612-8841</dd></div>
-            <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Mã giao dịch</dt><dd class="font-mono text-mono-md text-light-on-surface">GD-56093317</dd></div>
-            <div class="flex justify-between items-end pt-gutter-xs border-t border-dashed border-light-outline-variant"><dt class="font-headline text-title-md text-light-on-surface">Số tiền</dt><dd class="js-total font-mono text-title-lg text-light-primary tabular-nums">445.000đ</dd></div>
-          </dl>
-          <p role="status" data-payment-waiting class="hidden font-body text-body-md text-light-on-surface-variant">Đang chờ phản hồi mô phỏng…</p>
-          <p class="font-body text-body-md text-light-on-surface-variant text-center">Vé chỉ được phát hành khi cổng thanh toán xác nhận giao dịch hợp lệ.</p>
-        </div>
-      </section>
-
-      <!-- STATE: SUCCESS -->
-      <section data-state-panel="success" class="hidden flex flex-col gap-gutter-md">
-        <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-          <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-success text-light-on-primary">
-            <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">check_circle</span>
-          </span>
-          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface">Thanh toán thành công</h2>
-          <p class="font-body text-body-md text-light-on-surface-variant">Vé điện tử đã được phát hành vào mục Vé của tôi.</p>
-        </div>
-        <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
-          <div class="p-gutter-md flex flex-col gap-gutter-sm">
-            <div class="flex items-center gap-gutter-xs">
-              <span class="px-gutter-sm py-0.5 rounded-sm bg-accent text-light-on-surface font-label text-label-sm">IMAX 2D</span>
-              <span class="px-gutter-sm py-0.5 rounded-sm border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">T16</span>
-            </div>
-            <h3 class="font-headline text-title-lg text-light-on-surface">Biên Niên Sử Hành Tinh Cát</h3>
-            <dl class="grid grid-cols-2 gap-gutter-sm">
-              <div><dt class="font-label text-label-sm text-light-on-surface-variant">Suất chiếu</dt><dd class="font-mono text-mono-md text-light-on-surface">03/12 • 18:30</dd></div>
-              <div><dt class="font-label text-label-sm text-light-on-surface-variant">Phòng</dt><dd class="font-label text-label-lg text-light-on-surface">Phòng 01</dd></div>
-              <div><dt class="font-label text-label-sm text-light-on-surface-variant">Ghế</dt><dd class="font-mono text-mono-md text-light-on-surface">C04, C05</dd></div>
-              <div><dt class="font-label text-label-sm text-light-on-surface-variant">Mã vé</dt><dd class="font-mono text-mono-md text-light-primary">XT-2612-8841</dd></div>
-            </dl>
-          </div>
-          <div class="flex items-center justify-between h-4 relative" aria-hidden="true">
-            <div class="w-2.5 h-5 rounded-r-full bg-light-surface border-y border-r border-light-outline-variant"></div>
-            <div class="flex-1 border-t-2 border-dashed border-light-outline-variant mx-1"></div>
-            <div class="w-2.5 h-5 rounded-l-full bg-light-surface border-y border-l border-light-outline-variant"></div>
-          </div>
-          <div class="p-gutter-md flex flex-col items-center gap-gutter-xs">
-            <svg id="ticket-qr" width="140" height="140" viewBox="0 0 23 23" shape-rendering="crispEdges" aria-label="Mã QR vé minh họa" role="img"></svg>
-            <span class="font-label text-label-sm text-light-on-surface-variant">Quét mã tại cổng soát vé trước 18:15</span>
-          </div>
-        </article>
-        <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
-          <span class="inline-flex items-center gap-gutter-xs">
-            <span class="material-symbols-outlined text-title-md text-light-tertiary icon-filled" aria-hidden="true">stars</span>
-            <span class="font-label text-label-lg text-light-on-surface">Điểm thành viên</span>
-          </span>
-          <span class="font-mono text-mono-md text-light-tertiary">+22 điểm</span>
-        </div>
-      </section>
-
-      <!-- STATE: FAILED -->
-      <section data-state-panel="failed" class="hidden rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-md flex flex-col gap-gutter-md">
-        <div class="flex flex-col items-center text-center gap-gutter-xs">
-          <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-light-error-container text-light-error">
-            <span class="material-symbols-outlined text-headline-md icon-filled" aria-hidden="true">error</span>
-          </span>
-          <h2 class="font-headline text-headline-lg-mobile text-light-on-surface">Thanh toán không thành công</h2>
-          <p class="font-body text-body-md text-light-on-surface-variant">Cổng mô phỏng từ chối giao dịch. Bạn có thể thử lại trong thời gian giữ ghế.</p>
-        </div>
-        <dl class="flex flex-col gap-gutter-xs">
-          <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Lý do</dt><dd class="font-label text-label-lg text-light-error">Số dư không đủ (mã 51)</dd></div>
-          <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Mã giao dịch</dt><dd class="font-mono text-mono-md text-light-on-surface">GD-56093317</dd></div>
-          <div class="flex justify-between"><dt class="font-body text-body-md text-light-on-surface-variant">Phương thức</dt><dd class="js-pm-name font-label text-label-lg text-light-on-surface">Ví MoMo</dd></div>
-        </dl>
-        <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm flex items-start gap-gutter-xs">
-          <span class="material-symbols-outlined text-title-md text-warning shrink-0" aria-hidden="true">event_seat</span>
-          <p class="font-body text-body-md text-light-on-surface">Ghế C04, C05 vẫn được giữ đến hết thời gian đếm ngược.</p>
-        </div>
-        <a href="khieu-nai.html" class="font-label text-label-lg text-light-primary inline-flex items-center gap-gutter-xs">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
-          Đã bị trừ tiền? Gửi khiếu nại
-        </a>
-      </section>
-
-      <!-- STATE: EXPIRED -->
-      <section data-state-panel="expired" class="hidden rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
-        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-light-surface-container-high text-warning">
-          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hourglass_disabled</span>
-        </span>
-        <h2 class="font-headline text-headline-lg-mobile text-light-on-surface">Hết thời gian giữ ghế</h2>
-        <p class="font-body text-body-md text-light-on-surface-variant">Đơn DH-2612-8841 đã tự huỷ và ghế C04, C05 được trả lại. Vui lòng chọn lại ghế để tiếp tục.</p>
-      </section>
+    <main id="tv2" class="tv2-shell" aria-label="XiTrum">
+      <p>Đang tải dữ liệu…</p>
+      <noscript>Vui lòng bật JavaScript để sử dụng chức năng đặt và quản lý vé.</noscript>
     </main>
 
-    <!-- Sticky Bottom Action Bar -->
-    <footer class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
-      <div class="flex flex-col min-w-0">
-        <span id="foot-note" role="status" class="font-label text-label-sm text-light-on-surface-variant truncate">Tổng thanh toán</span>
-        <span class="js-total font-mono text-title-lg text-light-primary tabular-nums">445.000đ</span>
-      </div>
-      <button type="button" data-action="pending" data-payment-confirm class="foot-btn shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
-        <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-        Xác nhận mô phỏng
-      </button>
-      <a href="ve-cua-toi.html" data-action="success" class="foot-btn hidden shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
-        <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
-        Xem vé của tôi
-      </a>
-      <button type="button" data-action="failed" data-goto="pending" class="foot-btn hidden shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
-        <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
-        Thử lại
-      </button>
-      <a href="chon-ghe.html" data-action="expired" class="foot-btn hidden shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
-        <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_seat</span>
-        Chọn lại ghế
-      </a>
-    </footer>
   </div>
 
-  <script src="../assets/payment-demo.js"></script>
 </body>
 </html>

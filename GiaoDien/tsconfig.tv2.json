@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "outFile": "assets/tv2.js", "lib": ["ES2017", "DOM", "DOM.Iterable"] },
+  "files": ["assets/tv2.ts"]
+}
