@@ -4,7 +4,7 @@ SET LOCAL statement_timeout = '20s';
 \ir clock_session.sql
 SELECT ma_don FROM fn_tao_don('ONLINE', :screening, ARRAY[:seat],
     p_session_id => 'test-race-first', p_guest_phone => '0900000001');
-\! touch "$RACE_DIR/ready"
+\! cmd /c "type nul > \"%RACE_DIR:\=\\%\\ready\""
 
 -- Chỉ commit sau khi PostgreSQL xác nhận phiên hai đang bị chính phiên này chặn.
 DO $$
