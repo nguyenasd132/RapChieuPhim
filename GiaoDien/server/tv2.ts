@@ -4,7 +4,6 @@ import { createServer, IncomingMessage, ServerResponse } from 'node:http';
 import { extname, resolve } from 'node:path';
 import { Pool, PoolClient } from 'pg';
 import { toString as qrSvg } from 'qrcode';
-import { handleTv3 } from './tv3.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Cần biến DATABASE_URL.');
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -106,7 +105,6 @@ async function api(req:IncomingMessage,res:ServerResponse,url:URL) {
   const token = cookie(req) || '';
   const session = sessions.get(token);
   if (!session || session.until<=Date.now()) throw new ApiError(401,'Vui lòng đăng nhập.');
-  if (url.pathname.startsWith('/api/tv3/')) return handleTv3(req,res,url,pool,session.id);
   const account = await pool.query("SELECT ho_ten AS name,ma_vai_tro AS role FROM nguoi_dung WHERE ma_nguoi_dung=$1 AND trang_thai='HOAT_DONG'",[session.id]);
   if (!account.rowCount) throw new ApiError(401,'Tài khoản không hoạt động.');
   const user = account.rows[0];
@@ -303,7 +301,7 @@ createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','same-origin');
   try {
     const url=new URL(req.url || '/','http://localhost');
-    if (url.pathname.startsWith('/api/tv2/') || url.pathname.startsWith('/api/tv3/')) await api(req,res,url);
+    if (url.pathname.startsWith('/api/tv2/')) await api(req,res,url);
     else if (req.method==='GET') await staticFile(res,url);
     else throw new ApiError(405,'Phương thức không hỗ trợ.');
   } catch (error) {

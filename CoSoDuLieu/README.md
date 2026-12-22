@@ -216,16 +216,6 @@ npm start
 
 Để kiểm thử tích hợp, chạy npm run build và npm run test:tv2 trong GiaoDien. Test yêu cầu DATABASE_URL trỏ vào CSDL tạm tên bắt đầu bằng xitrum_tv2_test_ đã migrate và nạp seed. Test ghi giao dịch kiểm thử vào CSDL này.
 
-## 10. Chạy backend TV3 – nhân viên bán vé
-
-TV3 được tích hợp vào máy chủ TypeScript hiện có trong `GiaoDien/server/tv3.ts`; không cần chạy thêm một máy chủ riêng. Chạy theo lệnh ở §9 (`npm ci`, `npm run build`, cấu hình `DATABASE_URL`, `npm start`). Các trang nhân viên dùng chung phiên đăng nhập của máy chủ:
-
-- `/staff/ban-ve-pos.html`: mở ca trước khi bán; chọn suất, ghế, loại vé, combo, mã khuyến mãi, thông tin khách và phương thức thanh toán. Giao dịch gọi `fn_tao_don('TAI_QUAY',...)`, sau đó xác nhận thanh toán bằng `fn_xac_nhan_thanh_toan`. Tiền mặt kiểm tra số tiền khách đưa và tính tiền thừa. QR ngân hàng và thẻ POS trong bản này là thao tác ghi nhận thanh toán đã được nhân viên xác nhận tại quầy, chưa phải tích hợp cổng thanh toán thật.
-- `/staff/ca-truc.html`: mở ca theo rạp được phân công, mã quầy, ca làm và tiền đầu ca; chỉ một ca đang mở trên mỗi nhân viên. Khi chốt, nhập bảng kê mệnh giá; `fn_chot_ca` hủy đơn quầy chưa thanh toán, tổng hợp doanh số theo phương thức, tính chênh lệch và yêu cầu ghi chú nếu lệch.
-- `/staff/soat-ve.html`: soát QR hoặc số vé qua `fn_soat_ve`; tra cứu vé trong phạm vi rạp được phân công; in lại QR qua endpoint có kiểm tra quyền; xác thực vé ưu đãi bằng `fn_xac_thuc_ve` sau khi đối chiếu giấy tờ.
-
-Backend kiểm tra vai trò `NHAN_VIEN_BAN_VE`, quyền trong `vai_tro.quyen`, phân công trong `phan_cong_nv`, quyền sở hữu ca, rạp của suất chiếu và trạng thái giao dịch. Các thao tác ghi chạy trong transaction và thiết lập `xitrum.actor_id` để trigger/audit lưu người thao tác. Các API TV3 nằm dưới `/api/tv3`; đăng nhập vẫn dùng `POST /api/tv2/login` và cookie phiên HttpOnly hiện có.
-
 ## Thay đổi so với bản trước
 
 | Vị trí | Nội dung cập nhật |
