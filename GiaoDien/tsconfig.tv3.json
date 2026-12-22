@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outFile": "assets/tv3.js",
+    "lib": [
+      "ES2017",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "files": [
+    "assets/tv3.ts"
+  ]
+}
