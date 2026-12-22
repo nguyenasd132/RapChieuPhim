@@ -7,6 +7,7 @@ import { toString as qrSvg } from 'qrcode';
 
 if (!process.env.DATABASE_URL) throw new Error('Cần biến DATABASE_URL.');
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const demoWallets = new Map([['MOMO', 1000000], ['ZALOPAY', 30000]]);
 const demo = process.env.TV2_DEMO_GATEWAY === '1';
 const secure = process.env.TV2_SECURE_COOKIE === '1' ? '; Secure' : '';
 const port = Number(process.env.PORT || 3000);
@@ -92,7 +93,7 @@ async function login(req: IncomingMessage,res: ServerResponse) {
 }
 
 async function owned(db: PoolClient, order: string, actor: string) {
-  const result = await db.query('SELECT * FROM don_dat_ve WHERE ma_don=$1 AND ma_nguoi_dung=$2 FOR UPDATE',[order,actor]);
+  const result = await db.query('SELECT *,han_thanh_toan<=clock_timestamp() AS hold_expired FROM don_dat_ve WHERE ma_don=$1 AND ma_nguoi_dung=$2 FOR UPDATE',[order,actor]);
   if (!result.rowCount) throw new ApiError(404,'Không tìm thấy đơn của bạn.');
   return result.rows[0];
 }
@@ -127,23 +128,30 @@ async function api(req:IncomingMessage,res:ServerResponse,url:URL) {
   switch (route) {
     case 'GET /orders':
       return json(res,200,await rows(`SELECT d.ma_don AS id,d.ma_dat_cho AS code,d.trang_thai AS status,
-        d.han_thanh_toan AS deadline,d.tong_tien AS amount,s.gio_bat_dau AS starts,s.trang_thai AS screening_status,
-        f.ten_phim AS film,r.ten_rap AS cinema,p.ten_phong AS room,
+        d.han_thanh_toan AS deadline,d.tong_tien AS amount,d.tien_ve AS fare,d.tien_combo AS snacks,
+        d.so_tien_giam AS discount,
+        ARRAY(SELECT g.ten_ghe FROM ghe_theo_suat gs JOIN ghe g USING(ma_ghe)
+          WHERE gs.ma_suat=d.ma_suat AND gs.ma_don_giu=d.ma_don ORDER BY g.hang_ghe,g.so_ghe) AS seats,s.gio_bat_dau AS starts,s.trang_thai AS screening_status,
+        f.ten_phim AS film,r.ten_rap AS cinema,p.ten_phong AS room,t.object_key AS poster,
         coalesce((SELECT jsonb_agg(jsonb_build_object('id',v.ma_ve::text,'code',v.so_ve,'seat',g.ten_ghe,
           'status',v.trang_thai,'canScan',v.trang_thai='CHUA_SU_DUNG' AND d.trang_thai='DA_THANH_TOAN'
           AND s.trang_thai<>'DA_HUY' AND s.gio_ket_thuc>=now()) ORDER BY v.ma_ve)
           FROM ve_dien_tu v JOIN ghe g USING(ma_ghe) WHERE v.ma_don=d.ma_don),'[]') AS tickets,
         (SELECT jsonb_agg(jsonb_build_object('status',h.status,'reason',h.reason_code,'amount',h.amount)
           ORDER BY h.id DESC) FROM refunds h WHERE h.booking_id=d.ma_don) AS refunds,
+        (SELECT g.phuong_thuc FROM giao_dich_thanh_toan g WHERE g.ma_don=d.ma_don
+          AND g.loai_giao_dich='THANH_TOAN' ORDER BY ma_giao_dich DESC LIMIT 1) AS payment_method,
         (SELECT jsonb_build_object('status',y.trang_thai,'type',y.loai_yeu_cau,'note',y.ghi_chu_duyet)
           FROM yeu_cau_huy_ve y WHERE y.ma_don=d.ma_don ORDER BY y.ma_yeu_cau DESC LIMIT 1) AS request
         FROM don_dat_ve d @JOIN@ JOIN phim f USING(ma_phim) JOIN rap_chieu_phim r USING(ma_rap)
+        LEFT JOIN tep_tin t ON t.ma_tep=f.ma_tep_poster AND t.cong_khai
         WHERE d.ma_nguoi_dung=$1 ORDER BY d.ngay_dat DESC,d.ma_don DESC`.replace('@JOIN@',screeningJoin)));
     case 'GET /screenings': {
       const exchange = url.searchParams.get('exchange');
       return json(res,200,await rows(`SELECT l.ma_suat AS id,l.ten_phim AS film,l.ten_rap AS cinema,
-        l.ten_phong AS room,l.gio_bat_dau AS starts FROM fn_lich_chieu(
+        l.ten_phong AS room,l.gio_bat_dau AS starts,t.object_key AS poster FROM fn_lich_chieu(
         (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+14) l
+        JOIN phim f ON f.ma_phim=l.ma_phim LEFT JOIN tep_tin t ON t.ma_tep=f.ma_tep_poster AND t.cong_khai
         WHERE l.trang_thai='MO_BAN' AND l.gio_bat_dau>now() AND l.ghe_trong>0
         AND ($2::bigint IS NULL OR EXISTS(SELECT FROM don_dat_ve d @JOIN@ WHERE d.ma_nguoi_dung=$1
           AND d.ma_don=$2 AND d.ma_suat<>l.ma_suat AND s.ma_phim=l.ma_phim AND p.ma_rap=l.ma_rap))
@@ -151,47 +159,76 @@ async function api(req:IncomingMessage,res:ServerResponse,url:URL) {
     }
     case 'GET /seats':
       return json(res,200,await rows(`SELECT gs.ma_ghe AS id,g.ten_ghe AS label,g.loai_ghe AS type,
-        fn_gia_ve(gs.ma_suat,gs.ma_ghe,(SELECT id FROM ticket_types WHERE code='ADULT')) AS price
+        g.hang_ghe AS row,g.so_ghe AS number,g.pair_seat_id AS "pairId",a.available,
+        CASE WHEN a.available THEN fn_gia_ve(gs.ma_suat,gs.ma_ghe,(SELECT id FROM ticket_types WHERE code='ADULT')) END AS price
         FROM ghe_theo_suat gs JOIN ghe g USING(ma_ghe) JOIN suat_chieu s USING(ma_suat)
+        CROSS JOIN LATERAL (SELECT (gs.trang_thai='TRONG' OR
+          gs.trang_thai='DANG_GIU' AND gs.han_giu_ghe<now()) AS available) a
         WHERE gs.ma_suat=$1 AND s.trang_thai='MO_BAN' AND s.gio_bat_dau>now()
-          AND (gs.trang_thai='TRONG' OR gs.trang_thai='DANG_GIU' AND gs.han_giu_ghe<now())
-        ORDER BY g.hang_ghe,g.so_ghe`,[id(url.searchParams.get('screening'))]));
+          AND ($2::boolean OR a.available)
+        ORDER BY g.hang_ghe,g.so_ghe`,[id(url.searchParams.get('screening')),url.searchParams.get('map')==='1']));
+    case 'GET /products':
+      return json(res,200,await rows(`SELECT sp.ma_san_pham AS id,sp.ten_san_pham AS name,
+        sp.mo_ta AS description,sp.don_gia AS price,t.object_key AS image
+        FROM san_pham_ban_kem sp LEFT JOIN tep_tin t ON t.ma_tep=sp.ma_tep_anh AND t.cong_khai
+        WHERE sp.dang_ban AND sp.deleted_at IS NULL AND (sp.cinema_id IS NULL OR sp.cinema_id=(
+          SELECT p.ma_rap FROM suat_chieu s JOIN phong_chieu p USING(ma_phong) WHERE s.ma_suat=$1))
+        ORDER BY sp.la_combo DESC,sp.ma_san_pham`,[id(url.searchParams.get('screening'))]));
     case 'POST /orders': {
       const seats = data.seats;
       if (!Array.isArray(seats) || seats.length<1 || seats.length>8 || new Set(seats).size!==seats.length ||
           !seats.every(s=>Number.isInteger(s) && s>0 && s<=2147483647)) throw new ApiError(422,'Chọn từ 1 đến 8 ghế khác nhau.');
-      const result = await transaction(actor,db=>db.query(`SELECT ma_don AS id,ma_dat_cho AS code,
-        tong_tien AS amount,han_thanh_toan AS deadline FROM fn_tao_don('ONLINE',$1,$2::int[],$3,p_nen_tang=>$4)`,
-        [id(data.screening),seats,actor,data.mobile===true?'MOBILE':'WEB']));
+      const screening=id(data.screening), promo=data.promo?field(data.promo,50):null;
+      const products=data.products ?? [];
+      if (!Array.isArray(products) || products.length>20 || products.some(p=>!p || !Number.isInteger(p.id) ||
+          p.id<1 || p.id>2147483647 || !Number.isInteger(p.quantity) || p.quantity<1 || p.quantity>10) ||
+          new Set(products.map(p=>p.id)).size!==products.length) throw new ApiError(422,'Kiểm tra lại số lượng bắp nước.');
+      const combo=JSON.stringify(products.map(p=>({ma_san_pham:p.id,so_luong:p.quantity})));
+      const result = await transaction(actor,async db=>{
+        const available=await db.query(`SELECT sp.ma_san_pham FROM san_pham_ban_kem sp
+          JOIN suat_chieu s ON s.ma_suat=$2 JOIN phong_chieu p USING(ma_phong)
+          WHERE sp.ma_san_pham=ANY($1::int[]) AND sp.dang_ban AND sp.deleted_at IS NULL
+          AND (sp.cinema_id IS NULL OR sp.cinema_id=p.ma_rap) FOR SHARE OF sp`,[products.map(p=>p.id),screening]);
+        if (available.rowCount!==products.length) throw new ApiError(409,'Có sản phẩm đã ngừng bán tại rạp này.');
+        return db.query(`SELECT ma_don AS id,ma_dat_cho AS code,tong_tien AS amount,han_thanh_toan AS deadline
+          FROM fn_tao_don('ONLINE',$1,$2::int[],$3,p_combo=>$4::jsonb,p_ma_code=>$5,p_nen_tang=>$6)`,
+          [screening,seats,actor,combo,promo,data.mobile===true?'MOBILE':'WEB']);
+      });
       return json(res,201,result.rows[0]);
     }
-    case 'POST /payment/start': {
+    case 'POST /payment/pay': {
       if (!demo) throw new ApiError(503,'Cổng thanh toán chưa được cấu hình.');
-      const result = await transaction(actor,async db=>{
-        const d = await owned(db,id(data.order),actor);
-        if (d.trang_thai!=='CHO_THANH_TOAN' || new Date(d.han_thanh_toan).valueOf()<=Date.now()) throw new ApiError(409,'Đơn đã hết hạn hoặc không còn chờ thanh toán.');
-        const existing = await db.query(`SELECT ma_tham_chieu AS ref FROM giao_dich_thanh_toan WHERE ma_don=$1
-          AND loai_giao_dich='THANH_TOAN' AND phuong_thuc='MOMO' AND trang_thai='CHO_XU_LY'
-          AND ma_tham_chieu LIKE 'TV2-%' ORDER BY ma_giao_dich DESC LIMIT 1`,[d.ma_don]);
-        if (existing.rowCount) return existing.rows[0];
-        const ref = 'TV2-'+randomUUID();
-        const result = await db.query("SELECT fn_xac_nhan_thanh_toan($1,$2,'MOMO','CHO_XU_LY')->>'ket_qua' AS state",[d.ma_don,ref]);
-        return {ref,state:result.rows[0].state};
+      const method=field(data.method,20), token=field(data.attempt,36);
+      const balance=demoWallets.get(method);
+      if (balance===undefined || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(token))
+        throw new ApiError(422,'Phương thức hoặc mã thanh toán không hợp lệ.');
+      const ref='TV2-'+token;
+      const result=await transaction(actor,async db=>{
+        const d=await owned(db,id(data.order),actor);
+        const prior=await db.query(`SELECT g.ma_don,g.phuong_thuc,w.process_result AS result
+          FROM giao_dich_thanh_toan g LEFT JOIN LATERAL (
+            SELECT process_result FROM payment_webhooks WHERE merchant_txn_ref=g.ma_tham_chieu
+            AND processed ORDER BY id DESC LIMIT 1
+          ) w ON true WHERE g.ma_tham_chieu=$1`,[ref]);
+        if (prior.rowCount) {
+          const previous=prior.rows[0];
+          if (previous.ma_don!==d.ma_don || previous.phuong_thuc!==method)
+            throw new ApiError(409,'Mã thanh toán đã được sử dụng.');
+          return previous.result || 'ERROR';
+        }
+        if (d.trang_thai==='DA_THANH_TOAN') return 'CONFIRMED';
+        if (d.trang_thai==='HET_HAN') return 'HET_GIO_GIU_GHE';
+        if (d.trang_thai!=='CHO_THANH_TOAN') throw new ApiError(409,'Đơn không còn chờ thanh toán.');
+        if (d.hold_expired) return 'HET_GIO_GIU_GHE';
+        const started=await db.query("SELECT fn_xac_nhan_thanh_toan($1,$2,$3,'CHO_XU_LY')->>'ket_qua' AS state",[d.ma_don,ref,method]);
+        if (started.rows[0].state==='HET_GIO_GIU_GHE') return 'HET_GIO_GIU_GHE';
+        // Cổng thử quyết định theo số dư mẫu và tổng đơn lấy từ PostgreSQL.
+        const success=Number(d.tong_tien)<=balance;
+        const callback=await db.query(`SELECT fn_callback($1,$2,$3,$4,$5,true,$6::jsonb) AS result`,
+          [ref,method,'DEMO-'+ref,d.tong_tien,success,JSON.stringify({source:'tv2-demo',reason:success?null:'INSUFFICIENT_FUNDS'})]);
+        return callback.rows[0].result;
       });
-      return json(res,201,result);
-    }
-    case 'POST /payment/demo-result': {
-      if (!demo) throw new ApiError(503,'Cổng mô phỏng chưa bật.');
-      const ref = field(data.ref,50);
-      if (!/^TV2-[0-9a-f-]{36}$/.test(ref) || typeof data.success!=='boolean') throw new ApiError(422,'Kết quả không hợp lệ.');
-      const result = await transaction(actor,async db=>{
-        const attempt = await db.query(`SELECT g.so_tien FROM giao_dich_thanh_toan g JOIN don_dat_ve d USING(ma_don)
-         WHERE g.ma_tham_chieu=$1 AND d.ma_nguoi_dung=$2 AND g.loai_giao_dich='THANH_TOAN' AND g.phuong_thuc='MOMO'`,[ref,actor]);
-        if (!attempt.rowCount) throw new ApiError(404,'Không tìm thấy lần thanh toán.');
-        return db.query(`SELECT fn_callback($1,'MOMO',$2,$3,$4,true,'{"source":"tv2-demo"}'::jsonb) AS result`,
-          [ref,'DEMO-'+ref,attempt.rows[0].so_tien,data.success]);
-      });
-      return json(res,200,result.rows[0]);
+      return json(res,200,{result});
     }
     case 'POST /requests': {
       const order=id(data.order), type=data.type, reason=field(data.reason,255);

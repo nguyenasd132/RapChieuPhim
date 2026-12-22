@@ -35,9 +35,58 @@
     </header>
 
     <!-- Main Content (Single-Column Mobile Layout) -->
-    <main id="tv2" class="tv2-shell" aria-label="XiTrum">
-      <p>Đang tải dữ liệu…</p>
-      <noscript>Vui lòng bật JavaScript để sử dụng chức năng đặt và quản lý vé.</noscript>
+    <main id="tv2" class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Page Header Card -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
+            Vé đã đặt của tôi
+          </h1>
+          <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">
+            Trung Nguyên • 2 vé sắp chiếu
+          </span>
+        </div>
+        <span class="shrink-0 px-gutter-sm py-1 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">1.240 điểm</span>
+      </section>
+
+      <!-- Tabs -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="Phân loại vé" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
+          <button role="tab" id="m-tab-upcoming" aria-selected="true" aria-controls="m-panel-upcoming" tabindex="0" class="pb-gutter-sm border-b-2 border-light-primary text-light-primary transition-colors duration-state-change whitespace-nowrap">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sắp chiếu (2)</span>
+          </button>
+          <button role="tab" id="m-tab-watched" aria-selected="false" aria-controls="m-panel-watched" tabindex="-1" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Đã xem</span>
+          </button>
+          <button role="tab" id="m-tab-cancelled" aria-selected="false" aria-controls="m-panel-cancelled" tabindex="-1" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant transition-colors duration-state-change whitespace-nowrap">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Đã huỷ</span>
+          </button>
+        </div>
+
+        <!-- Upcoming Single-Column Tickets -->
+        <div role="tabpanel" id="m-panel-upcoming" aria-labelledby="m-tab-upcoming" tabindex="0" class="grid grid-cols-1 gap-gutter-md"></div>
+
+        <!-- Watched Mobile Panel -->
+        <div role="tabpanel" id="m-panel-watched" aria-labelledby="m-tab-watched" tabindex="0" hidden class="hidden grid-cols-1 gap-gutter-md"></div>
+
+        <!-- Cancelled Mobile Panel -->
+        <div role="tabpanel" id="m-panel-cancelled" aria-labelledby="m-tab-cancelled" tabindex="0" hidden class="hidden grid-cols-1 gap-gutter-md"></div>
+      </div>
+
+      <!-- Support Link -->
+      <a href="khieu-nai.html" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-light-primary transition-colors">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="w-9 h-9 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Gặp sự cố vé hoặc thanh toán?</span>
+            <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">Gửi khiếu nại &amp; yêu cầu hỗ trợ ngay</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+      </a>
     </main>
 
     <!-- Sticky Mobile Bottom Navigation -->
@@ -50,7 +99,7 @@
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">theaters</span>
         <span class="font-label text-label-sm" data-design-text-token="label-sm">Cụm rạp</span>
       </a>
-      <a href="#tv2" class="flex flex-col items-center justify-center gap-0.5 text-light-primary">
+      <a href="#ve-cua-toi" class="flex flex-col items-center justify-center gap-0.5 text-light-primary">
         <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">confirmation_number</span>
         <span class="font-label text-label-sm" data-design-text-token="label-sm">Vé của tôi</span>
       </a>
@@ -61,5 +110,11 @@
     </nav>
   </div>
 
+
+
+  <!-- Mobile Modal: Đổi suất chiếu -->
+
+
+  <!-- Mobile Modal: Yêu cầu huỷ vé -->
 
 </body></html>

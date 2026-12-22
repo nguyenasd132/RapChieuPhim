@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { Pool } from 'pg';
@@ -61,14 +62,24 @@ async function run() {
   const seats=await customer.call('/seats?screening='+screening);
   const standard=seats.filter((s:{type:string})=>s.type==='THUONG');
   assert.ok(standard.length>=3);
-  const first=await customer.call('/orders',{screening,seats:[standard[0].id],mobile:true},201);
-  await other.call('/payment/start',{order:first.id},404);
-  const failed=await customer.call('/payment/start',{order:first.id},201);
-  assert.equal((await customer.call('/payment/demo-result',{ref:failed.ref,success:false})).result,'FAILED');
-  const paid=await customer.call('/payment/start',{order:first.id},201);
-  assert.notEqual(paid.ref,failed.ref);
-  assert.equal((await customer.call('/payment/demo-result',{ref:paid.ref,success:true})).result,'CONFIRMED');
-  assert.equal((await customer.call('/payment/demo-result',{ref:paid.ref,success:true})).result,'DUPLICATE');
+  const catalog=await customer.call('/products?screening='+screening);
+  assert.ok(catalog.length);
+  const first=await customer.call('/orders',{screening,seats:[standard[0].id],mobile:true,
+    products:[{id:catalog[0].id,quantity:1}]},201);
+  const rejected={order:first.id,method:'ZALOPAY',attempt:randomUUID()};
+  await other.call('/payment/pay',rejected,404);
+  assert.equal((await customer.call('/payment/pay',rejected)).result,'FAILED');
+  const beforeRetry=(await customer.call('/orders')).find((o:{id:string})=>o.id===first.id);
+  assert.equal(beforeRetry.status,'CHO_THANH_TOAN');
+  assert.equal(beforeRetry.tickets.length,0);
+  assert.equal(beforeRetry.snacks,catalog[0].price);
+  assert.equal(beforeRetry.seats[0],standard[0].label);
+  const paid={order:first.id,method:'MOMO',attempt:randomUUID()};
+  assert.equal((await customer.call('/payment/pay',paid)).result,'CONFIRMED');
+  assert.equal((await customer.call('/payment/pay',paid)).result,'CONFIRMED');
+  const callbacks=await pool.query(`SELECT process_result FROM payment_webhooks
+    WHERE merchant_txn_ref=ANY($1::text[]) ORDER BY id`,[['TV2-'+rejected.attempt,'TV2-'+paid.attempt]]);
+  assert.deepEqual(callbacks.rows.map(row=>row.process_result),['FAILED','CONFIRMED']);
   const current=(await customer.call('/orders')).find((o:{id:string})=>o.id===first.id);
   assert.equal(current.tickets.length,1);
   assert.equal(current.status,'DA_THANH_TOAN');
@@ -96,18 +107,20 @@ async function run() {
   assert.equal((await customer.call('/complaints')).find((c:{code:string})=>c.code===complaint.code).reply,'Rạp đã đối soát.');
 
   const late=await customer.call('/orders',{screening,seats:[standard[1].id]},201);
-  const pending=await customer.call('/payment/start',{order:late.id},201);
+  const ref='TV2-'+randomUUID();
+  await pool.query("SELECT fn_xac_nhan_thanh_toan($1,$2,'MOMO','CHO_XU_LY')",[late.id,ref]);
   await pool.query("UPDATE don_dat_ve SET han_thanh_toan=now()-interval '1 minute' WHERE ma_don=$1",[late.id]);
   await pool.query("UPDATE ghe_theo_suat SET han_giu_ghe=now()-interval '1 minute' WHERE ma_don_giu=$1",[late.id]);
-  assert.equal((await customer.call('/payment/demo-result',{ref:pending.ref,success:true})).result,'LATE_REFUND');
+  assert.equal((await customer.call('/payment/pay',{order:late.id,method:'MOMO',attempt:randomUUID()})).result,'HET_GIO_GIU_GHE');
+  const lateCallback=await pool.query("SELECT fn_callback($1,'MOMO',$2,$3,true,true,'{}') AS result",[ref,'TEST-'+ref,late.amount]);
+  assert.equal(lateCallback.rows[0].result,'LATE_REFUND');
   const expired=(await customer.call('/orders')).find((o:{id:string})=>o.id===late.id);
   assert.equal(expired.status,'HET_HAN');
   assert.equal(expired.tickets.length,0);
   assert.equal(expired.refunds[0].reason,'LATE_CALLBACK');
 
   const exchangeOrder=await customer.call('/orders',{screening,seats:[standard[2].id]},201);
-  const exchangePayment=await customer.call('/payment/start',{order:exchangeOrder.id},201);
-  await customer.call('/payment/demo-result',{ref:exchangePayment.ref,success:true});
+  assert.equal((await customer.call('/payment/pay',{order:exchangeOrder.id,method:'MOMO',attempt:randomUUID()})).result,'CONFIRMED');
   const options=await customer.call('/screenings?exchange='+exchangeOrder.id);
   assert.ok(options.length);
   const exchange=await customer.call('/requests',{order:exchangeOrder.id,type:'DOI_SUAT',target:options[0].id,reason:'Đổi lịch'},201);
@@ -115,11 +128,13 @@ async function run() {
   const approved=(await customer.call('/orders')).find((o:{id:string})=>o.id===exchangeOrder.id);
   assert.equal(approved.request.status,'DA_DUYET');
   assert.equal(approved.starts,exchangeOrder.starts || current.starts);
-  for (const page of ['/web/ve-cua-toi.html','/mobile/ve-cua-toi.html','/web/thanh-toan.html','/mobile/thanh-toan.html',
+  for (const page of ['/web/chon-ghe.html','/mobile/chon-ghe.html','/web/combo.html','/mobile/combo.html','/web/ve-cua-toi.html','/mobile/ve-cua-toi.html','/web/thanh-toan.html','/mobile/thanh-toan.html',
     '/web/khieu-nai.html','/mobile/khieu-nai.html','/admin/khieu-nai.html']) {
     const response=await fetch(origin+page);
     assert.equal(response.status,200,page);
-    assert.match(await response.text(),/assets\/tv2\.js/);
+    const html=await response.text();
+    assert.match(html,/assets\/tv2\.js/);
+    assert.doesNotMatch(html,/data-state-btn|payment-demo\.js/);
   }
   console.log('PASS TV2: thanh toán, vé QR, phân quyền, hủy và hoàn, callback muộn, đổi suất và khiếu nại.');
 }

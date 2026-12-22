@@ -209,8 +209,9 @@ $env:TV2_DEMO_GATEWAY = '1'
 npm start
 ~~~
 
-- Mở trang [Vé của tôi trên web](http://127.0.0.1:3000/web/ve-cua-toi.html) hoặc [Vé của tôi trên mobile](http://127.0.0.1:3000/mobile/ve-cua-toi.html) và đăng nhập bằng tài khoản khách mẫu. Trang Thanh toán cho phép chọn suất, giữ ghế người lớn bằng CSDL và chọn kết quả cổng mô phỏng. Số tiền do PostgreSQL tính.
-- Mở [hàng đợi quản lý rạp](http://127.0.0.1:3000/admin/khieu-nai.html), đăng xuất tài khoản khách rồi đăng nhập bằng tài khoản quản lý cùng rạp. Duyệt hủy tạo khoản hoàn. Nút mô phỏng xác nhận đã hoàn gọi hàm cập nhật khoản hoàn. Quản lý cũng có thể duyệt yêu cầu đổi suất hoặc trả lời khiếu nại.
+- Bắt đầu ở [Chọn ghế trên web](http://127.0.0.1:3000/web/chon-ghe.html) hoặc [Chọn ghế trên mobile](http://127.0.0.1:3000/mobile/chon-ghe.html) và đăng nhập bằng tài khoản khách mẫu. Chọn suất và ghế, thêm combo hoặc nhập mã ở bước Combo, sau đó tiếp tục để PostgreSQL tính tổng tiền và giữ ghế trong 5 phút.
+- Bấm **Thanh toán** ở trang Thanh toán. Cổng thử dùng số dư mẫu 1.000.000đ cho MoMo và 30.000đ cho ZaloPay. Với đơn trên 30.000đ, chọn ZaloPay để thấy lỗi thiếu số dư rồi thử lại bằng MoMo nếu đơn không vượt 1.000.000đ. Có thể tạo một đơn khác và chờ bộ đếm về 0 để xem trạng thái hết giờ giữ ghế. Thanh toán hợp lệ sinh vé QR trong **Vé của tôi**.
+- Mở [hàng đợi quản lý rạp](http://127.0.0.1:3000/admin/khieu-nai.html), đăng xuất tài khoản khách rồi đăng nhập bằng tài khoản quản lý cùng rạp. Duyệt hủy tạo khoản hoàn. Nút **Hoàn tiền** xử lý khoản hoàn qua cổng thử và cập nhật trạng thái trong PostgreSQL. Quản lý cũng có thể duyệt yêu cầu đổi suất hoặc trả lời khiếu nại.
 - Web và mobile đọc hạn gửi yêu cầu và tỷ lệ hoàn từ cùng cấu hình CSDL. Với seed hiện tại, khách gửi trước giờ chiếu ít nhất 24 giờ, quản lý rạp duyệt và mức hoàn là 100% số tiền thực trả.
 - TV2 dùng phiên đăng nhập hiện hành của máy chủ TypeScript. Chế độ mô phỏng cần bật rõ bằng TV2_DEMO_GATEWAY. Tác vụ gửi thông báo, dịch vụ thanh toán thật và bước phát hành vé mới sau duyệt đổi suất nằm ngoài luồng này.
 

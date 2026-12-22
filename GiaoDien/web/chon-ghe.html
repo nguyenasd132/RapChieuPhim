@@ -10,8 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
+  <link rel="stylesheet" href="../assets/tv2.css">
+  <script src="../assets/tv2.js" defer></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<body data-tv2-page="seats" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Contextual Task Flow Header -->
@@ -28,23 +30,17 @@
               Chọn ghế xem phim
             </span>
             <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">
-              Biên Niên Sử Hành Tinh Cát • XiTrum Quận 1 • 18:30 (IMAX 2D)
+              <span data-tv2-field="context"></span>
             </span>
           </div>
         </div>
 
-        <div class="flex items-center gap-gutter-sm shrink-0">
-          <div class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary inline-flex items-center gap-gutter-xs">
-            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">timer</span>
-            <span class="font-label text-label-sm" data-design-text-token="label-sm">Giữ ghế:</span>
-            <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">09:45</span>
-          </div>
-        </div>
+
       </div>
     </header>
 
     <!-- Main Full-Width Vertical Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+    <main id="tv2" class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
 
       <!-- Booking Step Progress Bar -->
       <nav aria-label="Tiến trình đặt vé" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
@@ -67,136 +63,7 @@
       <!-- Full-Width Spacious Seat Map -->
       <section class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-xl">
 
-        <!-- Screen Indicator -->
-        <div class="flex flex-col items-center gap-gutter-sm">
-          <div class="w-3/4 h-2.5 rounded-full bg-gradient-to-r from-light-primary via-light-secondary to-light-primary shadow-sm"></div>
-          <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-widest" data-design-text-token="label-sm">
-            Màn hình IMAX Laser • Phòng 01
-          </span>
-        </div>
-
-        <!-- Spacious Seat Grid -->
-        <div id="seat-grid" class="flex flex-col items-center gap-gutter-md overflow-x-auto py-gutter-md">
-          <!-- Row A -->
-          <div class="flex items-center gap-gutter-md">
-            <span class="w-6 font-mono text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">A</span>
-            <div class="grid grid-cols-10 gap-gutter-sm md:gap-gutter-md">
-              <button type="button" data-seat="A01" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A1</button>
-              <button type="button" data-seat="A02" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A2</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">A3</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">A4</button>
-              <button type="button" data-seat="A05" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A5</button>
-              <button type="button" data-seat="A06" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A6</button>
-              <button type="button" data-seat="A07" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A7</button>
-              <button type="button" data-seat="A08" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A8</button>
-              <button type="button" data-seat="A09" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A9</button>
-              <button type="button" data-seat="A10" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">A10</button>
-            </div>
-          </div>
-
-          <!-- Row B -->
-          <div class="flex items-center gap-gutter-md">
-            <span class="w-6 font-mono text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">B</span>
-            <div class="grid grid-cols-10 gap-gutter-sm md:gap-gutter-md">
-              <button type="button" data-seat="B01" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B1</button>
-              <button type="button" data-seat="B02" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B2</button>
-              <button type="button" data-seat="B03" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B3</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">B4</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">B5</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">B6</button>
-              <button type="button" data-seat="B07" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B7</button>
-              <button type="button" data-seat="B08" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B8</button>
-              <button type="button" data-seat="B09" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B9</button>
-              <button type="button" data-seat="B10" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">B10</button>
-            </div>
-          </div>
-
-          <!-- Row C -->
-          <div class="flex items-center gap-gutter-md">
-            <span class="w-6 font-mono text-label-sm text-light-on-surface-variant text-center" data-design-text-token="label-sm">C</span>
-            <div class="grid grid-cols-10 gap-gutter-sm md:gap-gutter-md">
-              <button type="button" data-seat="C01" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C1</button>
-              <button type="button" data-seat="C02" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C2</button>
-              <button type="button" data-seat="C03" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C3</button>
-              <button type="button" data-seat="C04" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C4</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">C5</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">C6</button>
-              <button type="button" data-seat="C07" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C7</button>
-              <button type="button" data-seat="C08" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C8</button>
-              <button type="button" data-seat="C09" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C9</button>
-              <button type="button" data-seat="C10" data-type="Thường" data-price="145000" class="seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant hover:scale-105 font-mono text-label-sm tabular-nums transition duration-state-change ease-state-change">C10</button>
-            </div>
-          </div>
-
-          <!-- VIP Rows D & E -->
-          <div class="flex items-center gap-gutter-md pt-gutter-sm">
-            <span class="w-6 font-mono text-label-sm text-light-secondary text-center" data-design-text-token="label-sm">D</span>
-            <div class="grid grid-cols-10 gap-gutter-sm md:gap-gutter-md">
-              <button type="button" data-seat="D01" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D1</button>
-              <button type="button" data-seat="D02" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D2</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">D3</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">D4</button>
-              <button type="button" data-seat="D05" data-type="VIP" data-price="165000" data-selected="true" class="seat-btn w-11 h-10 rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D5</button>
-              <button type="button" data-seat="D06" data-type="VIP" data-price="165000" data-selected="true" class="seat-btn w-11 h-10 rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D6</button>
-              <button type="button" data-seat="D07" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D7</button>
-              <button type="button" data-seat="D08" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D8</button>
-              <button type="button" data-seat="D09" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D9</button>
-              <button type="button" data-seat="D10" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">D10</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-gutter-md">
-            <span class="w-6 font-mono text-label-sm text-light-secondary text-center" data-design-text-token="label-sm">E</span>
-            <div class="grid grid-cols-10 gap-gutter-sm md:gap-gutter-md">
-              <button type="button" data-seat="E01" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E1</button>
-              <button type="button" data-seat="E02" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E2</button>
-              <button type="button" data-seat="E03" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E3</button>
-              <button type="button" data-seat="E04" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E4</button>
-              <button type="button" data-seat="E05" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E5</button>
-              <button type="button" data-seat="E06" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E6</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">E7</button>
-              <button type="button" disabled class="w-11 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">E8</button>
-              <button type="button" data-seat="E09" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E9</button>
-              <button type="button" data-seat="E10" data-type="VIP" data-price="165000" class="seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change">E10</button>
-            </div>
-          </div>
-
-          <!-- Sweetbox Couple Row F -->
-          <div class="flex items-center gap-gutter-md pt-gutter-sm">
-            <span class="w-6 font-mono text-label-sm text-light-primary text-center" data-design-text-token="label-sm">F</span>
-            <div class="grid grid-cols-5 gap-gutter-md md:gap-gutter-lg">
-              <button type="button" data-seat="F01-02" data-type="Sweetbox" data-price="340000" class="seat-btn w-24 h-10 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-primary hover:text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">F1-F2</button>
-              <button type="button" data-seat="F03-04" data-type="Sweetbox" data-price="340000" class="seat-btn w-24 h-10 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-primary hover:text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">F3-F4</button>
-              <button type="button" disabled class="w-24 h-10 rounded bg-light-surface-dim text-light-on-surface-variant font-mono text-label-sm tabular-nums cursor-not-allowed">F5-F6</button>
-              <button type="button" data-seat="F07-08" data-type="Sweetbox" data-price="340000" class="seat-btn w-24 h-10 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-primary hover:text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">F7-F8</button>
-              <button type="button" data-seat="F09-10" data-type="Sweetbox" data-price="340000" class="seat-btn w-24 h-10 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-primary hover:text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change">F9-F10</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Legend -->
-        <div class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-center gap-gutter-xl">
-          <div class="flex items-center gap-gutter-xs">
-            <span class="w-5 h-5 rounded border border-light-outline-variant bg-light-surface-container-lowest"></span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ghế thường (145k)</span>
-          </div>
-          <div class="flex items-center gap-gutter-xs">
-            <span class="w-5 h-5 rounded border border-light-secondary bg-light-surface-variant"></span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ghế VIP (165k)</span>
-          </div>
-          <div class="flex items-center gap-gutter-xs">
-            <span class="w-8 h-5 rounded border border-light-primary bg-light-surface-container-lowest"></span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Sweetbox (340k)</span>
-          </div>
-          <div class="flex items-center gap-gutter-xs">
-            <span class="w-5 h-5 rounded bg-light-primary"></span>
-            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Đang chọn</span>
-          </div>
-          <div class="flex items-center gap-gutter-xs">
-            <span class="w-5 h-5 rounded bg-light-surface-dim"></span>
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Đã đặt</span>
-          </div>
-        </div>
+<label class="tv2-native-input">Suất chiếu <select data-screening></select></label><fieldset data-seat-map disabled></fieldset>
       </section>
 
       <!-- Unified Movie-Ticket Checkout Section -->
@@ -208,27 +75,24 @@
           <!-- Top Row: Movie Info + Selected Seats -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-start">
             <div class="md:col-span-7 flex items-start gap-gutter-md min-w-0">
-              <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-20 h-28 rounded object-cover shrink-0 shadow-sm">
+              <img src="../assets/images/poster-hanh-tinh-cat.png" data-tv2-poster hidden alt="">
               <div class="flex flex-col gap-1.5 min-w-0">
                 <div class="flex items-center gap-gutter-xs">
-                  <span class="px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">IMAX 2D</span>
-                  <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">T16</span>
+
+
                 </div>
-                <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Biên Niên Sử Hành Tinh Cát</h1>
-                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">XiTrum Quận 1 • Phòng 01</span>
-                <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Hôm nay, 03/12/2026 • 18:30</span>
+                <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg"><span data-tv2-field="film"></span></h1>
+                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span data-tv2-field="location"></span></span>
+                <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm"><span data-tv2-field="starts"></span></span>
               </div>
             </div>
 
             <div class="md:col-span-5 flex flex-col gap-gutter-xs md:border-l md:border-dashed md:border-light-outline-variant md:pl-gutter-lg">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Ghế đã chọn</span>
-                <span id="seat-count" class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">02 ghế</span>
+                <span id="seat-count" class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">0 ghế</span>
               </div>
-              <div id="selected-seats-list" class="flex flex-wrap gap-gutter-xs pt-1">
-                <span class="px-gutter-sm py-1 rounded bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">D05 (VIP)</span>
-                <span class="px-gutter-sm py-1 rounded bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">D06 (VIP)</span>
-              </div>
+              <div id="selected-seats-list" class="flex flex-wrap gap-gutter-xs pt-1"></div>
             </div>
           </div>
 
@@ -245,7 +109,7 @@
             </div>
             <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant shrink-0 self-start sm:self-center">
               <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">local_offer</span>
-              <span class="font-label text-label-sm text-light-primary whitespace-nowrap" data-design-text-token="label-sm">Giảm đến 40.000đ khi kèm combo</span>
+
             </div>
           </div>
         </div>
@@ -266,10 +130,10 @@
 
           <div class="flex flex-col gap-1">
             <span class="font-label text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">Tạm tính tiền vé</span>
-            <span id="total-price" class="font-mono text-display-lg-mobile text-light-on-primary tabular-nums" data-design-text-token="display-lg-mobile">330.000đ</span>
+            <span id="total-price" class="font-mono text-display-lg-mobile text-light-on-primary tabular-nums" data-design-text-token="display-lg-mobile">0đ</span>
           </div>
 
-          <a href="combo.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:bg-light-surface-container-lowest transition-colors duration-state-change shadow-sm">
+          <a data-reserve href="combo.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:bg-light-surface-container-lowest transition-colors duration-state-change shadow-sm">
             <span id="pay-cta-label" class="font-label text-label-lg" data-design-text-token="label-lg">Tiếp tục</span>
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
           </a>
@@ -278,65 +142,7 @@
     </main>
   </div>
 
-  <script>
-    (function () {
-      const seatBtns = document.querySelectorAll('.seat-btn');
-      const seatListEl = document.getElementById('selected-seats-list');
-      const seatCountEl = document.getElementById('seat-count');
-      const totalPriceEl = document.getElementById('total-price');
-      const payCtaLabel = document.getElementById('pay-cta-label');
 
-      function formatVND(amount) {
-        return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
-      }
-
-      function renderSummary() {
-        const selected = Array.from(seatBtns).filter((b) => b.dataset.selected === 'true');
-        let total = 0;
-        if (seatListEl) seatListEl.innerHTML = '';
-
-        selected.forEach((btn) => {
-          const price = parseInt(btn.dataset.price || '0', 10);
-          total += price;
-          if (seatListEl) {
-            const chip = document.createElement('span');
-            chip.className = 'px-gutter-sm py-1 rounded bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums';
-            chip.textContent = `${btn.dataset.seat} (${btn.dataset.type})`;
-            seatListEl.appendChild(chip);
-          }
-        });
-
-        if (seatCountEl) seatCountEl.textContent = `${String(selected.length).padStart(2, '0')} ghế`;
-        const formatted = formatVND(total);
-        if (totalPriceEl) totalPriceEl.textContent = formatted;
-        if (payCtaLabel) payCtaLabel.textContent = selected.length ? 'Tiếp tục' : 'Chọn ít nhất 1 ghế';
-      }
-
-      seatBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const isSelected = btn.dataset.selected === 'true';
-          const isVip = btn.dataset.type === 'VIP';
-          const isSweet = btn.dataset.type === 'Sweetbox';
-
-          if (isSelected) {
-            btn.dataset.selected = 'false';
-            if (isVip) {
-              btn.className = 'seat-btn w-11 h-10 rounded border border-light-secondary bg-light-surface-variant text-light-secondary hover:bg-light-secondary hover:text-light-on-secondary font-mono text-label-sm tabular-nums transition-colors duration-state-change';
-            } else if (isSweet) {
-              btn.className = 'seat-btn w-24 h-10 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-primary hover:text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change';
-            } else {
-              btn.className = 'seat-btn w-11 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change';
-            }
-          } else {
-            btn.dataset.selected = 'true';
-            const widthClass = isSweet ? 'w-24' : 'w-11';
-            btn.className = `seat-btn ${widthClass} h-10 rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm tabular-nums transition-colors duration-state-change`;
-          }
-          renderSummary();
-        });
-      });
-    })();
-  </script>
 
 
 </body></html>

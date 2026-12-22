@@ -10,8 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
+  <link rel="stylesheet" href="../assets/tv2.css">
+  <script src="../assets/tv2.js" defer></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<body data-tv2-page="combo" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <!-- Contextual Mobile Top Header -->
@@ -22,18 +24,15 @@
         </a>
         <div class="flex flex-col min-w-0">
           <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Combo &amp; Bắp nước</h1>
-          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Ghế C04, C05 • 18:30</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm"><span data-tv2-field="showSeats"></span></span>
         </div>
       </div>
 
-      <span class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">
-        <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
-        <span>09:45</span>
-      </span>
+
     </header>
 
     <!-- Main Single-Column Content -->
-    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+    <main id="tv2" class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
 
       <!-- Compact Mobile Booking Step Progress Bar -->
       <nav aria-label="Tiến trình đặt vé" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-2 shadow-sm flex items-center justify-between gap-1">
@@ -55,109 +54,11 @@
         </div>
       </nav>
 
-      <!-- Category Filter Chips -->
-      <div class="flex items-center gap-gutter-xs overflow-x-auto pb-1" role="tablist" aria-label="Danh mục món">
-        <button type="button" data-filter="all" class="m-cat-btn shrink-0 px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors">Tất cả</button>
-        <button type="button" data-filter="combo" class="m-cat-btn shrink-0 px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap transition-colors">Combo</button>
-        <button type="button" data-filter="popcorn" class="m-cat-btn shrink-0 px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap transition-colors">Bắp rang</button>
-        <button type="button" data-filter="drink" class="m-cat-btn shrink-0 px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap transition-colors">Nước uống</button>
-      </div>
-
       <!-- Concession List (One-Thumb Horizontal Cards) -->
       <section class="flex flex-col gap-gutter-sm">
 
         <!-- Item 1 -->
-        <article data-category="combo" data-price="115000" class="m-snack-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm grid grid-cols-[96px_1fr] gap-gutter-sm items-center">
-          <div class="relative aspect-square rounded overflow-hidden bg-light-surface-container-low">
-            <img src="../assets/images/combo-couple.png" alt="Combo Couple XiTrum" class="w-full h-full object-cover">
-            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Hot</span>
-          </div>
-          <div class="flex flex-col gap-1 min-w-0">
-            <h2 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Combo Couple XiTrum</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">1 Bắp lớn + 2 Nước lớn</p>
-            <div class="flex items-center justify-between gap-gutter-xs pt-1">
-              <span class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">115.000đ</span>
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" class="m-qty-minus w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Combo Couple">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">remove</span>
-                </button>
-                <span class="m-qty-val w-5 text-center font-mono text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">1</span>
-                <button type="button" class="m-qty-plus w-9 h-9 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng Combo Couple">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Item 2 -->
-        <article data-category="combo" data-price="85000" class="m-snack-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm grid grid-cols-[96px_1fr] gap-gutter-sm items-center">
-          <div class="relative aspect-square rounded overflow-hidden bg-light-surface-container-low">
-            <img src="../assets/images/combo-solo.png" alt="Combo Solo Tiết Kiệm" class="w-full h-full object-cover">
-          </div>
-          <div class="flex flex-col gap-1 min-w-0">
-            <h2 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Combo Solo Tiết Kiệm</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">1 Bắp lớn + 1 Nước vừa</p>
-            <div class="flex items-center justify-between gap-gutter-xs pt-1">
-              <span class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">85.000đ</span>
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" class="m-qty-minus w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Combo Solo">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">remove</span>
-                </button>
-                <span class="m-qty-val w-5 text-center font-mono text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">0</span>
-                <button type="button" class="m-qty-plus w-9 h-9 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng Combo Solo">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Item 3 -->
-        <article data-category="popcorn" data-price="65000" class="m-snack-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm grid grid-cols-[96px_1fr] gap-gutter-sm items-center">
-          <div class="relative aspect-square rounded overflow-hidden bg-light-surface-container-low">
-            <img src="../assets/images/snack-bap-caramel.png" alt="Bắp Caramel Thượng Hạng" class="w-full h-full object-cover">
-          </div>
-          <div class="flex flex-col gap-1 min-w-0">
-            <h2 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Bắp Caramel Thượng Hạng</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Hộp lớn caramel mật ong</p>
-            <div class="flex items-center justify-between gap-gutter-xs pt-1">
-              <span class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">65.000đ</span>
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" class="m-qty-minus w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Bắp Caramel">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">remove</span>
-                </button>
-                <span class="m-qty-val w-5 text-center font-mono text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">0</span>
-                <button type="button" class="m-qty-plus w-9 h-9 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng Bắp Caramel">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Item 4 -->
-        <article data-category="drink" data-price="49000" class="m-snack-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm grid grid-cols-[96px_1fr] gap-gutter-sm items-center">
-          <div class="relative aspect-square rounded overflow-hidden bg-light-surface-container-low">
-            <img src="../assets/images/drink-tra-dao-cam-sa.png" alt="Trà Đào Cam Sả Đá" class="w-full h-full object-cover">
-          </div>
-          <div class="flex flex-col gap-1 min-w-0">
-            <h2 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Trà Đào Cam Sả Đá</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ly lớn 700ml mát lạnh</p>
-            <div class="flex items-center justify-between gap-gutter-xs pt-1">
-              <span class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">49.000đ</span>
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" class="m-qty-minus w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Trà Đào">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">remove</span>
-                </button>
-                <span class="m-qty-val w-5 text-center font-mono text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">0</span>
-                <button type="button" class="m-qty-plus w-9 h-9 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center" aria-label="Tăng Trà Đào">
-                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
+        <div data-products class="flex flex-col gap-gutter-sm"></div>
 
       </section>
 
@@ -167,9 +68,7 @@
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-gutter-xs">
             <label for="m-promo-input" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mã khuyến mãi</label>
-            <button type="button" id="m-quick-promo" class="px-2 py-0.5 rounded-full border border-light-primary/30 bg-light-surface-variant text-light-primary font-mono text-label-sm">
-              XITRUM40 (-40k)
-            </button>
+
           </div>
           <div class="flex gap-gutter-xs">
             <input id="m-promo-input" type="text" placeholder="Nhập mã (VD: XITRUM40)" class="flex-1 min-w-0 rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
@@ -178,32 +77,11 @@
             </button>
           </div>
           <div id="m-discount-row" class="hidden items-center justify-between gap-gutter-xs pt-0.5">
-            <span id="m-discount-label" class="font-label text-label-sm text-success" data-design-text-token="label-sm">Ưu đãi (XITRUM40)</span>
-            <span id="m-discount-amount" class="font-mono text-label-lg text-success tabular-nums" data-design-text-token="label-lg">-40.000đ</span>
+            <span id="m-discount-label" class="font-label text-label-sm text-success" data-design-text-token="label-sm">Mã đã nhập</span>
+            <span id="m-discount-amount" class="font-mono text-label-lg text-success tabular-nums" data-design-text-token="label-lg"></span>
           </div>
         </div>
 
-        <!-- 3-Column One-Tap Payment Selector -->
-        <div class="flex flex-col gap-1.5 pt-1 border-t border-dashed border-light-outline-variant">
-          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Phương thức thanh toán</span>
-          <div class="grid grid-cols-3 gap-gutter-xs" id="m-payment-group">
-            <label class="m-pay-option flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded border-2 border-light-primary bg-light-surface-container-low text-center cursor-pointer">
-              <input type="radio" name="m-payment" value="momo" checked class="sr-only">
-              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">account_balance_wallet</span>
-              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Ví MoMo</span>
-            </label>
-            <label class="m-pay-option flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-center cursor-pointer">
-              <input type="radio" name="m-payment" value="zalopay" class="sr-only">
-              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">qr_code_2</span>
-              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">ZaloPay QR</span>
-            </label>
-            <label class="m-pay-option flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-center cursor-pointer">
-              <input type="radio" name="m-payment" value="card" class="sr-only">
-              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">credit_card</span>
-              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Thẻ / ATM</span>
-            </label>
-          </div>
-        </div>
       </section>
     </main>
 
@@ -211,7 +89,7 @@
     <footer class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
       <div class="flex flex-col min-w-0">
         <span id="m-snack-summary" class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Vé 330.000đ + 1 món</span>
-        <span id="m-grand-total" class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">445.000đ</span>
+        <span id="m-grand-total" class="font-mono text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">0đ</span>
       </div>
       <a href="thanh-toan.html" id="pay-btn" class="shrink-0 h-11 px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
@@ -221,153 +99,8 @@
 
   </div>
 
-  <script>
-    (function () {
-      const TICKET_TOTAL = 330000;
-      let activeDiscount = 0;
-      let activePromoCode = '';
-      const cards = Array.from(document.querySelectorAll('.m-snack-card'));
-      const summaryEl = document.getElementById('m-snack-summary');
-      const totalEl = document.getElementById('m-grand-total');
-      const catBtns = Array.from(document.querySelectorAll('.m-cat-btn'));
-      const promoInput = document.getElementById('m-promo-input');
-      const applyPromoBtn = document.getElementById('m-apply-promo');
-      const quickPromoBtn = document.getElementById('m-quick-promo');
-      const discountRow = document.getElementById('m-discount-row');
-      const discountLabel = document.getElementById('m-discount-label');
-      const discountAmount = document.getElementById('m-discount-amount');
-      const payOptions = document.querySelectorAll('.m-pay-option');
-
-      function formatVnd(num) {
-        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
-      }
-
-      function renderTotal() {
-        let count = 0;
-        let snackTotal = 0;
-        cards.forEach(function (card) {
-          const qty = parseInt(card.querySelector('.m-qty-val').textContent, 10) || 0;
-          count += qty;
-          snackTotal += qty * parseInt(card.dataset.price, 10);
-        });
-        let summaryText = count > 0 ? ('Vé 330k + ' + count + ' món') : 'Vé 330.000đ';
-        if (activeDiscount > 0) {
-          summaryText += ' - ' + formatVnd(activeDiscount);
-          discountRow.classList.remove('hidden');
-          discountRow.classList.add('flex');
-          discountLabel.textContent = 'Ưu đãi (' + activePromoCode + ')';
-          discountAmount.textContent = '-' + formatVnd(activeDiscount);
-        } else {
-          discountRow.classList.add('hidden');
-          discountRow.classList.remove('flex');
-        }
-        summaryEl.textContent = summaryText;
-        totalEl.textContent = formatVnd(Math.max(0, TICKET_TOTAL + snackTotal - activeDiscount));
-      }
-
-      function applyPromo(code) {
-        const clean = (code || '').trim().toUpperCase();
-        if (clean === 'XITRUM40') {
-          activeDiscount = 40000;
-          activePromoCode = 'XITRUM40';
-        } else if (clean === 'XITRUM20') {
-          activeDiscount = 20000;
-          activePromoCode = 'XITRUM20';
-        } else {
-          activeDiscount = 0;
-          activePromoCode = '';
-        }
-        renderTotal();
-      }
-
-      if (quickPromoBtn) {
-        quickPromoBtn.addEventListener('click', function () {
-          if (activePromoCode === 'XITRUM40') {
-            promoInput.value = '';
-            applyPromo('');
-          } else {
-            promoInput.value = 'XITRUM40';
-            applyPromo('XITRUM40');
-          }
-        });
-      }
-
-      if (applyPromoBtn) {
-        applyPromoBtn.addEventListener('click', function () {
-          applyPromo(promoInput.value);
-        });
-      }
-
-      cards.forEach(function (card) {
-        const valEl = card.querySelector('.m-qty-val');
-        card.querySelector('.m-qty-plus').addEventListener('click', function () {
-          valEl.textContent = String((parseInt(valEl.textContent, 10) || 0) + 1);
-          renderTotal();
-        });
-        card.querySelector('.m-qty-minus').addEventListener('click', function () {
-          const cur = parseInt(valEl.textContent, 10) || 0;
-          if (cur > 0) {
-            valEl.textContent = String(cur - 1);
-            renderTotal();
-          }
-        });
-      });
-
-      catBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const filter = btn.dataset.filter;
-          catBtns.forEach(function (b) {
-            const active = b === btn;
-            b.className = active
-              ? 'm-cat-btn shrink-0 px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
-              : 'm-cat-btn shrink-0 px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap transition-colors';
-          });
-          cards.forEach(function (card) {
-            const match = filter === 'all' || card.dataset.category === filter;
-            card.classList.toggle('hidden', !match);
-          });
-        });
-      });
-
-      payOptions.forEach(function (label) {
-        const input = label.querySelector('input[type="radio"]');
-        if (!input) return;
-        input.addEventListener('change', function () {
-          payOptions.forEach(function (opt) {
-            const icon = opt.querySelector('.material-symbols-outlined');
-            opt.className = 'm-pay-option flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-center cursor-pointer';
-            if (icon) {
-              icon.classList.remove('text-light-primary');
-              icon.classList.add('text-light-on-surface-variant');
-            }
-          });
-          label.className = 'm-pay-option flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded border-2 border-light-primary bg-light-surface-container-low text-center cursor-pointer';
-          const activeIcon = label.querySelector('.material-symbols-outlined');
-          if (activeIcon) {
-            activeIcon.classList.remove('text-light-on-surface-variant');
-            activeIcon.classList.add('text-light-primary');
-          }
-        });
-      });
-    })();
-  </script>
 
 
-  <script>
-    // Chuyển sang cổng thanh toán, mang theo phương thức, tổng tiền và ưu đãi
-    (function () {
-      var btn = document.getElementById('pay-btn');
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        var pm = document.querySelector('input[name="m-payment"]:checked');
-        var total = (document.getElementById('m-grand-total').textContent || '').replace(/\D/g, '');
-        var discRow = document.getElementById('m-discount-row');
-        var disc = '0';
-        if (discRow && !discRow.classList.contains('hidden')) {
-          disc = (document.getElementById('m-discount-amount').textContent || '').replace(/\D/g, '') || '0';
-        }
-        btn.href = 'thanh-toan.html?pm=' + encodeURIComponent(pm ? pm.value : 'momo') + '&total=' + total + '&disc=' + disc;
-      });
-    })();
-  </script>
+
+
 </body></html>
