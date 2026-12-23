@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
 
 // Bộ tích hợp tạo giao dịch thật trong CSDL kiểm thử đã nạp seed.
@@ -36,6 +37,53 @@ class Client {
   }
 }
 
+async function scanFixture() {
+  const db=await pool.connect();
+  try {
+    await db.query(await readFile('../CoSoDuLieu/db/tests/support/fixtures.sql','utf-8'));
+    const {rows:[{screening}]}=await db.query(`SELECT pg_temp.suat_mau($1,now()+interval '15 minutes') AS screening`,
+      ['Test TV2 soát '+randomUUID().slice(0,8)]);
+    return screening as string;
+  } finally { db.release(); }
+}
+
+async function verifyStaffScan(customer:Client,staff:Client,otherStaff:Client,manager:Client,earlyQr:string) {
+  const screening=await scanFixture();
+  const seats=await customer.call('/seats?screening='+screening);
+  const order=await customer.call('/orders',{screening,seats:[seats[0].id]},201);
+  assert.equal((await customer.call('/payment/pay',{order:order.id,method:'MOMO',attempt:randomUUID()})).result,'CONFIRMED');
+  const {rows:[saved]}=await pool.query('SELECT ma_ve,ma_qr,so_ve FROM ve_dien_tu WHERE ma_don=$1',[order.id]);
+  await customer.call('/qr?ticket='+saved.ma_ve);
+  const code=saved.ma_qr;
+  await new Client().call('/staff/lookup',{code},401);
+  await customer.call('/staff/lookup',{code},403);
+  await manager.call('/staff/check-in',{code},403);
+  await otherStaff.call('/staff/lookup',{code},404);
+  const wrongCinema=await otherStaff.call('/staff/check-in',{code});
+  assert.equal(wrongCinema.outcome.ma_loi,'SAI_RAP');
+  assert.equal(wrongCinema.ticket,undefined);
+  const tooEarly=await staff.call('/staff/check-in',{code:earlyQr});
+  assert.equal(tooEarly.outcome.ma_loi,'NGOAI_GIO_SOAT');
+  const {ticket:preview}=await staff.call('/staff/lookup',{code});
+  assert.equal(preview.code,saved.so_ve);
+  assert.equal(preview.seat,seats[0].label);
+  assert.equal(preview.cinema,'XiTrum Quận 1');
+  assert.ok(preview.film && preview.room && preview.starts);
+  assert.equal(preview.status,'CHUA_SU_DUNG');
+  assert.equal(preview.issue,null);
+  const results=await Promise.all([
+    staff.call('/staff/check-in',{code}),
+    staff.call('/staff/check-in',{code:saved.so_ve})
+  ]);
+  assert.equal(results.filter(item=>item.outcome.hop_le).length,1);
+  assert.equal(results.find(item=>!item.outcome.hop_le).outcome.ma_loi,'VE_DA_SU_DUNG');
+  const {ticket:checked}=await staff.call('/staff/lookup',{code});
+  assert.equal(checked.status,'DA_SOAT');
+  assert.ok(checked.checkedAt);
+  assert.equal(checked.issue,'VE_DA_SU_DUNG');
+  await customer.call('/qr?ticket='+saved.ma_ve,undefined,404);
+}
+
 async function run() {
   const startup=await Promise.race([
     once(server.stdout!,'data').then(([chunk])=>chunk.toString()),
@@ -46,9 +94,11 @@ async function run() {
   ]);
   assert.match(startup,/XiTrum TV2/);
   const customer=new Client(), other=new Client(), manager=new Client(), otherManager=new Client();
+  const staff=new Client(),otherStaff=new Client();
   await customer.call('/orders',undefined,401);
   for (const [client,email] of [[customer,'khach.demo@example.com'],[other,'lanphuong@example.com'],
-    [manager,'quanly.q1@xitrum.vn'],[otherManager,'quanly.q7@xitrum.vn']] as const) {
+    [manager,'quanly.q1@xitrum.vn'],[otherManager,'quanly.q7@xitrum.vn'],
+    [staff,'thuha.nv@xitrum.vn'],[otherStaff,'ngocanh.nv@xitrum.vn']] as const) {
     await client.call('/login',{email,password:'XiTrum@12345'});
   }
   assert.deepEqual((await customer.call('/session')).policy,{minutes:1440,percent:100});
@@ -128,6 +178,8 @@ async function run() {
   const approved=(await customer.call('/orders')).find((o:{id:string})=>o.id===exchangeOrder.id);
   assert.equal(approved.request.status,'DA_DUYET');
   assert.equal(approved.starts,exchangeOrder.starts || current.starts);
+  const {rows:[early]}=await pool.query('SELECT ma_qr FROM ve_dien_tu WHERE ma_don=$1',[exchangeOrder.id]);
+  await verifyStaffScan(customer,staff,otherStaff,manager,early.ma_qr);
   for (const page of ['/web/chon-ghe.html','/mobile/chon-ghe.html','/web/combo.html','/mobile/combo.html','/web/ve-cua-toi.html','/mobile/ve-cua-toi.html','/web/thanh-toan.html','/mobile/thanh-toan.html',
     '/web/khieu-nai.html','/mobile/khieu-nai.html','/admin/khieu-nai.html']) {
     const response=await fetch(origin+page);
@@ -136,7 +188,13 @@ async function run() {
     assert.match(html,/assets\/tv2\.js/);
     assert.doesNotMatch(html,/data-state-btn|payment-demo\.js/);
   }
-  console.log('PASS TV2: thanh toán, vé QR, phân quyền, hủy và hoàn, callback muộn, đổi suất và khiếu nại.');
+  const staffPage=await fetch(origin+'/staff/soat-ve.html');
+  assert.equal(staffPage.status,200);
+  assert.match(await staffPage.text(),/assets\/staff-check-in\.js/);
+  for (const path of ['/assets/staff-check-in.js','/assets/jsqr.js']) {
+    assert.equal((await fetch(origin+path)).status,200,path);
+  }
+  console.log('PASS TV2: thanh toán, vé QR, phân quyền, hủy và hoàn, callback muộn, đổi suất, khiếu nại và soát vé.');
 }
 
 void run().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{

@@ -100,6 +100,26 @@ async function owned(db: PoolClient, order: string, actor: string) {
 
 const screeningJoin = 'JOIN suat_chieu s USING(ma_suat) JOIN phong_chieu p USING(ma_phong)';
 
+async function staffTicket(db: PoolClient | Pool, actor:string, code:string) {
+  const {rows:[ticket]}=await db.query(`SELECT v.so_ve AS code,v.trang_thai AS status,v.thoi_gian_soat AS "checkedAt",
+    f.ten_phim AS film,r.ten_rap AS cinema,p.ten_phong AS room,s.gio_bat_dau AS starts,g.ten_ghe AS seat,
+    coalesce((SELECT jsonb_agg(jsonb_build_object('name',sp.ten_san_pham,'quantity',ct.so_luong,
+      'claimed',ct.claimed_at IS NOT NULL) ORDER BY sp.ma_san_pham)
+      FROM chi_tiet_combo ct JOIN san_pham_ban_kem sp USING (ma_san_pham) WHERE ct.ma_don=v.ma_don),'[]') AS combos,
+    CASE WHEN v.trang_thai='DA_SOAT' THEN 'VE_DA_SU_DUNG'
+         WHEN v.trang_thai='DA_HUY' THEN 'VE_DA_HUY'
+         WHEN s.trang_thai='DA_HUY' THEN 'SUAT_DA_HUY'
+         WHEN now()<s.gio_bat_dau-make_interval(mins=>cfg.minutes) OR now()>s.gio_ket_thuc THEN 'NGOAI_GIO_SOAT'
+         WHEN v.requires_verification AND (v.verified_at IS NULL OR v.verified_by IS NULL) THEN 'CAN_XAC_THUC'
+    END AS issue,cfg.minutes
+    FROM ve_dien_tu v ${screeningJoin} JOIN phim f USING(ma_phim)
+    JOIN rap_chieu_phim r USING(ma_rap) JOIN ghe g ON g.ma_ghe=v.ma_ghe
+    CROSS JOIN (SELECT coalesce(fn_cau_hinh('soat_ve','mo_truoc_phut')::int,30) AS minutes) cfg
+    WHERE (v.so_ve=upper($1) OR v.ma_qr=CASE WHEN $1 ~* $3 THEN $1::uuid END)
+      AND fn_thuoc_rap($2,r.ma_rap)`,[code,actor,'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$']);
+  return ticket;
+}
+
 async function api(req:IncomingMessage,res:ServerResponse,url:URL) {
   const route = req.method+' '+url.pathname.slice('/api/tv2'.length);
   if (route==='POST /login') return login(req,res);
@@ -120,6 +140,23 @@ async function api(req:IncomingMessage,res:ServerResponse,url:URL) {
     sessions.delete(token);
     res.setHeader('Set-Cookie','xitrum_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+secure);
     return json(res,200,{ok:true});
+  }
+  if (route==='POST /staff/lookup' || route==='POST /staff/check-in') {
+    if (user.role!=='NHAN_VIEN_BAN_VE' ||
+        !(await pool.query("SELECT fn_co_quyen($1,'ve:kiem_tra') AS allowed",[actor])).rows[0]?.allowed)
+      throw new ApiError(403,'Chức năng này cần quyền soát vé.');
+    const code=field((await input(req)).code,36);
+    if (route==='POST /staff/lookup') {
+      const ticket=await staffTicket(pool,actor,code);
+      if (!ticket) throw new ApiError(404,'Không tìm thấy vé tại rạp bạn phụ trách.');
+      return json(res,200,{ticket});
+    }
+    const result=await transaction(actor,async db=>{
+      const {rows:[{outcome}]}=await db.query('SELECT fn_soat_ve($1,$2) AS outcome',[code,actor]);
+      const ticket=await staffTicket(db,actor,code);
+      return {outcome,ticket};
+    });
+    return json(res,200,result);
   }
   const manager = url.pathname.startsWith('/api/tv2/manager/');
   if (user.role !== (manager ? 'QUAN_LY_RAP' : 'KHACH_HANG')) throw new ApiError(403,'Tài khoản không có quyền.');
@@ -325,7 +362,8 @@ async function staticFile(res:ServerResponse,url:URL) {
   const type=mime[extname(path)];
   if (!type || /[\\:]/.test(path) || path.split('/').some(p=>p.startsWith('.')) ||
       (path!=='/index.html' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))) throw new ApiError(404,'Không tìm thấy trang.');
-  const bytes=await readFile(resolve(root,'.'+path)).catch(error=>{
+  const localPath=path==='/assets/jsqr.js' ? require.resolve('jsqr') : resolve(root,'.'+path);
+  const bytes=await readFile(localPath).catch(error=>{
     if (error.code==='ENOENT') throw new ApiError(404,'Không tìm thấy trang.');
     throw error;
   });

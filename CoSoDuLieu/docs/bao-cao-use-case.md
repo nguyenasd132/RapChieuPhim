@@ -118,7 +118,7 @@ Có 59 use case: 50 use case từ bản gốc (UC01–UC50, đã rà soát) và 
 | UC29 | Sau mua | Xem và sử dụng ví điểm, xem hạng theo chi tiêu 12 tháng | Thành viên | P1 | Sửa |
 | UC30 | Sau mua | Nhận thông báo (nhắc giờ chiếu, khuyến mãi, phim mới) | Thành viên | P1 | Giữ |
 | UC31 | Sau mua | Gửi phản hồi, khiếu nại | Thành viên | P1 | Giữ |
-| UC32 | Nhân viên | Quét mã QR soát vé | Staff | P0 | Sửa |
+| UC32 | Nhân viên | Tra vé bằng QR hoặc số vé, xác nhận vào rạp | Staff | P0 | Sửa |
 | UC33 | Nhân viên | Bán vé tại quầy | Staff | P1 | Giữ |
 | UC34 | Nhân viên | Tra cứu vé theo mã đặt chỗ hoặc SĐT | Staff | P0 | Giữ |
 | UC35 | Nhân viên | Xử lý sự cố (đổi ghế, thu chênh lệch giá, hoàn vé tại chỗ) | Staff | P1 | Sửa |
@@ -321,13 +321,9 @@ Kết quả cuối của lần xác nhận là phát hành vé, giữ đơn ch�
 
 Actor: Thành viên, Khách, Staff, Email/SMS. Mức: P0.
 
-- Sau UC19, hệ thống gửi email và SMS gồm booking_code, thông tin suất, danh sách ghế và mã QR cho từng vé (tickets.qr_token).
-
-- Tại rạp có 3 cách vào phòng: quét QR tại cổng (UC32); đọc booking_code tại quầy; đọc SĐT đã dùng khi đặt (UC34).
-
-- Tại quầy hoặc kiosk, hệ thống tra bookings theo mã hoặc SĐT và hiển thị vé để nhân viên hướng dẫn hoặc in.
-
-Nếu gửi email hoặc SMS lỗi, vé vẫn xem được trong UC24 và tra được bằng booking_code.
+- Sau khi thanh toán thành công, thành viên mở **Vé của tôi** (UC24) để xem số vé, suất chiếu, ghế và QR riêng cho từng vé. QR mã hóa UUID trong `ve_dien_tu.ma_qr`.
+- Tại rạp, nhân viên dùng QR hoặc số vé để tra và xác nhận vào rạp theo UC32.
+- Email/SMS chứa thông tin vé, tra đơn theo mã đặt chỗ hoặc số điện thoại (UC34), và lấy vé tại kiosk (UC53) là các kênh trong thiết kế. Luồng demo phát hành và hiển thị vé trong **Vé của tôi**.
 
 #### UC22 — Đặt vé không cần đăng nhập
 
@@ -394,7 +390,7 @@ Actor: Thành viên. Mức: P1. Thành viên bật tắt kênh (EMAIL, SMS, PUSH
 | UC12 | Thông tin rạp | Địa chỉ, bản đồ, phòng chiếu, định dạng có tại rạp |
 | UC14 | Tin tức, khuyến mãi (P1) | Chỉ hiển thị news.status = PUBLISHED và đã qua published_at |
 | UC23 | Lịch sử đặt vé | Chỉ đơn của chính mình, sắp xếp created_at giảm dần, phân trang |
-| UC24 | Chi tiết vé, QR | Hiện QR khi vé VALID; vé USED hoặc CANCELLED chỉ hiển thị trạng thái |
+| UC24 | Chi tiết vé, QR | Chủ đơn xem QR khi vé còn chưa sử dụng, đơn đã thanh toán, suất chưa hủy và chưa kết thúc. Sau khi vé đã soát hoặc bị hủy, giao diện hiển thị trạng thái vé. |
 | UC26 | Đổi suất (P2) | Chỉ sang suất cùng phim, còn ghế; tính chênh lệch theo BR-05; chỉ khi rạp bật |
 | UC27 | Tặng vé (P2) | Gửi bản sao vé cho người nhận qua email hoặc SĐT; vé vẫn thuộc đơn của người mua; mỗi QR chỉ vào được một lần |
 | UC28 | Đánh giá phim (P1) | Chỉ khi có vé USED của phim đó; mỗi người một đánh giá mỗi phim; cập nhật avg_rating, rating_count |
@@ -410,17 +406,14 @@ Nhân viên và quản lý chỉ thao tác trên dữ liệu của rạp mình (
 
 #### UC32 — Quét mã QR soát vé
 
-Actor: Staff. Mức: P0.
+Tác nhân là nhân viên bán vé có quyền `ve:kiem_tra` tại rạp được phân công. Mức ưu tiên P0.
 
-- Staff quét mã QR hoặc nhập số vé. Backend gọi fn_soat_ve để kiểm tra vé.
+1. Khách mở QR trong **Vé của tôi**. Nhân viên mở [trang Soát vé](../../GiaoDien/staff/soat-ve.html), đọc QR bằng camera hoặc ảnh, hoặc nhập số vé hay mã UUID.
+2. Hệ thống tra cứu trong phạm vi rạp của nhân viên và hiển thị số vé, phim, rạp, phòng, giờ chiếu, ghế và bắp nước của đơn. Vé vẫn giữ trạng thái ban đầu ở bước này.
+3. Nhân viên bấm **Cho vào rạp**. Backend lấy danh tính nhân viên từ phiên đăng nhập rồi gọi `fn_soat_ve`. Hàm kiểm tra quyền, phạm vi rạp, trạng thái vé và suất, cửa sổ soát và điều kiện xác thực vé.
+4. Soát thành công chuyển vé từ `CHUA_SU_DUNG` sang `DA_SOAT` và ghi `thoi_gian_soat` và `ma_nguoi_soat`. Quét lại hiển thị thời điểm đã soát và khóa nút xác nhận.
 
-- fn_soat_ve kiểm tra vé CHUA_SU_DUNG, rạp của Staff, suất chưa DA_HUY và cửa sổ vào (BR-12).
-
-- Nếu vé cần xác thực và thiếu verified_at hoặc verified_by, fn_soat_ve trả CAN_XAC_THUC. Staff thực hiện UC52 trước khi soát lại.
-
-- fn_soat_ve đặt DA_SOAT, ghi thoi_gian_soat và ma_nguoi_soat. Giao diện hiển thị ghế và phòng.
-
-Vé sai suất, sai rạp, đã hủy hoặc đã dùng bị từ chối. fn_soat_ve thực hiện chuyển trạng thái trong giao dịch.
+Tra cứu có thể thực hiện trước giờ chiếu. Chỉ xác nhận từ 30 phút trước giờ chiếu đến khi suất kết thúc theo seed hiện tại. Vé sai rạp, đã hủy, đã dùng hoặc thuộc suất đã hủy bị từ chối. Khi báo `CAN_XAC_THUC`, nhân viên cần xác thực giấy tờ theo UC52 rồi tra lại. Hàm có thể kiểm tra một suất được chỉ định. Giao diện hiện tại lấy suất từ vé. Trạng thái giao bắp nước trên màn hình là thông tin tra cứu của đơn theo UC54.
 
 #### UC33 — Bán vé tại quầy
 
@@ -537,7 +530,7 @@ Bảng BR ghi quy tắc nghiệp vụ và mặc định XiTrum. Các khóa cũ t
 | BR-09 | Hạng lấy từ nguoi_dung.membership_tier_id, do fn_tinh_hang tính theo chi tiêu thực trả ở các đơn có thời điểm thanh toán trong 12 tháng gần nhất, sau khi trừ khoản hoàn đã hoàn tất. Chọn ngưỡng cao nhất đạt được, tính lại sau thanh toán và sau hoàn tiền thành công. Đổi điểm chỉ thay đổi số dư ví. Điểm cộng mỗi đơn bằng floor(tong_tien × earn_rate / 100 / 1000), dùng hạng trước khi ghi nhận đơn đó. Khi hoàn tiền, bù trừ điểm đã dùng với điểm đã cộng và chỉ thu hồi tối đa số dư. Khoản thiếu được ghi audit theo đơn, không thành nợ điểm. | membership_tiers | UC18, UC29, UC47 |
 | BR-10 | Khách gửi yêu cầu hủy khi còn ít nhất 24 giờ trước giờ chiếu, đơn đã thanh toán và chưa có vé đã soát. Quản lý đúng rạp duyệt yêu cầu. Mức hoàn mặc định là 100% số tiền đơn thực trả. Khi duyệt, vé bị hủy và ghế được nhả, yêu cầu DA_DUYET và khoản hoàn REQUESTED. Đơn chỉ chuyển DA_HOAN_TIEN và doanh thu chỉ giảm khi khoản hoàn DONE. Quản lý đúng rạp có thể hủy suất chưa bắt đầu kể cả khi đã có vé soát. Vé đã soát giữ nguyên lịch sử, khoản hoàn có lý do SHOWTIME_CANCELLED. Callback hợp lệ báo đã thu tiền sau hạn giữ tạo refunds ở REQUESTED với reason_code = LATE_CALLBACK, kể cả ghế còn trống. Đơn còn chờ chuyển HET_HAN và nhả các ghế còn đang giữ cho đơn. Đơn đã hết hạn giữ nguyên HET_HAN. Hệ thống không lấy lại ghế hoặc phát hành vé. Giao dịch ghi CHO_DOI_SOAT, callback trả LATE_REFUND. Khi hoàn DONE, đơn quá hạn vẫn là HET_HAN. | 24 giờ, hoàn 100% | UC19, UC25, UC51 |
 | BR-11 | fn_callback ghi payment_webhooks ngay khi nhận với processed = false. Phần xử lý chạy trong khối bắt lỗi riêng. Chữ ký hoặc tham chiếu không hợp lệ ghi IGNORED, sai số tiền ghi AMOUNT_MISMATCH, lặp ghi DUPLICATE, thất bại hợp lệ ghi FAILED và thành công ghi CONFIRMED. Lỗi nội bộ hoàn tác phần xử lý, trả ERROR, ghi SQLERRM vào error_message. Kết thúc cập nhật processed = true và process_result. Backend commit cả khi kết quả là ERROR để lưu nhật ký. Callback lặp không phát hành thêm vé. | fn_callback | UC19 |
-| BR-12 | Chỉ soát vé chưa dùng tại đúng rạp và đúng suất, trong cửa sổ cho vào. | checkin_open_minutes_before = 30 | UC32 |
+| BR-12 | Nhân viên có quyền tại rạp của vé được tra vé trước giờ chiếu. Chỉ xác nhận vé còn hiệu lực, đáp ứng yêu cầu xác thực và trong khung từ mốc mở soát đến hết suất. Nếu truyền suất đối chiếu, hàm kiểm tra vé thuộc đúng suất đó. | `soat_ve.mo_truoc_phut = 30` | UC32 |
 | BR-13 | booking_code dài 8 ký tự, ngẫu nhiên từ bảng chữ và số không gây nhầm (bỏ O, 0, I, 1), duy nhất, không đoán được theo thứ tự | booking_code_length = 8 | UC20, UC34, UC53 |
 | BR-14 | Mật khẩu tối thiểu 8 ký tự. Đăng nhập sai 5 lần thì khóa tạm. OTP hết hạn sau 5 phút, nhập sai tối đa 5 lần, gửi lại tối đa 3 lần | login_max_failures = 5, login_lock_minutes = 15, otp_ttl_minutes = 5, otp_max_attempts = 5, otp_max_resends = 3 | UC01, UC02, UC04 |
 | BR-15 | Thu thập dữ liệu cá nhân tối thiểu. Gửi khuyến mãi chỉ khi có consent_at. Không lưu số thẻ, không lưu số giấy tờ. Xóa tài khoản thì ẩn danh, giữ dữ liệu giao dịch | không | UC01, UC52, UC55, UC58 |
@@ -591,7 +584,7 @@ Mặc định UC25 là gửi trước ít nhất 24 giờ, quản lý duyệt, h
 | Từ | Sự kiện | Đến |
 | --- | --- | --- |
 | Phát hành | Đơn được xác nhận | CHUA_SU_DUNG |
-| CHUA_SU_DUNG | Soát thành công | DA_SOAT |
+| CHUA_SU_DUNG | Nhân viên xác nhận vào rạp và `fn_soat_ve` ghi thời điểm, người soát | DA_SOAT |
 | CHUA_SU_DUNG | Duyệt hủy vé hoặc hủy suất | DA_HUY |
 | DA_SOAT | Quản lý hủy suất. Lưu thời điểm và nhân viên đã soát | DA_SOAT |
 
@@ -627,7 +620,7 @@ Sáu nhóm yêu cầu dưới đây ảnh hưởng trực tiếp đến cách vi
 | --- | --- | --- |
 | Đồng thời | Một ghế trong một suất chỉ bán một lần | fn_tao_don khóa dòng ghế, unique index trên ve_dien_tu bảo vệ vé còn hiệu lực. |
 | Hiệu năng | Lọc lịch theo ngày và giảm tranh chấp khóa | Backend lập lịch gọi fn_nha_ghe_het_han() mỗi 30–60 giây trong transaction riêng hoặc dùng pg_cron nếu môi trường đã bật. Hàm dùng FOR UPDATE SKIP LOCKED, tối đa 100 đơn và 500 ghế mỗi lượt. Ghế quá hạn được coi là trống và có thể giữ lại ngay khi đặt đơn. fn_tao_don không chạy dọn theo lô. Lịch chiếu dùng fn_lich_chieu(p_tu, p_den, p_rap) lọc trước theo khoảng ngày bao gồm hai đầu theo giờ Việt Nam và theo rạp tùy chọn, rồi đếm ghế bằng LATERAL. Báo cáo doanh thu dùng hàm này. v_lich_chieu được giữ để tương thích và đã đánh dấu deprecated. |
-| Bảo mật | Bảo vệ tài khoản và thanh toán | Mật khẩu và OTP được băm; HTTPS; không lưu dữ liệu thẻ (thanh toán qua cổng, tuân thủ PCI-DSS); chống brute-force (BR-14) và giới hạn tần suất gọi API; phân quyền theo vai trò và lọc theo cinema_staff; QR ký số; xác minh chữ ký callback |
+| Bảo mật | Bảo vệ tài khoản, thanh toán và vé | API soát vé lấy nhân viên từ phiên đăng nhập và kiểm tra quyền cùng phạm vi rạp. QR chứa UUID, điều kiện sử dụng được kiểm tra trên máy chủ và lưu trong CSDL. Yêu cầu triển khai gồm băm mật khẩu và OTP, HTTPS, thanh toán qua cổng không lưu dữ liệu thẻ, chống brute-force (BR-14), giới hạn tần suất gọi API, ký số QR và xác minh chữ ký callback. |
 | Quyền riêng tư | Tôn trọng dữ liệu cá nhân | Theo BR-15; mã hóa trường nhạy cảm khi cần; không ghi dữ liệu cá nhân vào log ứng dụng |
 | Tương thích | Dùng tốt trên điện thoại | Giao diện responsive, ưu tiên sơ đồ ghế cảm ứng |
 | Khả dụng và vận hành | Lưu vết tiền đã thu và yêu cầu hoàn | Backend đối soát và xử lý hàng đợi hoàn. CSDL lưu payment_webhooks và audit_logs. |
@@ -679,7 +672,7 @@ Các quyết định về thời hạn gửi yêu cầu hủy, callback đến m
 
 ## 10. Phụ lục: ánh xạ use case sang bảng và API gợi ý
 
-Endpoint trong phụ lục là gợi ý thiết kế. Các view tiếng Anh trong bảng ánh xạ dùng để đọc. Ghi dữ liệu qua hàm nghiệp vụ hoặc bảng gốc theo quyền được cấp. Các bảng vật lý có tên tiếng Anh như ticket_types, price_rules, membership_tiers, customer_verifications, payment_webhooks và refunds giữ nguyên tên.
+Endpoint trong phụ lục là gợi ý thiết kế, trừ dòng ghi rõ API đã triển khai. Các view tiếng Anh trong bảng ánh xạ dùng để đọc. Ghi dữ liệu qua hàm nghiệp vụ hoặc bảng gốc theo quyền được cấp. Các bảng vật lý có tên tiếng Anh như ticket_types, price_rules, membership_tiers, customer_verifications, payment_webhooks và refunds giữ nguyên tên.
 
 | UC | Bảng chính | Endpoint gợi ý |
 | --- | --- | --- |
@@ -707,7 +700,7 @@ Endpoint trong phụ lục là gợi ý thiết kế. Các view tiếng Anh tron
 | UC29 | fn_tinh_hang, nguoi_dung, membership_tiers, lich_su_diem | GET /me/loyalty |
 | UC30, UC58 | notifications, notification_preferences | GET /me/notifications, PUT /me/notification-preferences |
 | UC31 | feedbacks | POST /feedbacks |
-| UC32 | tickets | POST /staff/checkin |
+| UC32 | `ve_dien_tu`, `suat_chieu`, `phan_cong_nv`, `chi_tiet_combo`, `fn_soat_ve` | Đã triển khai `POST /api/tv2/staff/lookup` và `POST /api/tv2/staff/check-in` |
 | UC33 | bookings, tickets, payments | POST /staff/bookings |
 | UC34, UC53 | bookings, tickets, booking_products | GET /staff/bookings?code=&phone=, GET /bookings/lookup?code=&phone= |
 | UC35 | tickets, refunds, payments | POST /staff/bookings/{id}/incidents |
@@ -778,3 +771,6 @@ Endpoint trong phụ lục là gợi ý thiết kế. Các view tiếng Anh tron
 | §4.3, UC25; §5.2 và §5.4, UC36, UC51; §6.1; §9; §10 | Bổ sung trạng thái duyệt, chuẩn hóa tên gốc trong mô tả và phụ lục, dẫn bảng giá mẫu và ghi rõ nguồn đối chiếu nhận vé là bản trước. |
 | V007 · §5.2 UC51, §6 BR-10 và §7.3 | Cho quản lý đúng rạp hủy suất chưa bắt đầu dù đã có vé soát. Giữ lịch sử soát và ghi rõ điều kiện hủy do khách yêu cầu. |
 | V007 · §4.4 UC29, §5.3 UC47 và §6 BR-09 | Ghi nhận hoàn tiền khi ví thiếu điểm, thu hồi tối đa số dư và ghi audit phần thiếu. Làm rõ hành vi khi gọi DONE lặp. |
+| §3 UC32, §4.2 UC20 và UC53, §4.4 UC24 | Cập nhật đường mở QR trong Vé của tôi, điều kiện hiển thị và phạm vi các kênh nhận vé trong thiết kế. |
+| §5.1 UC32, §6 BR-12 và §7.3 | Mô tả tra vé và xác nhận vào rạp, khung giờ cấu hình, phân quyền, kiểm tra xác thực, ghi nhận và quét lại. |
+| §8 và §10 | Ghi QR dạng UUID, phân biệt yêu cầu ký số và ghi hai API Soát vé đã triển khai. |

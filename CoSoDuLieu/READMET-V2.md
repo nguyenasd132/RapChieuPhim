@@ -1,7 +1,6 @@
 # Cơ sở dữ liệu – XiTrum Cinemas
 
-**Công nghệ:** PostgreSQL 16 (dữ liệu quan hệ + cột JSONB), kho lưu trữ đối tượng chuẩn S3 **RustFS** (lưu ảnh poster, combo, ảnh khiếu nại, ảnh QR).
-CSDL chỉ lưu `bucket` + `object_key` trong bảng `tep_tin`; file thật nằm trên kho S3. Backend dùng bất kỳ SDK S3 nào (AWS SDK, boto3...) với `forcePathStyle = true`.
+**Công nghệ** gồm PostgreSQL 16, kho đối tượng chuẩn S3 **RustFS** và máy chủ Node.js viết bằng TypeScript. Bảng `tep_tin` lưu `bucket` và `object_key` cho các tệp trên RustFS. Máy chủ demo tạo ảnh QR SVG từ `ve_dien_tu.ma_qr` khi khách mở vé. Trang Soát vé dùng jsQR để đọc mã từ camera hoặc ảnh.
 
 | File | Nội dung |
 |---|---|
@@ -24,6 +23,8 @@ CSDL chỉ lưu `bucket` + `object_key` trong bảng `tep_tin`; file thật nằ
 | `db/tests/concurrent_booking.sh` | Hai kết nối đồng thời tranh cùng một ghế trên CSDL tạm |
 | `db/tests/perf_seed.sql` | Dữ liệu tổng hợp cho phép đo riêng |
 | `db/run.sh` | Các lệnh reset, migrate, seed và test |
+| [`GiaoDien/server/tv2.ts`](../GiaoDien/server/tv2.ts) | API đặt vé, thanh toán, hỗ trợ sau mua và soát vé |
+| [`GiaoDien/staff/soat-ve.html`](../GiaoDien/staff/soat-ve.html), [`staff-check-in.ts`](../GiaoDien/assets/staff-check-in.ts) | Trang nhân viên tra vé và xác nhận vào rạp |
 
 ## 1. Chạy
 
@@ -124,7 +125,7 @@ Dev seed chuyển danh sách diễn viên, đạo diễn, thể loại và thàn
 
 ### Cấu hình và cách đặt vé
 
-Giữ mặc định dự án 5 phút, tối đa 8 ghế, mở soát trước 30 phút, dọn phòng 15 phút, yêu cầu hủy trước 24 giờ và quản lý duyệt hoàn 100%. Web và mobile đang ghi 2 giờ. Mục 8.3 của báo cáo ghi giá trị đề xuất. Đọc cấu hình qua `system_settings`, cập nhật ở `cau_hinh_he_thong`.
+Mặc định dự án giữ ghế 5 phút, tối đa 8 ghế mỗi đơn, mở soát trước 30 phút và dọn phòng 15 phút. Web và mobile cùng áp dụng hạn gửi yêu cầu hủy trước giờ chiếu ít nhất 24 giờ. Quản lý rạp duyệt và mức hoàn là 100% số tiền thực trả. Các giá trị seed nằm ở §8.3 Báo cáo CSDL. Đọc cấu hình qua `system_settings`, cập nhật ở `cau_hinh_he_thong`.
 
 `fn_tinh_hang` tính hạng theo chi tiêu thực trả trong 12 tháng tính từ thời điểm thanh toán. Ngưỡng Standard/Silver/Gold/Platinum trong seed lần lượt là 0/1/3/5 triệu đồng, với `earn_rate` mẫu 5% cho mỗi hạng. Các giá trị này dành cho XiTrum, chưa xác minh theo biểu giá thực tế. Điểm mỗi đơn bằng phần nguyên của `tong_tien * earn_rate / 100 / 1000`, dùng hạng trước khi tính đơn đó. Đổi điểm chỉ thay đổi số dư ví.
 
@@ -172,6 +173,8 @@ Thông báo hủy suất và hoàn tiền của khách vãng lai dùng email khi
 - `xitrum-media` (ai cũng đọc được): `phim/…`, `combo/…`, `rap/…`
 - `xitrum-private` (riêng tư, chỉ mở qua presigned URL 15 phút): `khieu-nai/{ma_khieu_nai}/…`, `avatar/{ma_nguoi_dung}/…`, `ve-qr/{so_ve}.png`
 
+Đường dẫn `ve-qr/{so_ve}.png` dành cho phương án lưu ảnh QR trên S3. Luồng Vé của tôi hiện lấy SVG trực tiếp từ `GET /api/tv2/qr?ticket=<id>`.
+
 **Nâng cấp kho có object từ trước V006.** Tạo bucket đích bằng `docker compose run --rm s3-init`. Tạm dừng ghi tệp, dùng AWS CLI với cấu hình RustFS để sao chép từ `cgv-media` sang `xitrum-media` và từ `cgv-private` sang `xitrum-private`. Dùng `aws --endpoint-url http://localhost:9000 s3 sync s3://BUCKET_CU s3://BUCKET_MOI` cho từng cặp. Đối chiếu object trước khi chạy V006. Migration chỉ đổi tên bucket lưu trong PostgreSQL. Giữ bucket nguồn để đối soát sau chuyển đổi.
 - Tải file lên: API đẩy lên kho S3 bằng SDK S3 (endpoint `http://localhost:9000`, `forcePathStyle: true`), rồi `INSERT INTO tep_tin(bucket, object_key, content_type, kich_thuoc, loai_tep, ...)` và gắn `ma_tep` vào bảng nghiệp vụ.
 - Presigned URL phải ký bằng đúng địa chỉ trình duyệt sẽ mở (`http://localhost:9000`). Ký bằng địa chỉ nội bộ Docker (`http://rustfs:9000`) sẽ bị từ chối 403.
@@ -179,7 +182,7 @@ Thông báo hủy suất và hoàn tiền của khách vãng lai dùng email khi
 
 ## 7. Phần cần backend và vận hành
 
-- Xác thực người dùng và phiên khách, OTP, OAuth, ký QR, kiểm tra tuổi và giấy tờ, kiểm soát quyền theo rạp, lọc xóa mềm và ghi nhật ký thao tác quản trị ngoài các trigger hiện có.
+- Phiên đăng nhập TypeScript phục vụ khách, quản lý và nhân viên trên các trang đã kết nối. API soát vé kiểm tra quyền `ve:kiem_tra` và phạm vi rạp. Phiên khách vãng lai, OTP, OAuth, ký số QR, giao diện xác thực giấy tờ, lọc xóa mềm và nhật ký quản trị mở rộng thuộc phần triển khai tiếp theo.
 - Cổng thanh toán thật cần tích hợp xác thực callback, đối soát, hàng đợi hoàn tiền và gửi Email/SMS. Chức năng TV2 trong mục 9 dùng cổng mô phỏng phía máy chủ với PostgreSQL.
 - Lập lịch nhả ghế như mục 8, kiểm tra ghế lẻ nếu bật cấu hình và hoàn tất đổi suất sau khi duyệt. Luồng TV2 hiện hỗ trợ gửi và duyệt yêu cầu đổi suất. Cập nhật danh mục phim liên kết khi sửa thông tin phim.
 
@@ -197,7 +200,7 @@ Backend gọi `SELECT public.fn_nha_ghe_het_han();` mỗi 30–60 giây trong m�
 
 [Quy trình đo và kế hoạch partition audit](docs/hieu-nang.md).
 
-## 9. Chạy TV2 trên web và mobile
+## 9. Chạy demo đặt vé và soát vé
 
 Sau khi migrate và nạp seed trên CSDL phát triển, mở PowerShell trong thư mục GiaoDien. Đặt DATABASE_URL theo cấu hình PostgreSQL cục bộ và cổng đã công bố. Ví dụ dưới đây dùng tài khoản và cổng mẫu.
 
@@ -215,7 +218,16 @@ npm start
 - Web và mobile đọc hạn gửi yêu cầu và tỷ lệ hoàn từ cùng cấu hình CSDL. Với seed hiện tại, khách gửi trước giờ chiếu ít nhất 24 giờ, quản lý rạp duyệt và mức hoàn là 100% số tiền thực trả.
 - TV2 dùng phiên đăng nhập hiện hành của máy chủ TypeScript. Chế độ mô phỏng cần bật rõ bằng TV2_DEMO_GATEWAY. Tác vụ gửi thông báo, dịch vụ thanh toán thật và bước phát hành vé mới sau duyệt đổi suất nằm ngoài luồng này.
 
-Để kiểm thử tích hợp, chạy npm run build và npm run test:tv2 trong GiaoDien. Test yêu cầu DATABASE_URL trỏ vào CSDL tạm tên bắt đầu bằng xitrum_tv2_test_ đã migrate và nạp seed. Test ghi giao dịch kiểm thử vào CSDL này.
+Để kiểm thử tích hợp, chạy `npm run build` và `npm run test:tv2` trong `GiaoDien`. Đặt `DATABASE_URL` trỏ vào CSDL tạm có tên bắt đầu bằng `xitrum_tv2_test_` đã migrate và nạp seed. Test ghi đơn, giao dịch và lượt soát vào CSDL tạm. Kịch bản soát vé kiểm tra vé mua online, quyền nhân viên, sai rạp, ngoài giờ soát và hai lần xác nhận đồng thời chỉ thành công một lần.
+
+### Soát vé tại rạp
+
+1. Mua vé ở XiTrum Quận 1 rồi mở mã trong **Vé của tôi**. Để demo đến bước xác nhận, chọn suất bắt đầu trong vòng 30 phút. Có thể lưu ảnh chụp QR trước khi đổi tài khoản.
+2. Đăng xuất tài khoản khách, mở [Soát vé](http://127.0.0.1:3000/staff/soat-ve.html) và đăng nhập bằng `thuha.nv@xitrum.vn` với mật khẩu mẫu `XiTrum@12345`. Địa chỉ dùng cổng mặc định 3000. Nếu máy chủ đặt `PORT=3002`, dùng cổng 3002 cho cả luồng khách và nhân viên.
+3. Dùng **Mở camera**, **Đọc ảnh QR** (PNG, JPEG hoặc WebP), hoặc nhập số vé hay mã UUID. API `POST /api/tv2/staff/lookup` hiển thị phim, rạp, phòng, giờ chiếu, ghế và bắp nước của đơn. Nhân viên có thể tra vé của rạp mình trước giờ chiếu.
+4. Bấm **Cho vào rạp**. API `POST /api/tv2/staff/check-in` gọi `fn_soat_ve`. Khung xác nhận mặc định mở từ 30 phút trước giờ chiếu đến khi suất kết thúc. Quét lại vé hiển thị thời điểm đã soát và nút xác nhận bị khóa.
+
+Đã kiểm thử trên trình duyệt với ảnh QR của vé mua thử. Camera trực tiếp còn cần kiểm thử trên thiết bị thật. Luồng này dùng các bảng và hàm hiện có đến V007.
 
 ## Thay đổi so với bản trước
 
@@ -225,3 +237,6 @@ npm start
 | §4, Cấu hình và cách đặt vé | Mô tả quyền hủy suất chưa bắt đầu và cách giữ lịch sử vé đã soát. |
 | §4, Thanh toán và hoàn tiền TV2 | Ghi quy tắc thu hồi điểm theo số dư, nhật ký phần thiếu và hành vi khi gọi DONE lặp. |
 | §7 và §9 | Thêm cách chạy máy chủ TypeScript, cổng mô phỏng, luồng khách và quản lý rạp, chính sách dùng chung và lệnh kiểm thử tích hợp TV2. |
+| Công nghệ, danh mục file và §6–7 | Bổ sung máy chủ TypeScript, trang nhân viên, ảnh QR SVG sinh khi khách mở vé và phạm vi phân quyền đã triển khai. |
+| §4, Cấu hình và cách đặt vé | Sửa mô tả cũ về hạn hủy trên web và mobile. Cả hai dùng hạn 24 giờ từ cấu hình CSDL. |
+| §9, Soát vé tại rạp và kiểm thử tích hợp | Thêm tài khoản demo, hai bước tra và xác nhận, khung giờ soát, hành vi quét lại và kết quả kiểm thử ảnh QR. |
