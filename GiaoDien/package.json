@@ -2,7 +2,7 @@
   "name": "xitrum-giao-dien",
   "private": true,
   "scripts": {
-    "build": "tsc --project tsconfig.json && tsc --project tsconfig.tv2.json && tsc --project tsconfig.server.json",
+    "build": "tsc --project tsconfig.json && tsc --project tsconfig.tv2.json && tsc --project tsconfig.admin.json && tsc --project tsconfig.server.json",
     "start": "node dist/tv2.js",
     "test:tv2": "node dist/tv2.integration.js"
   },

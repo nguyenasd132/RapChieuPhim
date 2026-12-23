@@ -64,7 +64,7 @@
     });
   }
   function shell(title:string,html:string) {
-    const nav=page==='manager'?'<a href="../web/ve-cua-toi.html">Trang khách</a>':
+    const nav=page==='manager'?'':
       '<a href="ve-cua-toi.html">Vé của tôi</a><a href="thanh-toan.html">Thanh toán</a><a href="khieu-nai.html">Khiếu nại</a><a href="../admin/khieu-nai.html">Quản lý rạp</a>';
     root.innerHTML=`<div class="tv2-header"><h1>${title}</h1><nav>${nav}</nav></div>
       <div class="tv2-notice" data-notice role="status" aria-live="polite" hidden></div>${html}`;
@@ -74,7 +74,8 @@
   const policy=()=>`<p class="tv2-policy">Gửi yêu cầu hủy trước giờ chiếu ít nhất
     ${session.policy.minutes%60===0?session.policy.minutes/60+' giờ':session.policy.minutes+' phút'}.
     Quản lý rạp duyệt, hoàn ${session.policy.percent}% số tiền thực trả.</p>`;
-  const refundLines=(rows:Refund[]|null)=>(rows||[]).map(r=>`<p class="tv2-status">${label(r.status)} · ${money(r.amount)} · ${label(r.reason)}</p>`).join('');
+  const statusBadge=(state:string)=>`<span class="tv2-badge" data-state="${safe(state)}">${label(state)}</span>`;
+  const refundLines=(rows:Refund[]|null)=>(rows||[]).map(r=>`<p class="tv2-status">${statusBadge(r.status)} · ${money(r.amount)} · ${label(r.reason)}</p>`).join('');
   function login() {
     shell('Đăng nhập',`<form class="tv2-card tv2-form"><label>Email <input name="email" type="email" autocomplete="username" required></label>
       <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label><button>Đăng nhập</button></form>`);
@@ -219,9 +220,9 @@
 
   async function management() {
     const q=await api<{requests:Review[];refunds:Refund[];complaints:Complaint[]}>('/manager/queue');
-    shell('Duyệt hủy vé, hoàn tiền và khiếu nại',profile()+`<h2>Yêu cầu hủy hoặc đổi suất</h2><div class="tv2-grid">
+    shell('Duyệt hủy vé, hoàn tiền và khiếu nại',`<h2>Yêu cầu hủy hoặc đổi suất</h2><div class="tv2-grid">
       ${q.requests.map(r=>`<article class="tv2-card"><h3>${safe(r.code)} · ${label(r.type)}</h3>
-        <p>${safe(r.booking)} · ${label(r.status)} · ${money(r.amount)}</p><p>${safe(r.reason)}</p>
+        <p>${safe(r.booking)} · ${statusBadge(r.status)} · ${money(r.amount)}</p><p>${safe(r.reason)}</p>
         ${r.status==='CHO_DUYET'?`<form class="tv2-form" data-review="${r.id}">
         ${r.type==='DOI_SUAT'?'<p>Hiện chỉ ghi nhận kết quả duyệt yêu cầu đổi suất.</p>':''}
         <label>Ghi chú <input name="note" maxlength="255"></label><div class="tv2-actions">
@@ -231,15 +232,18 @@
         ${refundLines([r])}${session.demo&&r.status!=='DONE'?`<form data-refund="${r.id}"><button>Mô phỏng xác nhận đã hoàn</button></form>`:''}
         </article>`).join('')||'<p>Chưa có khoản hoàn.</p>'}
       </div><h2>Khiếu nại của rạp</h2><div class="tv2-grid">${q.complaints.map(c=>`<article class="tv2-card"><h3>${safe(c.title)}</h3>
-        <p>${safe(c.code)} · ${label(c.status)}</p><p>${safe(c.details)}</p><p>${safe(c.reply)}</p>
+        <p>${safe(c.code)} · ${statusBadge(c.status)}</p><p>${safe(c.details)}</p><p>${safe(c.reply)}</p>
         ${['CHO_XU_LY','DANG_XU_LY'].includes(c.status)?`<form class="tv2-form" data-reply="${c.id}">
-          <label>Phản hồi <textarea name="reply" required maxlength="2000"></textarea></label><button>Gửi phản hồi và đóng</button>
+          <label>Phản hồi <textarea name="reply" required maxlength="2000"></textarea></label><div class="tv2-actions">
+          <button name="approve" value="yes">Giải quyết khiếu nại</button><button name="approve" value="no" class="secondary">Từ chối</button></div>
           </form>`:''}</article>`).join('')||'<p>Chưa có khiếu nại.</p>'}</div>`);
+    const auth=document.querySelector<HTMLElement>('#manager-auth');
+    if (auth) auth.innerHTML=profile();
     for (const form of root.querySelectorAll<HTMLFormElement>('form[data-review], form[data-refund], form[data-reply]')) {
       action(form,async f=>{
         if (form.dataset.review) await api('/manager/requests',{request:form.dataset.review,approve:f.get('approve')==='yes',note:f.get('note')});
         if (form.dataset.refund) await api('/manager/demo-refund',{refund:form.dataset.refund});
-        if (form.dataset.reply) await api('/manager/complaints',{complaint:form.dataset.reply,reply:f.get('reply')});
+        if (form.dataset.reply) await api('/manager/complaints',{complaint:form.dataset.reply,reply:f.get('reply'),approve:f.get('approve')!=='no'});
         await render();
         message('Đã cập nhật kết quả.');
       });
@@ -252,7 +256,7 @@
     else if (page==='payment') await checkout();
     else if (page==='complaints') await complaints();
     else await management();
-    const logout=root.querySelector<HTMLFormElement>('[data-logout]');
+    const logout=page==='manager'?document.querySelector<HTMLFormElement>('#manager-auth [data-logout]'):root.querySelector<HTMLFormElement>('[data-logout]');
     if (logout) action(logout,async()=>{await api('/logout',{});login();});
   }
   async function start() {
