@@ -12,6 +12,7 @@ CSDL chỉ lưu `bucket` + `object_key` trong bảng `tep_tin`; file thật nằ
 | `db/migrations/V005__giam_tranh_chap_va_toan_truy_van.sql` | Nhả ghế theo lô, lọc lịch trước khi đếm ghế, chốt số dư điểm và tìm phim không dấu |
 | `db/migrations/V006__chuan_hoa_quy_uoc.sql` | Tên ràng buộc và trigger, danh mục lỗi API, view chỉ đọc và bucket XiTrum |
 | `db/migrations/V007__hoan_tien_va_huy_suat_da_soat.sql` | Hoàn tiền khi thiếu điểm và hủy suất có vé đã soát |
+| `db/migrations/V008__tv3_quay_bap_nuoc.sql` | Trạng thái chuẩn bị/giao combo, tồn kho theo rạp và nhật ký nhập/xuất kho cho TV3 |
 | `db/seeds/dev_seed.sql` | Dữ liệu phát triển và lịch chiếu từ hôm nay − 3 ngày đến hôm nay + 6 ngày |
 | `db/seeds/sample_price_rules.sql` | Bảng giá 2D mẫu, chạy cùng dev seed hoặc nạp riêng sau V002 |
 | `db/tests/001_luong_dat_ve.sql` | Luồng đặt vé, bán vé tại quầy, soát vé, kết ca và duyệt hoàn |
@@ -21,6 +22,7 @@ CSDL chỉ lưu `bucket` + `object_key` trong bảng `tep_tin`; file thật nằ
 | `db/tests/005_hieu_nang.sql` | Kiểm tra nhả ghế, lịch chiếu, số dư điểm đã chốt và tìm phim |
 | `db/tests/006_quy_uoc_dat_ten.sql` | Kiểm tra tên đối tượng, trường DETAIL, view chỉ đọc và tên bucket |
 | `db/tests/007_hoan_tien_va_huy_suat_da_soat.sql` | Kiểm thử hoàn tiền khi ví hết hoặc còn ít điểm, DONE lặp và hủy suất có vé đã soát |
+| `db/tests/008_tv3_quay_bap_nuoc.sql` | Kiểm tra cấu trúc trạng thái chuẩn bị, tồn kho và quyền quầy bắp nước TV3 |
 | `db/tests/concurrent_booking.sh` | Hai kết nối đồng thời tranh cùng một ghế trên CSDL tạm |
 | `db/tests/perf_seed.sql` | Dữ liệu tổng hợp cho phép đo riêng |
 | `db/run.sh` | Các lệnh reset, migrate, seed và test |
@@ -86,7 +88,7 @@ Mã khuyến mãi: `XITRUM20` (−20% tối đa 50k/vé, từ 2 vé, chỉ Q1), 
 
 ## 3. Đối chiếu báo cáo 20/12/2026
 
-Sau nâng cấp có **50 bảng vật lý** gồm 24 bảng cũ và 26 bảng mới. Có đủ 45 tên quan hệ của báo cáo qua 26 bảng mới và 19 view tiếng Anh. Các view phục vụ đọc dữ liệu. Khi ghi, dùng hàm nghiệp vụ và bảng gốc. Mã ứng dụng cũ vẫn dùng được khóa `ma_*`, mã trạng thái tiếng Việt, số tiền nguyên VND và QR dạng UUID. Các khóa số cũ vẫn có cả smallint, integer và bigint. Các cột tiền mới dùng numeric. V001 chứa duy nhất định nghĩa đang hiệu lực của từng hàm, trigger và view.
+Tại mốc báo cáo 20/12/2026, sau V007 có **50 bảng vật lý** gồm 24 bảng cũ và 26 bảng mới. Migration V008 bổ sung thêm 2 bảng vận hành quầy bắp nước (`tv3_ton_kho`, `tv3_lich_su_kho`), nâng tổng số bảng vật lý lên 52. Có đủ 45 tên quan hệ của báo cáo qua 26 bảng mới và 19 view tiếng Anh. Các view phục vụ đọc dữ liệu. Khi ghi, dùng hàm nghiệp vụ và bảng gốc. Mã ứng dụng cũ vẫn dùng được khóa `ma_*`, mã trạng thái tiếng Việt, số tiền nguyên VND và QR dạng UUID. Các khóa số cũ vẫn có cả smallint, integer và bigint. Các cột tiền mới dùng numeric. V001 chứa duy nhất định nghĩa đang hiệu lực của từng hàm, trigger và view.
 
 | View báo cáo | Nguồn chính theo thứ tự |
 |---|---|
@@ -218,13 +220,14 @@ npm start
 
 ## 10. Chạy backend TV3 – nhân viên bán vé
 
-TV3 được tích hợp vào máy chủ TypeScript hiện có trong `GiaoDien/server/tv3.ts`; không cần chạy thêm một máy chủ riêng. Chạy theo lệnh ở §9 (`npm ci`, `npm run build`, cấu hình `DATABASE_URL`, `npm start`). Các trang nhân viên dùng chung phiên đăng nhập của máy chủ:
+TV3 được tích hợp vào máy chủ TypeScript hiện có trong `GiaoDien/server/tv3.ts`; không cần chạy thêm một máy chủ riêng. Áp dụng migration V008 trước khi dùng quầy bắp nước. Chạy theo lệnh ở §9 (`npm ci`, `npm run build`, cấu hình `DATABASE_URL`, `npm start`). Các trang nhân viên dùng chung phiên đăng nhập của máy chủ:
 
 - `/staff/ban-ve-pos.html`: mở ca trước khi bán; chọn suất, ghế, loại vé, combo, mã khuyến mãi, thông tin khách và phương thức thanh toán. Giao dịch gọi `fn_tao_don('TAI_QUAY',...)`, sau đó xác nhận thanh toán bằng `fn_xac_nhan_thanh_toan`. Tiền mặt kiểm tra số tiền khách đưa và tính tiền thừa. QR ngân hàng và thẻ POS trong bản này là thao tác ghi nhận thanh toán đã được nhân viên xác nhận tại quầy, chưa phải tích hợp cổng thanh toán thật.
 - `/staff/ca-truc.html`: mở ca theo rạp được phân công, mã quầy, ca làm và tiền đầu ca; chỉ một ca đang mở trên mỗi nhân viên. Khi chốt, nhập bảng kê mệnh giá; `fn_chot_ca` hủy đơn quầy chưa thanh toán, tổng hợp doanh số theo phương thức, tính chênh lệch và yêu cầu ghi chú nếu lệch.
 - `/staff/soat-ve.html`: soát QR hoặc số vé qua `fn_soat_ve`; tra cứu vé trong phạm vi rạp được phân công; in lại QR qua endpoint có kiểm tra quyền; xác thực vé ưu đãi bằng `fn_xac_thuc_ve` sau khi đối chiếu giấy tờ.
+- `/staff/bap-nuoc.html`: hàng đợi combo/bắp nước lấy từ đơn đã thanh toán; nhân viên chuyển từng dòng món qua `Đang chuẩn bị` → `Chờ khách nhận` → `Đã giao`. Khi giao, backend khóa tồn kho, trừ sản phẩm thành phần theo `combo_items` (hoặc trừ sản phẩm trực tiếp nếu không có cấu hình thành phần), ghi nhật ký xuất kho và cập nhật `claimed_at/claimed_by` trong cùng transaction. Nhập kho theo rạp được phân công qua `tv3_ton_kho`, lịch sử lưu ở `tv3_lich_su_kho`. Tồn kho chưa có số dư được xem là 0; cần ghi nhận nhập kho trước khi giao món.
 
-Backend kiểm tra vai trò `NHAN_VIEN_BAN_VE`, quyền trong `vai_tro.quyen`, phân công trong `phan_cong_nv`, quyền sở hữu ca, rạp của suất chiếu và trạng thái giao dịch. Các thao tác ghi chạy trong transaction và thiết lập `xitrum.actor_id` để trigger/audit lưu người thao tác. Các API TV3 nằm dưới `/api/tv3`; đăng nhập vẫn dùng `POST /api/tv2/login` và cookie phiên HttpOnly hiện có.
+Backend kiểm tra vai trò `NHAN_VIEN_BAN_VE`, quyền trong `vai_tro.quyen`, phân công trong `phan_cong_nv`, quyền sở hữu ca, rạp của suất chiếu và trạng thái giao dịch. V008 bổ sung quyền `bap_nuoc:xem`, `bap_nuoc:chuan_bi`, `bap_nuoc:giao`, `bap_nuoc:nhap_kho` cho vai trò nhân viên bán vé. Các thao tác ghi chạy trong transaction và thiết lập `xitrum.actor_id` để trigger/audit lưu người thao tác. Các API TV3 nằm dưới `/api/tv3`; đăng nhập vẫn dùng `POST /api/tv2/login` và cookie phiên HttpOnly hiện có.
 
 ## Thay đổi so với bản trước
 

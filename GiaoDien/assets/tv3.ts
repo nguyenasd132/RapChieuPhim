@@ -43,8 +43,8 @@
   }
   const cinemaSelect=()=>`<label>Rạp được phân công<select name="cinema" id="tv3-cinema">${state.session.cinemas.map((c:any)=>`<option value="${esc(c.id)}" ${String(c.id)===state.cinema?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`;
   async function refreshSession(){state.session=await api('/session');state.shift=state.session.activeShift;state.cinema=String(state.shift?.cinema_id||state.session.cinemas[0]?.id||'');
-    const staffName=document.querySelector<HTMLElement>('aside .font-label.text-label-lg');if(staffName)staffName.textContent=state.session.name;
-    const staffMeta=document.querySelector<HTMLElement>('aside .font-label.text-label-sm');const cinema=state.session.cinemas.find((c:any)=>String(c.id)===state.cinema);
+    const staffName=document.querySelector<HTMLElement>('aside > div:last-child .font-label.text-label-lg');if(staffName)staffName.textContent=state.session.name;
+    const staffMeta=document.querySelector<HTMLElement>('aside > div:last-child .font-label.text-label-sm');const cinema=state.session.cinemas.find((c:any)=>String(c.id)===state.cinema);
     if(staffMeta)staffMeta.textContent='Nhân viên bán vé · '+(cinema?.name||'Rạp chưa xác định');
   }
   async function shiftPage(){
@@ -136,6 +136,48 @@
     });
     bind(root.querySelector('#verify')!,async d=>{const r=await api('/verify',{code:d.get('code'),docType:d.get('docType')});notice(r.message);});
   }
+  async function expressPage(){
+    if(!state.shift){shell('Quầy bắp nước Express',`<section class="card"><h2>Bạn chưa mở ca</h2><p>Hãy mở ca trực trước khi xử lý đơn bắp nước.</p><a href="ca-truc.html">Mở ca trực</a></section>`);return;}
+    state.cinema=String(state.shift.cinema_id);
+    const data=await api('/express?cinema='+state.cinema);
+    const orders=data.orders||[],inventory=data.inventory||[],stats=data.stats||{};
+    const fmt=(v:any)=>money(v);
+    const stateOf=(o:any)=>o.delivered?'done':o.prepared?'ready':'prep';
+    const statusText=(o:any)=>o.delivered?'Đã giao':o.prepared?'Chờ khách nhận':'Đang chuẩn bị';
+    shell('Quầy bắp nước Express & Giao đơn',`
+      <section class="grid">
+        <article class="card"><div class="muted">Đơn đang chuẩn bị</div><div class="price">${Number(stats.preparing||0)}</div></article>
+        <article class="card"><div class="muted">Chờ khách nhận</div><div class="price">${Number(stats.waiting||0)}</div></article>
+        <article class="card"><div class="muted">Đã giao hôm nay</div><div class="price">${Number(stats.delivered||0)}</div></article>
+        <article class="card"><div class="muted">Sản phẩm cần nhập kho</div><div class="price">${inventory.filter((x:any)=>Number(x.on_hand)<=Number(x.low_stock)).length}</div></article>
+      </section>
+      <section class="card"><div class="row" style="justify-content:space-between"><h2>Hàng đợi đơn Express</h2><button type="button" id="express-refresh" class="secondary">Làm mới</button></div>
+        <div class="row" id="express-filters"><button type="button" data-filter="all">Tất cả</button><button type="button" class="secondary" data-filter="prep">Đang làm</button><button type="button" class="secondary" data-filter="ready">Chờ nhận</button><button type="button" class="secondary" data-filter="done">Đã giao</button></div>
+        <div id="express-orders">${orders.map((o:any)=>`<article class="card express-order" data-state="${stateOf(o)}"><div class="row" style="justify-content:space-between"><div><b>#${esc(o.code)}</b> · ${date(o.showtime)} · ${esc(o.room)}</div><b>${statusText(o)}</b></div><p>Khách: ${esc(o.customer)} · Ghế: ${esc(o.seats||'—')}</p>
+          ${o.items.map((it:any)=>`<div class="row" style="justify-content:space-between;border-top:1px solid #e2e8f0;padding:8px 0"><span>${esc(it.name)} × ${it.quantity}</span><span>${fmt(Number(it.unit_price)*Number(it.quantity))}</span>
+            ${it.claimed_at?'<span class="muted">Đã giao</span>':it.prepared_at?`<button type="button" class="express-deliver" data-order="${o.order_id}" data-product="${it.product_id}">Giao khách</button>`:`<button type="button" class="express-prepare" data-order="${o.order_id}" data-product="${it.product_id}">Xong món</button>`}</div>`).join('')}</article>`).join('')||'<p class="muted">Hiện không có đơn bắp nước đã thanh toán cần xử lý.</p>'}</div>
+      </section>
+      <section class="card"><div class="row" style="justify-content:space-between"><h2>Tồn kho tại quầy</h2><button type="button" id="stock-refresh" class="secondary">Cập nhật</button></div>
+        <p class="muted">Tồn kho được quản lý theo từng rạp. Giao món sẽ tự trừ kho trong cùng transaction; không cho giao nếu thiếu hàng.</p>
+        <table><thead><tr><th>Sản phẩm</th><th>Tồn</th><th>Cảnh báo</th></tr></thead><tbody>${inventory.map((i:any)=>`<tr><td>${esc(i.name)}</td><td>${i.on_hand}</td><td>${Number(i.on_hand)<=Number(i.low_stock)?'<span class="notice bad">Sắp hết / hết hàng</span>':'Đủ hàng'}</td></tr>`).join('')||'<tr><td colspan="3">Chưa có dữ liệu tồn kho. Hãy nhập kho bên dưới.</td></tr>'}</tbody></table>
+        <h2 style="margin-top:18px">Nhập kho / bổ sung hàng</h2><form id="stock-in" class="grid"><label>Sản phẩm<select name="product" required>${(await api('/products?cinema='+state.cinema)).map((p:any)=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>Số lượng nhập<input name="quantity" type="number" min="1" max="100000" step="1" required></label><label>Ngưỡng cảnh báo<input name="lowStock" type="number" min="0" max="100000" value="5"></label><div class="row" style="align-items:end"><button>Ghi nhận nhập kho</button></div></form>
+      </section>`);
+    root.querySelector('#express-refresh')?.addEventListener('click',()=>{void expressPage();});
+    root.querySelector('#stock-refresh')?.addEventListener('click',()=>{void expressPage();});
+    root.querySelectorAll<HTMLButtonElement>('#express-filters button').forEach(btn=>btn.addEventListener('click',()=>{
+      const filter=btn.dataset.filter;root.querySelectorAll<HTMLElement>('.express-order').forEach(card=>card.hidden=filter!=='all'&&card.dataset.state!==filter);
+      root.querySelectorAll<HTMLButtonElement>('#express-filters button').forEach(b=>b.classList.toggle('secondary',b!==btn));
+    }));
+    root.querySelectorAll<HTMLButtonElement>('.express-prepare').forEach(btn=>btn.addEventListener('click',async()=>{
+      btn.disabled=true;try{await api('/express/prepare',{order:Number(btn.dataset.order),product:Number(btn.dataset.product)});await expressPage();notice('Đã chuyển món sang trạng thái chờ khách nhận.');}
+      catch(e){notice((e as Error).message,true);btn.disabled=false;}
+    }));
+    root.querySelectorAll<HTMLButtonElement>('.express-deliver').forEach(btn=>btn.addEventListener('click',async()=>{
+      btn.disabled=true;try{await api('/express/deliver',{order:Number(btn.dataset.order),product:Number(btn.dataset.product)});await expressPage();notice('Đã xác nhận giao món và cập nhật tồn kho.');}
+      catch(e){notice((e as Error).message,true);btn.disabled=false;}
+    }));
+    bind(root.querySelector('#stock-in')!,async d=>{await api('/express/stock',{cinema:state.cinema,product:Number(d.get('product')),quantity:Number(d.get('quantity')),lowStock:Number(d.get('lowStock'))});await expressPage();notice('Đã ghi nhận nhập kho.');});
+  }
   function loginScreen(messageText='Vui lòng đăng nhập bằng tài khoản nhân viên bán vé.'){
     shell('Đăng nhập nhân viên',`<section class="card"><p class="muted">${esc(messageText)}</p><form id="staff-login"><label>Email<input name="email" type="email" autocomplete="username" required></label>
       <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><button>Đăng nhập</button></form></section>`);
@@ -148,7 +190,7 @@
   }
   async function start(){
     try{await refreshSession();if(!state.session.cinemas.length)throw new Error('Bạn chưa được phân công tại rạp nào.');
-      if(path.endsWith('ca-truc.html'))await shiftPage();else if(path.endsWith('soat-ve.html'))await scanPage();else await posPage();
+      if(path.endsWith('ca-truc.html'))await shiftPage();else if(path.endsWith('soat-ve.html'))await scanPage();else if(path.endsWith('bap-nuoc.html'))await expressPage();else await posPage();
     }catch(e){const msg=(e as Error).message;if(msg.includes('đăng nhập')||msg.includes('đăng nhập')||msg.includes('401'))loginScreen(msg);
       else shell('Không thể mở chức năng nhân viên',`<section class="card"><div class="notice bad">${esc(msg)}</div><p>Kiểm tra trạng thái tài khoản và phân công rạp trong cơ sở dữ liệu.</p><button id="retry">Thử lại</button></section>`);
       root.querySelector('#retry')?.addEventListener('click',()=>{void start();});}

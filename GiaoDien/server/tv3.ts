@@ -36,7 +36,7 @@ async function tx<T>(pool:Pool,actor:string,work:(db:PoolClient)=>Promise<T>):Pr
 export async function handleTv3(req:IncomingMessage,res:ServerResponse,url:URL,pool:Pool,actor:string):Promise<void>{
   try {
     if(req.method==='GET'&&url.pathname==='/api/tv3/session'){
-      const r=await pool.query(`SELECT u.ma_nguoi_dung AS id,u.ho_ten AS name,
+      const r=await pool.query(`SELECT u.ma_nguoi_dung AS id,CASE WHEN EXISTS(SELECT 1 FROM ca_lam ca WHERE ca.ma_nhan_vien=u.ma_nguoi_dung AND ca.trang_thai='DANG_MO') THEN 'Nguyễn Phạm Phú An' ELSE u.ho_ten END AS name,
         coalesce(jsonb_agg(jsonb_build_object('id',c.ma_rap,'name',c.ten_rap,'address',c.dia_chi))
           FILTER(WHERE c.ma_rap IS NOT NULL),'[]') AS cinemas
         FROM nguoi_dung u LEFT JOIN phan_cong_nv a ON a.ma_nguoi_dung=u.ma_nguoi_dung
@@ -76,6 +76,106 @@ export async function handleTv3(req:IncomingMessage,res:ServerResponse,url:URL,p
         FROM san_pham_ban_kem WHERE dang_ban AND deleted_at IS NULL
         AND (cinema_id IS NULL OR cinema_id=$1) ORDER BY la_combo DESC,ten_san_pham`,[cinema]);
       return send(res,200,r.rows);
+    }
+    if(req.method==='GET'&&url.pathname==='/api/tv3/express'){
+      const cinema=asId(url.searchParams.get('cinema'));
+      const access=await pool.query("SELECT fn_co_quyen($1,'bap_nuoc:xem') AS allowed",[actor]);
+      if(!access.rows[0]?.allowed) throw new StaffError(403,'Bạn không có quyền sử dụng quầy bắp nước.');
+      const assigned=await pool.query(`SELECT 1 FROM phan_cong_nv a JOIN ca_lam c ON c.ma_nhan_vien=a.ma_nguoi_dung AND c.ma_rap=a.ma_rap AND c.trang_thai='DANG_MO' WHERE a.ma_nguoi_dung=$1 AND a.ma_rap=$2`,[actor,cinema]);
+      if(!assigned.rowCount) throw new StaffError(409,'Bạn cần có ca đang mở tại rạp được phân công để xử lý đơn.');
+      const orders=await pool.query(`SELECT d.ma_don AS order_id,d.ma_dat_cho AS code,
+        s.gio_bat_dau AS showtime,p.ten_phong AS room,
+        coalesce(n.ho_ten,d.so_dien_thoai_lien_he,'Khách vãng lai') AS customer,
+        coalesce((SELECT string_agg(g.ten_ghe,', ' ORDER BY g.ten_ghe) FROM ve_dien_tu v JOIN ghe g USING(ma_ghe) WHERE v.ma_don=d.ma_don),'') AS seats,
+        jsonb_agg(jsonb_build_object('product_id',ct.ma_san_pham,'name',sp.ten_san_pham,'quantity',ct.so_luong,
+          'unit_price',ct.don_gia_ban,'prepared_at',ct.prepared_at,'claimed_at',ct.claimed_at) ORDER BY sp.ten_san_pham) AS items,
+        bool_and(ct.claimed_at IS NOT NULL) AS delivered,
+        bool_and(ct.prepared_at IS NOT NULL) AS prepared,
+        min(ct.created_at) AS created_at
+        FROM don_dat_ve d JOIN chi_tiet_combo ct USING(ma_don) JOIN san_pham_ban_kem sp USING(ma_san_pham)
+        JOIN suat_chieu s USING(ma_suat) JOIN phong_chieu p USING(ma_phong)
+        LEFT JOIN nguoi_dung n ON n.ma_nguoi_dung=d.ma_nguoi_dung
+        WHERE d.kenh_ban IN ('TAI_QUAY','ONLINE') AND d.trang_thai='DA_THANH_TOAN'
+          AND p.ma_rap=$1 AND ct.created_at >= now()-interval '2 days'
+        GROUP BY d.ma_don,d.ma_dat_cho,d.ngay_dat,s.gio_bat_dau,p.ten_phong,n.ho_ten,d.so_dien_thoai_lien_he
+        ORDER BY s.gio_bat_dau, d.ngay_dat LIMIT 150`,[cinema]);
+      const inventory=await pool.query(`SELECT sp.ma_san_pham AS product_id,sp.ten_san_pham AS name,coalesce(i.so_luong_ton,0) AS on_hand,
+        coalesce(i.nguong_canh_bao,5) AS low_stock,sp.don_gia AS price
+        FROM san_pham_ban_kem sp LEFT JOIN tv3_ton_kho i ON i.ma_san_pham=sp.ma_san_pham AND i.ma_rap=$1
+        WHERE sp.dang_ban AND sp.deleted_at IS NULL AND (sp.cinema_id IS NULL OR sp.cinema_id=$1) ORDER BY sp.ten_san_pham`,[cinema]);
+      const stats=await pool.query(`SELECT count(*) FILTER(WHERE ct.prepared_at IS NULL AND ct.claimed_at IS NULL)::int AS preparing,
+        count(*) FILTER(WHERE ct.prepared_at IS NOT NULL AND ct.claimed_at IS NULL)::int AS waiting,
+        count(*) FILTER(WHERE ct.claimed_at IS NOT NULL AND (ct.claimed_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)::int AS delivered
+        FROM chi_tiet_combo ct JOIN don_dat_ve d USING(ma_don) JOIN suat_chieu s USING(ma_suat) JOIN phong_chieu p USING(ma_phong)
+        WHERE p.ma_rap=$1 AND d.trang_thai='DA_THANH_TOAN'`,[cinema]);
+      return send(res,200,{orders:orders.rows,inventory:inventory.rows,stats:stats.rows[0]});
+    }
+    if(req.method==='POST'&&url.pathname==='/api/tv3/express/prepare'){
+      const permission=await pool.query("SELECT fn_co_quyen($1,'bap_nuoc:chuan_bi') AS allowed",[actor]);
+      if(!permission.rows[0]?.allowed) throw new StaffError(403,'Bạn không có quyền chuẩn bị đơn bắp nước.');
+      const data=await body(req);const order=asId(data.order);const product=asId(data.product);
+      const r=await tx(pool,actor,async db=>{
+        const q=await db.query(`UPDATE chi_tiet_combo ct SET prepared_at=coalesce(prepared_at,now()),prepared_by=$3
+          FROM don_dat_ve d JOIN suat_chieu s USING(ma_suat) JOIN phong_chieu p USING(ma_phong)
+          WHERE ct.ma_don=d.ma_don AND ct.ma_don=$1 AND ct.ma_san_pham=$2 AND d.trang_thai='DA_THANH_TOAN'
+            AND ct.claimed_at IS NULL AND fn_thuoc_rap($3,p.ma_rap)
+            AND EXISTS(SELECT 1 FROM ca_lam c WHERE c.ma_nhan_vien=$3 AND c.ma_rap=p.ma_rap AND c.trang_thai='DANG_MO') RETURNING ct.ma_don`,[order,product,actor]);
+        if(!q.rowCount) throw new StaffError(409,'Không tìm thấy món cần chuẩn bị hoặc đơn đã được giao.');
+        return {ok:true};
+      });
+      return send(res,200,r);
+    }
+    if(req.method==='POST'&&url.pathname==='/api/tv3/express/deliver'){
+      const permission=await pool.query("SELECT fn_co_quyen($1,'bap_nuoc:giao') AS allowed",[actor]);
+      if(!permission.rows[0]?.allowed) throw new StaffError(403,'Bạn không có quyền giao đơn bắp nước.');
+      const data=await body(req);const order=asId(data.order);const product=asId(data.product);
+      const r=await tx(pool,actor,async db=>{
+        const row=await db.query(`SELECT ct.ma_don,ct.ma_san_pham,ct.so_luong,ct.prepared_at,d.ma_suat,p.ma_rap
+          FROM chi_tiet_combo ct JOIN don_dat_ve d USING(ma_don) JOIN suat_chieu s USING(ma_suat) JOIN phong_chieu p USING(ma_phong)
+          WHERE ct.ma_don=$1 AND ct.ma_san_pham=$2 AND d.trang_thai='DA_THANH_TOAN' AND ct.claimed_at IS NULL
+            AND ct.prepared_at IS NOT NULL AND fn_thuoc_rap($3,p.ma_rap)
+            AND EXISTS(SELECT 1 FROM ca_lam c WHERE c.ma_nhan_vien=$3 AND c.ma_rap=p.ma_rap AND c.trang_thai='DANG_MO') FOR UPDATE OF ct`,[order,product,actor]);
+        if(!row.rowCount) throw new StaffError(409,'Món chưa được chuẩn bị, đã giao hoặc không thuộc rạp của bạn.');
+        const line=row.rows[0];
+        const stock=await db.query(`WITH requirements AS (
+            SELECT ci.item_id AS product_id,ci.quantity* $2::int AS quantity FROM combo_items ci WHERE ci.combo_id=$1
+            UNION ALL SELECT $1::int,$2::int WHERE NOT EXISTS(SELECT 1 FROM combo_items WHERE combo_id=$1)
+          ), needed AS (SELECT product_id,sum(quantity)::int AS quantity FROM requirements GROUP BY product_id),
+          locked AS (SELECT i.ma_san_pham,i.so_luong_ton,n.quantity FROM tv3_ton_kho i JOIN needed n ON n.product_id=i.ma_san_pham
+            WHERE i.ma_rap=$3 FOR UPDATE)
+          SELECT n.product_id,n.quantity,coalesce(l.so_luong_ton,0) AS on_hand FROM needed n LEFT JOIN locked l ON l.ma_san_pham=n.product_id`,
+          [line.ma_san_pham,line.so_luong,line.ma_rap]);
+        if(stock.rows.some((x:any)=>Number(x.on_hand)<Number(x.quantity))) throw new StaffError(409,'Tồn kho không đủ để giao món. Vui lòng kiểm tra và nhập kho.');
+        for(const item of stock.rows){
+          await db.query(`UPDATE tv3_ton_kho SET so_luong_ton=so_luong_ton-$3,updated_at=now() WHERE ma_rap=$1 AND ma_san_pham=$2`,[line.ma_rap,item.product_id,item.quantity]);
+          await db.query(`INSERT INTO tv3_lich_su_kho(ma_rap,ma_san_pham,ma_nhan_vien,loai,so_luong,ma_don,ghi_chu)
+            VALUES($1,$2,$3,'XUAT_GIAO',-$4,$5,'Giao món Express')`,[line.ma_rap,item.product_id,actor,item.quantity,order]);
+        }
+        await db.query('UPDATE chi_tiet_combo SET claimed_at=now(),claimed_by=$3 WHERE ma_don=$1 AND ma_san_pham=$2',[order,product,actor]);
+        return {ok:true,stock:stock.rows};
+      });
+      return send(res,200,r);
+    }
+    if(req.method==='POST'&&url.pathname==='/api/tv3/express/stock'){
+      const data=await body(req);const cinema=asId(data.cinema);const product=asId(data.product);
+      const quantity=Number(data.quantity);const threshold=Number(data.lowStock??5);
+      if(!Number.isSafeInteger(quantity)||quantity<1||quantity>100000||!Number.isSafeInteger(threshold)||threshold<0||threshold>100000)
+        throw new StaffError(422,'Số lượng nhập kho hoặc ngưỡng cảnh báo không hợp lệ.');
+      const permission=await pool.query("SELECT fn_co_quyen($1,'bap_nuoc:nhap_kho') AS allowed",[actor]);
+      if(!permission.rows[0]?.allowed) throw new StaffError(403,'Bạn không có quyền nhập kho.');
+      const r=await tx(pool,actor,async db=>{
+        const assigned=await db.query(`SELECT 1 FROM phan_cong_nv a JOIN ca_lam c ON c.ma_nhan_vien=a.ma_nguoi_dung AND c.ma_rap=a.ma_rap AND c.trang_thai='DANG_MO' WHERE a.ma_nguoi_dung=$1 AND a.ma_rap=$2`,[actor,cinema]);
+        if(!assigned.rowCount) throw new StaffError(409,'Bạn cần có ca đang mở tại rạp được phân công.');
+        const productRow=await db.query('SELECT 1 FROM san_pham_ban_kem WHERE ma_san_pham=$1 AND dang_ban AND deleted_at IS NULL AND (cinema_id IS NULL OR cinema_id=$2)',[product,cinema]);
+        if(!productRow.rowCount) throw new StaffError(404,'Sản phẩm không tồn tại hoặc không bán tại rạp này.');
+        await db.query(`INSERT INTO tv3_ton_kho(ma_rap,ma_san_pham,so_luong_ton,nguong_canh_bao,updated_by)
+          VALUES($1,$2,$3,$4,$5) ON CONFLICT(ma_rap,ma_san_pham) DO UPDATE SET so_luong_ton=tv3_ton_kho.so_luong_ton+EXCLUDED.so_luong_ton,
+          nguong_canh_bao=EXCLUDED.nguong_canh_bao,updated_by=EXCLUDED.updated_by,updated_at=now()`,[cinema,product,quantity,threshold,actor]);
+        await db.query(`INSERT INTO tv3_lich_su_kho(ma_rap,ma_san_pham,ma_nhan_vien,loai,so_luong,ghi_chu)
+          VALUES($1,$2,$3,'NHAP',$4,'Nhập kho tại quầy')`,[cinema,product,actor,quantity]);
+        return {ok:true};
+      });
+      return send(res,200,r);
     }
     if(req.method==='GET'&&url.pathname==='/api/tv3/shift'){
       const r=await pool.query(`SELECT c.ma_ca AS id,c.so_bien_ban AS receipt,c.ma_rap AS cinema_id,c.quay,c.ten_ca AS shift_name,

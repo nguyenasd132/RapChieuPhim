@@ -251,45 +251,7 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      const filters = document.querySelectorAll('.fb-filter');
-      const orders = document.querySelectorAll('.fb-order');
-
-      filters.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const f = btn.dataset.filter;
-          filters.forEach((b) => {
-            b.className = b === btn
-              ? 'fb-filter px-gutter-sm py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
-              : 'fb-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary';
-          });
-          orders.forEach((o) => {
-            o.classList.toggle('hidden', f !== 'all' && o.dataset.state !== f);
-          });
-        });
-      });
-
-      document.querySelectorAll('.fb-action-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const card = btn.closest('.fb-order');
-          const badge = card.querySelector('.fb-badge');
-          if (card.dataset.state === 'prep') {
-            card.dataset.state = 'ready';
-            badge.textContent = 'Chờ khách nhận';
-            badge.className = 'fb-badge px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm';
-            btn.textContent = 'Đã giao khách';
-            btn.className = 'fb-action-btn shrink-0 px-gutter-md py-2 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap transition-colors';
-          } else if (card.dataset.state === 'ready') {
-            card.dataset.state = 'done';
-            badge.textContent = 'Đã giao';
-            badge.className = 'fb-badge px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm';
-            btn.outerHTML = '<span class="font-mono text-label-sm text-success shrink-0">Hoàn tất</span>';
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="../assets/tv3.js"></script>
 
 
 </body></html>
