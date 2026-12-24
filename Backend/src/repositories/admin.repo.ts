@@ -1,0 +1,149 @@
+import { pool } from '../common/config.js';
+import { queryRows, transaction } from '../common/http.js';
+import { AdminPolicy } from '../models/index.js';
+
+export const adminPolicies: Record<string, AdminPolicy> = {
+  movies: {
+    permission: 'phim:quan_ly',
+    sql: `SELECT ma_phim AS id,ten_phim AS name,slug,thoi_luong AS minutes,phan_loai_tuoi AS rating,mo_ta AS description,ngay_khoi_chieu AS release_date,trang_thai AS status FROM phim WHERE deleted_at IS NULL AND fn_co_quyen($1,'phim:quan_ly') ORDER BY ma_phim DESC LIMIT 200`
+  },
+  rooms: {
+    permission: 'phong:quan_ly',
+    sql: `SELECT p.ma_phong AS id,p.ma_rap AS cinema,p.ten_phong AS name,p.loai_phong AS type,p.suc_chua AS capacity,p.dang_hoat_dong AS active,count(g.ma_ghe) FILTER(WHERE g.dang_hoat_dong) AS seats FROM phong_chieu p LEFT JOIN ghe g USING(ma_phong) WHERE fn_thuoc_rap($1,p.ma_rap) GROUP BY p.ma_phong ORDER BY p.ma_phong`
+  },
+  seats: {
+    permission: 'phong:quan_ly',
+    sql: `SELECT g.ma_ghe AS id,g.ma_phong AS room,g.ten_ghe AS name,g.loai_ghe AS type,g.dang_hoat_dong AS active FROM ghe g JOIN phong_chieu p USING(ma_phong) WHERE fn_thuoc_rap($1,p.ma_rap) ORDER BY g.ma_phong,g.hang_ghe,g.so_ghe LIMIT 1000`
+  },
+  screenings: {
+    permission: 'lich_chieu:quan_ly',
+    sql: `SELECT s.ma_suat AS id,s.ma_phim AS movie_id,f.ten_phim AS movie,s.ma_phong AS room,p.ten_phong AS room_name,p.ma_rap AS cinema,s.ma_dinh_dang AS format_id,d.ten_dinh_dang AS format,s.gio_bat_dau AS starts,s.gio_ket_thuc AS ends,s.gio_don_xong AS clean_until,s.gia_thuong AS regular_price,s.gia_vip AS vip_price,s.gia_sweetbox AS sweetbox_price,s.trang_thai AS status FROM suat_chieu s JOIN phong_chieu p USING(ma_phong) JOIN phim f USING(ma_phim) JOIN dinh_dang_chieu d USING(ma_dinh_dang) WHERE fn_thuoc_rap($1,p.ma_rap) ORDER BY s.gio_bat_dau DESC LIMIT 250`
+  },
+  promotions: {
+    permission: 'khuyen_mai:quan_ly',
+    sql: `SELECT ma_km AS id,ma_code AS code,ten_chuong_trinh AS name,loai_giam AS discount_type,gia_tri_giam AS discount_value,giam_toi_da AS max_discount,gioi_han_luot AS usage_limit,so_luot_da_dung AS used,ngay_bat_dau AS starts,han_su_dung AS ends,trang_thai AS status FROM khuyen_mai WHERE ma_rap_ap_dung IS NULL OR fn_thuoc_rap($1,ma_rap_ap_dung) ORDER BY ma_km DESC LIMIT 200`
+  },
+  staff: {
+    permission: 'nhan_vien:quan_ly',
+    sql: `SELECT DISTINCT u.ma_nguoi_dung AS id,u.ho_ten AS name,u.email,u.so_dien_thoai AS phone,u.ma_vai_tro AS role,u.trang_thai AS status,array_agg(a.ma_rap ORDER BY a.ma_rap) AS cinemas FROM nguoi_dung u JOIN phan_cong_nv a USING(ma_nguoi_dung) WHERE fn_thuoc_rap($1,a.ma_rap) AND u.ma_vai_tro='NHAN_VIEN_BAN_VE' GROUP BY u.ma_nguoi_dung ORDER BY u.ho_ten`
+  }
+};
+
+export class AdminRepository {
+  async hasPermission(actor: string, permission: string): Promise<boolean> {
+    const result = await pool.query('SELECT fn_co_quyen($1,$2) AS allowed', [actor, permission]);
+    return Boolean(result.rows[0]?.allowed);
+  }
+
+  list(sql: string, actor: string) {
+    return queryRows(sql, [actor]);
+  }
+
+  async createStaff(actor: string, name: string, email: string, phone: string | null, password: string, cinema: string) {
+    const r = await transaction(actor, db => db.query(`INSERT INTO nguoi_dung(ma_vai_tro,ho_ten,email,so_dien_thoai,mat_khau_hash)
+      SELECT 'NHAN_VIEN_BAN_VE',$2,$3,$4,crypt($5,gen_salt('bf')) WHERE fn_thuoc_rap($1,$6)
+      RETURNING ma_nguoi_dung AS id`, [actor, name, email, phone || null, password, cinema]));
+    if (!r.rowCount) return null;
+    await transaction(actor, db => db.query('INSERT INTO phan_cong_nv(ma_nguoi_dung,ma_rap) VALUES($1,$2)', [r.rows[0].id, cinema]));
+    return r.rows[0];
+  }
+
+  async updateStaff(actor: string, staffId: string, status: string, role: string) {
+    const r = await transaction(actor, db => db.query(
+      `UPDATE nguoi_dung u SET trang_thai=$3,ma_vai_tro=$4 FROM phan_cong_nv a WHERE u.ma_nguoi_dung=$1 AND u.ma_nguoi_dung<>$2 AND a.ma_nguoi_dung=u.ma_nguoi_dung AND fn_thuoc_rap($2,a.ma_rap) AND u.ma_vai_tro='NHAN_VIEN_BAN_VE' RETURNING u.ma_nguoi_dung AS id`,
+      [staffId, actor, status, role]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async updateSeatStatus(actor: string, seatId: string, active: boolean) {
+    const r = await transaction(actor, db => db.query(
+      `UPDATE ghe g SET dang_hoat_dong=$3 FROM phong_chieu p WHERE g.ma_ghe=$1 AND p.ma_phong=g.ma_phong AND fn_thuoc_rap($2,p.ma_rap) AND NOT EXISTS(SELECT FROM ghe_theo_suat x WHERE x.ma_ghe=g.ma_ghe AND x.trang_thai IN ('DANG_GIU','DA_BAN')) RETURNING g.ma_ghe AS id,g.dang_hoat_dong AS active`,
+      [seatId, actor, active]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async createSeat(actor: string, room: string, row: string, number: number, type: string) {
+    const r = await transaction(actor, db => db.query(`INSERT INTO ghe(ma_phong,hang_ghe,so_ghe,loai_ghe)
+      SELECT $2,$3,$4,$5 FROM phong_chieu p WHERE p.ma_phong=$2 AND fn_thuoc_rap($1,p.ma_rap)
+      AND (SELECT count(*) FROM ghe WHERE ma_phong=$2)<p.suc_chua RETURNING ma_ghe AS id`, [actor, room, row, number, type]));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async createMovie(actor: string, name: string, slug: string, minutes: number, rating: string, description: string | null, release: string) {
+    const r = await transaction(actor, db => db.query(`INSERT INTO phim(ten_phim,slug,thoi_luong,phan_loai_tuoi,mo_ta,ngay_khoi_chieu,trang_thai)
+      VALUES($1,$2,$3,$4,$5,$6::date,'SAP_CHIEU') RETURNING ma_phim AS id`, [name, slug, minutes, rating, description, release]));
+    return r.rows[0];
+  }
+
+  async updateMovie(
+    actor: string,
+    movieId: string,
+    status: string,
+    name: string | null,
+    slug: string | null,
+    minutes: number | null,
+    rating: string | null,
+    release: string | null,
+    description: string | null
+  ) {
+    const r = await transaction(actor, db => db.query(
+      `UPDATE phim SET trang_thai=$2,ten_phim=coalesce($3,ten_phim),slug=coalesce($4,slug),thoi_luong=coalesce($5,thoi_luong),phan_loai_tuoi=coalesce($6,phan_loai_tuoi),ngay_khoi_chieu=coalesce($7::date,ngay_khoi_chieu),mo_ta=coalesce($8,mo_ta) WHERE ma_phim=$1 AND deleted_at IS NULL RETURNING ma_phim AS id`,
+      [movieId, status, name, slug, minutes, rating, release, description]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async deleteMovie(actor: string, movieId: string) {
+    const r = await transaction(actor, db => db.query(
+      "UPDATE phim SET deleted_at=now(),trang_thai='NGUNG_CHIEU' WHERE ma_phim=$1 AND NOT EXISTS(SELECT FROM suat_chieu WHERE ma_phim=$1 AND gio_bat_dau>now() AND trang_thai<>'DA_HUY') RETURNING ma_phim AS id",
+      [movieId]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async createRoom(actor: string, cinema: string, name: string, type: string, capacity: number) {
+    const r = await transaction(actor, db => db.query(`INSERT INTO phong_chieu(ma_rap,ten_phong,loai_phong,suc_chua)
+      SELECT $2,$3,$4,$5 WHERE fn_thuoc_rap($1,$2) RETURNING ma_phong AS id`, [actor, cinema, name, type, capacity]));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async updateRoom(actor: string, roomId: string, active: boolean | null, name: string | null, type: string | null, capacity: number | null) {
+    const r = await transaction(actor, db => db.query(
+      `UPDATE phong_chieu SET dang_hoat_dong=coalesce($3,dang_hoat_dong),ten_phong=coalesce($4,ten_phong),loai_phong=coalesce($5,loai_phong),suc_chua=coalesce($6,suc_chua) WHERE ma_phong=$1 AND fn_thuoc_rap($2,ma_rap) AND coalesce($6,suc_chua)>=(SELECT count(*) FROM ghe WHERE ma_phong=$1) RETURNING ma_phong AS id`,
+      [roomId, actor, active, name, type, capacity]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async updatePromotion(actor: string, promoId: string, status: string, name: string | null, value: number | null, limit: number | null) {
+    const r = await transaction(actor, db => db.query(
+      'UPDATE khuyen_mai SET trang_thai=$3,ten_chuong_trinh=coalesce($4,ten_chuong_trinh),gia_tri_giam=coalesce($5,gia_tri_giam),gioi_han_luot=greatest(coalesce($6,gioi_han_luot),so_luot_da_dung) WHERE ma_km=$1 AND (ma_rap_ap_dung IS NULL OR fn_thuoc_rap($2,ma_rap_ap_dung)) RETURNING ma_km AS id',
+      [promoId, actor, status, name, value, limit]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async createPromotion(actor: string, code: string, name: string, kind: string, value: number, limit: number, starts: string, ends: string) {
+    const r = await transaction(actor, db => db.query(`INSERT INTO khuyen_mai(ma_code,ten_chuong_trinh,loai_giam,gia_tri_giam,gioi_han_luot,ngay_bat_dau,han_su_dung,ma_rap_ap_dung)
+      SELECT $2,$3,$4,$5,$6,$7::timestamptz,$8::timestamptz,a.ma_rap FROM phan_cong_nv a WHERE a.ma_nguoi_dung=$1 ORDER BY a.ma_rap LIMIT 1 RETURNING ma_km AS id`, [actor, code, name, kind, value, limit, starts, ends]));
+    return r.rows[0];
+  }
+
+  async createScreening(actor: string, room: string, movie: string, format: string, starts: string, ends: string, clean: string, prices: number[], language: string) {
+    const r = await transaction(actor, db => db.query(`INSERT INTO suat_chieu(ma_phim,ma_phong,ma_dinh_dang,gio_bat_dau,gio_ket_thuc,gio_don_xong,gia_thuong,gia_vip,gia_sweetbox,ma_nguoi_tao,language_mode)
+      SELECT $3,$2,$4,$5::timestamptz,$6::timestamptz,$7::timestamptz,$8,$9,$10,$1,$11 FROM phong_chieu p
+      WHERE p.ma_phong=$2 AND fn_thuoc_rap($1,p.ma_rap) AND p.dang_hoat_dong AND EXISTS(SELECT FROM phim WHERE ma_phim=$3 AND deleted_at IS NULL)
+      RETURNING ma_suat AS id`, [actor, room, movie, format, starts, ends, clean, ...prices, language]));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async updateScreening(actor: string, screeningId: string, status: string, start: string | null, end: string | null, clean: string | null, price: (number | null)[]) {
+    const r = await transaction(actor, db => db.query(
+      `UPDATE suat_chieu s SET trang_thai=$3,gio_bat_dau=coalesce($4::timestamptz,gio_bat_dau),gio_ket_thuc=coalesce($5::timestamptz,gio_ket_thuc),gio_don_xong=coalesce($6::timestamptz,gio_don_xong),gia_thuong=coalesce($7,gia_thuong),gia_vip=coalesce($8,gia_vip),gia_sweetbox=coalesce($9,gia_sweetbox) FROM phong_chieu p WHERE s.ma_suat=$1 AND p.ma_phong=s.ma_phong AND fn_thuoc_rap($2,p.ma_rap) RETURNING s.ma_suat AS id`,
+      [screeningId, actor, status, start, end, clean, ...price]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+}

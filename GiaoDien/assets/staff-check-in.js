@@ -1,6 +1,148 @@
 "use strict";
+var StaffCheckIn;
+(function (StaffCheckIn) {
+    StaffCheckIn.date = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    class RequestError extends Error {
+        constructor(status, message) {
+            super(message);
+            this.status = status;
+        }
+    }
+    StaffCheckIn.RequestError = RequestError;
+    async function api(path, data) {
+        var _a;
+        const res = await fetch('/api/tv2' + path, data === undefined ? {} : {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (!((_a = res.headers.get('content-type')) === null || _a === void 0 ? void 0 : _a.includes('application/json'))) {
+            throw new Error('Mở trang Soát vé qua máy chủ XiTrum.');
+        }
+        const payload = await res.json();
+        if (!res.ok)
+            throw new RequestError(res.status, payload.message);
+        return payload;
+    }
+    StaffCheckIn.api = api;
+    function issueText(ticket, issue) {
+        switch (issue) {
+            case 'VE_DA_SU_DUNG':
+                return ticket.checkedAt
+                    ? 'Vé đã sử dụng lúc ' + StaffCheckIn.date.format(new Date(ticket.checkedAt))
+                    : 'Vé đã được sử dụng.';
+            case 'VE_DA_HUY':
+                return 'Vé đã hủy hoặc hoàn tiền.';
+            case 'SUAT_DA_HUY':
+                return 'Suất chiếu đã hủy.';
+            case 'NGOAI_GIO_SOAT':
+                return 'Chỉ soát từ ' + ticket.minutes + ' phút trước giờ chiếu đến hết suất.';
+            case 'CAN_XAC_THUC':
+                return 'Vé cần xác thực giấy tờ trước khi vào rạp.';
+            default:
+                return 'Vé hợp lệ · Chờ xác nhận vào rạp';
+        }
+    }
+    StaffCheckIn.issueText = issueText;
+})(StaffCheckIn || (StaffCheckIn = {}));
+var StaffCheckIn;
+(function (StaffCheckIn) {
+    function createQrScanner(options) {
+        const decoder = window.jsQR;
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        let stream = null;
+        let cameraRequest = 0;
+        let nextFrame;
+        function readQr(source, width, height) {
+            var _a;
+            if (!decoder || !context)
+                throw new Error('Trình đọc QR chưa sẵn sàng. Bạn có thể nhập mã vé.');
+            const scale = Math.min(1, 1280 / Math.max(width, height));
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            context.drawImage(source, 0, 0, canvas.width, canvas.height);
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+            return (_a = decoder(pixels.data, canvas.width, canvas.height)) === null || _a === void 0 ? void 0 : _a.data.trim();
+        }
+        function stopCamera() {
+            cameraRequest++;
+            window.clearTimeout(nextFrame);
+            stream === null || stream === void 0 ? void 0 : stream.getTracks().forEach(track => track.stop());
+            stream = null;
+            options.video.srcObject = null;
+            options.video.hidden = true;
+            options.camera.disabled = false;
+            options.camera.textContent = 'Mở camera';
+        }
+        function scanFrame() {
+            if (!stream)
+                return;
+            try {
+                const code = options.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+                    readQr(options.video, options.video.videoWidth, options.video.videoHeight);
+                if (code) {
+                    stopCamera();
+                    options.onDecoded(code);
+                    return;
+                }
+                nextFrame = window.setTimeout(scanFrame, 150);
+            }
+            catch (error) {
+                stopCamera();
+                options.onError(error);
+            }
+        }
+        async function toggleCamera() {
+            var _a;
+            if (stream) {
+                stopCamera();
+                return;
+            }
+            if (!((_a = navigator.mediaDevices) === null || _a === void 0 ? void 0 : _a.getUserMedia) || !decoder || !context) {
+                options.onReport('Camera chưa sẵn sàng. Dùng ảnh QR hoặc nhập mã vé.', 'error');
+                return;
+            }
+            options.onBeforeStart();
+            const request = ++cameraRequest;
+            options.camera.disabled = true;
+            try {
+                const media = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                if (request !== cameraRequest) {
+                    media.getTracks().forEach(track => track.stop());
+                    return;
+                }
+                stream = media;
+                options.video.srcObject = media;
+                options.video.hidden = false;
+                options.camera.disabled = false;
+                options.camera.textContent = 'Tắt camera';
+                options.onReport('Đưa mã QR vào khung hình.');
+                scanFrame();
+            }
+            catch (_b) {
+                if (request !== cameraRequest)
+                    return;
+                stopCamera();
+                options.onReport('Không mở được camera. Kiểm tra quyền camera hoặc dùng ảnh QR.', 'error');
+            }
+        }
+        return { readQr, stopCamera, toggleCamera };
+    }
+    StaffCheckIn.createQrScanner = createQrScanner;
+})(StaffCheckIn || (StaffCheckIn = {}));
 (() => {
-    const decoder = window.jsQR;
+    const { RequestError, api, date, issueText } = StaffCheckIn;
     const el = (id) => document.getElementById(id);
     const login = el('staff-login');
     const workspace = el('staff-workspace');
@@ -14,38 +156,16 @@
     const camera = el('scan-camera');
     const video = el('scan-video');
     const file = el('scan-file');
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    const date = new Intl.DateTimeFormat('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-    });
     let candidate = null;
     let generation = 0;
-    let stream = null;
-    let cameraRequest = 0;
-    let nextFrame;
     let confirming = false;
-    class RequestError extends Error {
-        constructor(status, message) {
-            super(message);
-            this.status = status;
-        }
-    }
-    async function api(path, data) {
-        var _a;
-        const res = await fetch('/api/tv2' + path, data === undefined ? {} : {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-        });
-        if (!((_a = res.headers.get('content-type')) === null || _a === void 0 ? void 0 : _a.includes('application/json')))
-            throw new Error('Mở trang Soát vé qua máy chủ XiTrum.');
-        const payload = await res.json();
-        if (!res.ok)
-            throw new RequestError(res.status, payload.message);
-        return payload;
-    }
     function report(text, tone = 'neutral') {
         status.textContent = text;
-        status.className = 'font-label text-label-lg ' + ({ success: 'text-success', error: 'text-light-error', neutral: 'text-light-on-surface' })[tone];
+        status.className = 'font-label text-label-lg ' + ({
+            success: 'text-success',
+            error: 'text-light-error',
+            neutral: 'text-light-on-surface'
+        })[tone];
         el('verify-icon').textContent = { success: 'check_circle', error: 'error', neutral: 'qr_code_2' }[tone];
     }
     function invalidate() {
@@ -56,39 +176,29 @@
         details.hidden = true;
         el('verify-code').textContent = '';
     }
-    function issueText(ticket, issue) {
-        switch (issue) {
-            case 'VE_DA_SU_DUNG': return ticket.checkedAt ? 'Vé đã sử dụng lúc ' + date.format(new Date(ticket.checkedAt)) : 'Vé đã được sử dụng.';
-            case 'VE_DA_HUY': return 'Vé đã hủy hoặc hoàn tiền.';
-            case 'SUAT_DA_HUY': return 'Suất chiếu đã hủy.';
-            case 'NGOAI_GIO_SOAT': return 'Chỉ soát từ ' + ticket.minutes + ' phút trước giờ chiếu đến hết suất.';
-            case 'CAN_XAC_THUC': return 'Vé cần xác thực giấy tờ trước khi vào rạp.';
-            default: return 'Vé hợp lệ · Chờ xác nhận vào rạp';
-        }
-    }
     function showTicket(ticket) {
         details.hidden = false;
         el('verify-code').textContent = ticket.code;
         el('verify-movie').textContent = ticket.film;
         el('verify-showtime').textContent = date.format(new Date(ticket.starts)) + ' · ' + ticket.cinema + ' · ' + ticket.room;
         el('verify-seats').textContent = ticket.seat;
-        el('verify-combo').textContent = ticket.combos.map(combo => combo.quantity + ' × ' + combo.name + (combo.claimed ? ' (đã giao)' : '')).join(', ') || 'Không có';
+        el('verify-combo').textContent = ticket.combos
+            .map(combo => combo.quantity + ' × ' + combo.name + (combo.claimed ? ' (đã giao)' : ''))
+            .join(', ') || 'Không có';
         candidate = ticket.issue ? null : ticket;
         confirm.disabled = !candidate;
         report(issueText(ticket, ticket.issue), ticket.issue ? 'error' : 'success');
     }
-    function stopCamera() {
-        cameraRequest++;
-        window.clearTimeout(nextFrame);
-        stream === null || stream === void 0 ? void 0 : stream.getTracks().forEach(track => track.stop());
-        stream = null;
-        video.srcObject = null;
-        video.hidden = true;
-        camera.disabled = false;
-        camera.textContent = 'Mở camera';
-    }
+    const scanner = StaffCheckIn.createQrScanner({
+        camera,
+        video,
+        onDecoded: code => { void lookup(code); },
+        onReport: report,
+        onError: requestFailed,
+        onBeforeStart: invalidate
+    });
     function signedOut(message = '') {
-        stopCamera();
+        scanner.stopCamera();
         invalidate();
         workspace.hidden = true;
         account.hidden = true;
@@ -132,85 +242,25 @@
                 scan.disabled = false;
         }
     }
-    function readQr(source, width, height) {
-        var _a;
-        if (!decoder || !context)
-            throw new Error('Trình đọc QR chưa sẵn sàng. Bạn có thể nhập mã vé.');
-        const scale = Math.min(1, 1280 / Math.max(width, height));
-        canvas.width = Math.max(1, Math.round(width * scale));
-        canvas.height = Math.max(1, Math.round(height * scale));
-        context.drawImage(source, 0, 0, canvas.width, canvas.height);
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-        return (_a = decoder(pixels.data, canvas.width, canvas.height)) === null || _a === void 0 ? void 0 : _a.data.trim();
-    }
-    function scanFrame() {
-        if (!stream)
-            return;
-        try {
-            const code = video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && readQr(video, video.videoWidth, video.videoHeight);
-            if (code) {
-                stopCamera();
-                void lookup(code);
-                return;
-            }
-            nextFrame = window.setTimeout(scanFrame, 150);
-        }
-        catch (error) {
-            stopCamera();
-            requestFailed(error);
-        }
-    }
-    camera.addEventListener('click', async () => {
-        var _a;
-        if (stream) {
-            stopCamera();
-            return;
-        }
-        if (!((_a = navigator.mediaDevices) === null || _a === void 0 ? void 0 : _a.getUserMedia) || !decoder || !context) {
-            report('Camera chưa sẵn sàng. Dùng ảnh QR hoặc nhập mã vé.', 'error');
-            return;
-        }
-        invalidate();
-        const request = ++cameraRequest;
-        camera.disabled = true;
-        try {
-            const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-            if (request !== cameraRequest) {
-                media.getTracks().forEach(track => track.stop());
-                return;
-            }
-            stream = media;
-            video.srcObject = media;
-            video.hidden = false;
-            camera.disabled = false;
-            camera.textContent = 'Tắt camera';
-            report('Đưa mã QR vào khung hình.');
-            scanFrame();
-        }
-        catch (_b) {
-            if (request !== cameraRequest)
-                return;
-            stopCamera();
-            report('Không mở được camera. Kiểm tra quyền camera hoặc dùng ảnh QR.', 'error');
-        }
-    });
+    camera.addEventListener('click', () => { void scanner.toggleCamera(); });
     file.addEventListener('change', async () => {
         var _a;
         const image = (_a = file.files) === null || _a === void 0 ? void 0 : _a.item(0);
         file.value = '';
         if (!image || confirming)
             return;
-        stopCamera();
+        scanner.stopCamera();
         invalidate();
         const current = generation;
         try {
-            if (image.size > 10 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(image.type))
+            if (image.size > 10 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) {
                 throw new Error('Chọn ảnh PNG, JPEG hoặc WebP tối đa 10 MB.');
+            }
             const bitmap = await createImageBitmap(image);
             try {
                 if (current !== generation)
                     return;
-                const code = readQr(bitmap, bitmap.width, bitmap.height);
+                const code = scanner.readQr(bitmap, bitmap.width, bitmap.height);
                 if (code)
                     await lookup(code);
                 else
@@ -227,15 +277,18 @@
     });
     el('scan-form').addEventListener('submit', event => {
         event.preventDefault();
-        stopCamera();
+        scanner.stopCamera();
         void lookup(input.value.trim());
     });
-    input.addEventListener('input', () => { invalidate(); report('Bấm Kiểm tra để tra mã vừa nhập.'); });
+    input.addEventListener('input', () => {
+        invalidate();
+        report('Bấm Kiểm tra để tra mã vừa nhập.');
+    });
     confirm.addEventListener('click', async () => {
         if (!candidate || confirming)
             return;
         const code = input.value.trim();
-        stopCamera();
+        scanner.stopCamera();
         confirming = true;
         input.disabled = scan.disabled = confirm.disabled = camera.disabled = file.disabled = true;
         report('Đang ghi nhận lượt soát…');
@@ -309,6 +362,6 @@
             requestFailed(error);
         }
     });
-    window.addEventListener('pagehide', stopCamera);
+    window.addEventListener('pagehide', scanner.stopCamera);
     void start();
 })();

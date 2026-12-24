@@ -1,1 +1,8 @@
+# Claude local config and worktrees
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.claude.json
 
+# Local intro video project
+VideoIntro/

@@ -1,7 +1,15 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "module": "Node16", "strict": true,
-    "rootDir": "server", "outDir": "dist", "noEmitOnError": true
+    "target": "ES2022",
+    "module": "Node16",
+    "strict": true,
+    "rootDir": "../Backend",
+    "outDir": "dist",
+    "noEmitOnError": true,
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
   },
-  "include": ["server/**/*.ts"]
+  "include": ["../Backend/**/*.ts"]
 }
