@@ -10,6 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
+  <script src="../assets/jsqr.js" defer></script>
+  <script src="../assets/staff-check-in.js" defer></script>
+  <style>[hidden] { display: none !important; }</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -30,23 +33,13 @@
 
         <!-- Staff Navigation -->
         <nav aria-label="Điều hướng nhân viên" class="flex flex-col gap-1">
-          <a href="#soat-ve" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+          <a href="soat-ve.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
             <span class="font-label text-label-lg" data-design-text-token="label-lg">Soát vé &amp; Check-in</span>
           </a>
         </nav>
       </div>
 
-      <!-- Staff Profile Footer -->
-      <div class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
-        <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">
-          TK
-        </div>
-        <div class="flex flex-col min-w-0">
-          <span class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Trần Minh Khang</span>
-          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">NV Soát vé • Q.1 (Ca chiều)</span>
-        </div>
-      </div>
     </aside>
 
     <!-- Main Staff Workspace -->
@@ -56,405 +49,114 @@
       <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <div class="flex flex-col min-w-0">
           <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
-            Soát vé QR &amp; Giao bắp nước tại quầy
+            Soát vé QR
           </h1>
           <span class="font-label text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">
-            XiTrum Quận 1 • Cửa soát vé 01 • Ca chiều 14:00 – 22:00
+            XiTrum Cinemas
           </span>
         </div>
 
-        <div class="flex items-center gap-gutter-sm shrink-0">
-          <select aria-label="Chọn suất chiếu đang soát" class="rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-lg py-gutter-xs pr-8 focus:border-light-primary focus:ring-light-primary">
-            <option>18:30 • Hành Tinh Cát (P.01)</option>
-            <option>19:15 • Mật Mã Đêm Mưa (P.03)</option>
-            <option>20:00 • Khu Vườn Kỳ Diệu (P.02)</option>
-          </select>
-
-          <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">door_open</span>
-            <span>Đang mở cửa rạp</span>
-          </span>
+        <div id="staff-account" hidden>
+          <span id="staff-name"></span>
+          <button id="staff-logout" type="button" class="ml-2 text-light-primary underline">Đăng xuất</button>
         </div>
       </header>
 
       <!-- Staff Main Content -->
       <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl max-w-7xl w-full mx-auto">
 
-        <!-- 4 Staff KPI Cards -->
-        <section aria-label="Thống kê ca trực" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Vé đã soát hôm nay</span>
-              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
-              </span>
-            </div>
-            <span id="kpi-checked" class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">428 / 464</span>
-            <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">92,2% khách đã vào rạp</span>
-          </article>
+        <p id="staff-notice" role="status"></p>
+        <form id="staff-login" hidden class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg space-y-4">
+          <h2 class="font-headline text-title-md">Đăng nhập nhân viên</h2>
+          <label class="block">Email
+            <input name="email" type="email" required autocomplete="username" class="block w-full rounded border-light-outline-variant">
+          </label>
+          <label class="block">Mật khẩu
+            <input name="password" type="password" required autocomplete="current-password" class="block w-full rounded border-light-outline-variant">
+          </label>
+          <button class="rounded bg-light-primary px-4 py-2 text-light-on-primary">Đăng nhập</button>
+        </form>
 
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Khách chờ soát vé</span>
-              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">hourglass_top</span>
-              </span>
-            </div>
-            <span id="kpi-pending" class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">36</span>
-            <span class="font-label text-label-sm text-warning" data-design-text-token="label-sm">Suất 18:30 sắp chiếu</span>
-          </article>
-
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Combo chờ giao</span>
-              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">fastfood</span>
-              </span>
-            </div>
-            <span id="kpi-combo" class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">12</span>
-            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Quầy Express đang chuẩn bị</span>
-          </article>
-
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Phòng phụ trách</span>
-              <span class="w-8 h-8 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">theaters</span>
-              </span>
-            </div>
-            <span class="font-mono text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">Phòng 01</span>
-            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">IMAX Laser • Sẵn sàng đón khách</span>
-          </article>
-        </section>
-
-        <!-- Core 12-Column Staff Operations -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-
+        <section id="staff-workspace" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <!-- Left 5 Columns: QR Ticket Scanner & Verification Card -->
           <div class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
               <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Quét mã QR / Tra cứu vé</h2>
-              <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">MÁY QUÉT SẴN SÀNG</span>
             </div>
 
             <!-- Scan Input -->
-            <div class="flex items-center gap-gutter-xs">
+            <form id="scan-form" class="flex items-center gap-gutter-xs">
               <div class="relative flex-1 min-w-0">
                 <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">qr_code_2</span>
-                <input id="scan-input" type="text" value="XT-882941" placeholder="Nhập mã vé hoặc quét QR..." aria-label="Mã vé hoặc mã QR" class="w-full pl-10 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md focus:border-light-primary focus:ring-light-primary">
+                <input id="scan-input" type="text" required maxlength="36" autocomplete="off" spellcheck="false" placeholder="Nhập mã vé hoặc quét QR..." aria-label="Mã vé hoặc mã QR" class="w-full pl-10 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md focus:border-light-primary focus:ring-light-primary">
               </div>
-              <button type="button" id="scan-btn" class="shrink-0 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+              <button type="submit" id="scan-btn" class="shrink-0 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
                 Kiểm tra
               </button>
-            </div>
+            </form>
 
-            <!-- Quick Sample Codes -->
-            <div class="flex flex-wrap items-center gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Mã mẫu:</span>
-              <button type="button" data-sample="XT-882941" class="sample-code-btn px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-mono text-label-sm hover:bg-light-primary/15 transition-colors">XT-882941</button>
-              <button type="button" data-sample="XT-883012" class="sample-code-btn px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm hover:border-light-primary transition-colors">XT-883012</button>
-              <button type="button" data-sample="XT-882104" class="sample-code-btn px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm hover:border-light-primary transition-colors">XT-882104</button>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" id="scan-camera" class="rounded border border-light-primary px-3 py-2 text-light-primary">Mở camera</button>
+              <label for="scan-file" class="self-center text-light-primary underline cursor-pointer">Đọc ảnh QR</label>
+              <input id="scan-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
             </div>
+            <video id="scan-video" autoplay muted playsinline hidden class="w-full rounded"></video>
 
-            <!-- Verification Result Card -->
             <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-dashed border-light-outline-variant">
                 <div class="flex items-center gap-gutter-xs">
-                  <span id="verify-icon" class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
-                  <span id="verify-status" class="font-label text-label-lg text-success" data-design-text-token="label-lg">Vé hợp lệ • Chờ vào rạp</span>
+                  <span id="verify-icon" class="material-symbols-outlined text-title-md text-success" aria-hidden="true">qr_code_2</span>
+                  <span id="verify-status" role="status" class="font-label text-label-lg text-success" data-design-text-token="label-lg">Nhập mã hoặc quét QR để tra vé</span>
                 </div>
-                <span id="verify-code" class="font-mono text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm">XT-882941</span>
+                <span id="verify-code" class="font-mono text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm"></span>
               </div>
 
-              <div class="flex items-start gap-gutter-sm">
-                <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-14 h-20 rounded object-cover shrink-0 border border-light-outline-variant">
+              <div id="verify-details" hidden class="space-y-3">
                 <div class="flex flex-col gap-1 min-w-0">
-                  <h3 id="verify-movie" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h3>
-                  <span id="verify-showtime" class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">18:30 • Phòng 01 (IMAX 2D)</span>
-                  <span id="verify-customer" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lê Hoàng Nam • 0909 ••• 482</span>
+                  <h3 id="verify-movie" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md"></h3>
+                  <span id="verify-showtime" class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm"></span>
                 </div>
-              </div>
 
-              <div class="grid grid-cols-2 gap-gutter-sm pt-1">
-                <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex flex-col gap-0.5">
-                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ghế ngồi</span>
-                  <span id="verify-seats" class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">D05, D06 (VIP)</span>
+                <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+                  <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex flex-col gap-0.5">
+                    <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ghế ngồi</span>
+                    <span id="verify-seats" class="font-mono text-title-md text-light-primary tabular-nums" data-design-text-token="title-md"></span>
+                  </div>
+                  <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex flex-col gap-0.5">
+                    <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Bắp nước</span>
+                    <span id="verify-combo" class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg"></span>
+                  </div>
                 </div>
-                <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex flex-col gap-0.5">
-                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Bắp nước</span>
-                  <span id="verify-combo" class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">1x Combo Couple</span>
-                </div>
-              </div>
 
-              <div class="flex flex-col sm:flex-row gap-gutter-xs pt-1">
-                <button type="button" id="confirm-checkin-btn" class="flex-1 h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
-                  <span>Cho vào rạp</span>
-                </button>
-                <button type="button" id="confirm-combo-btn" class="flex-1 h-10 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
-                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">takeout_dining</span>
-                  <span>Đã giao combo</span>
-                </button>
+                <div id="verify-ticket-panel" hidden class="rounded border border-warning/40 bg-light-surface-container-low p-gutter-sm flex flex-col gap-2">
+                  <span class="font-label text-label-sm text-warning">Vé ưu đãi cần xác thực giấy tờ tại quầy</span>
+                  <label class="font-label text-label-sm">Loại giấy tờ
+                    <select id="verify-doc-type" class="block w-full rounded border border-light-outline-variant bg-light-surface-container-lowest">
+                      <option value="CCCD">Căn cước công dân</option>
+                      <option value="VNEID">VNeID</option>
+                      <option value="BIRTH_CERT">Giấy khai sinh</option>
+                      <option value="STUDENT_CARD">Thẻ học sinh / sinh viên</option>
+                    </select>
+                  </label>
+                  <button type="button" id="verify-ticket-btn" class="rounded border border-light-primary px-3 py-2 text-light-primary">Xác thực giấy tờ</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-gutter-xs pt-1">
+                  <button type="button" id="confirm-checkin-btn" disabled class="disabled:opacity-50 disabled:cursor-not-allowed flex-1 h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
+                    <span>Cho vào rạp</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Right 7 Columns: Live Check-in & Concession Queue -->
-          <div class="lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Danh sách khách &amp; Đơn bắp nước</h2>
-              <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Lọc danh sách vé">
-                <button type="button" data-filter="all" class="queue-filter px-gutter-sm py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors">Tất cả (5)</button>
-                <button type="button" data-filter="pending" class="queue-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary transition-colors">Chờ soát vé</button>
-                <button type="button" data-filter="combo" class="queue-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary transition-colors">Chờ giao combo</button>
-                <button type="button" data-filter="done" class="queue-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary transition-colors">Đã vào rạp</button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-light-outline-variant">
-                    <th class="py-2.5 pr-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Mã vé</th>
-                    <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Khách &amp; Ghế</th>
-                    <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Bắp nước</th>
-                    <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Trạng thái</th>
-                    <th class="py-2.5 pl-3 text-right font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody id="queue-tbody" class="divide-y divide-light-outline-variant">
-                  <tr data-status="pending" data-combo="pending">
-                    <td class="py-3 pr-3 font-mono text-label-sm text-light-primary tabular-nums whitespace-nowrap">XT-882941</td>
-                    <td class="py-3 px-3">
-                      <div class="flex flex-col">
-                        <span class="font-label text-label-lg text-light-on-surface">Lê Hoàng Nam</span>
-                        <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">D05, D06 (VIP)</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 font-body text-body-md text-light-on-surface">1x Combo Couple</td>
-                    <td class="py-3 px-3">
-                      <span class="status-badge inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-warning font-label text-label-sm whitespace-nowrap">Chờ soát vé</span>
-                    </td>
-                    <td class="py-3 pl-3 text-right">
-                      <button type="button" class="row-checkin-btn px-gutter-sm py-1.5 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors">Soát vé</button>
-                    </td>
-                  </tr>
-
-                  <tr data-status="pending" data-combo="pending">
-                    <td class="py-3 pr-3 font-mono text-label-sm text-light-primary tabular-nums whitespace-nowrap">XT-883012</td>
-                    <td class="py-3 px-3">
-                      <div class="flex flex-col">
-                        <span class="font-label text-label-lg text-light-on-surface">Phạm Ngọc Trâm</span>
-                        <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">E03, E04 (VIP)</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 font-body text-body-md text-light-on-surface">2x Combo Solo</td>
-                    <td class="py-3 px-3">
-                      <span class="status-badge inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-warning font-label text-label-sm whitespace-nowrap">Chờ soát vé</span>
-                    </td>
-                    <td class="py-3 pl-3 text-right">
-                      <button type="button" class="row-checkin-btn px-gutter-sm py-1.5 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors">Soát vé</button>
-                    </td>
-                  </tr>
-
-                  <tr data-status="pending" data-combo="none">
-                    <td class="py-3 pr-3 font-mono text-label-sm text-light-primary tabular-nums whitespace-nowrap">XT-883105</td>
-                    <td class="py-3 px-3">
-                      <div class="flex flex-col">
-                        <span class="font-label text-label-lg text-light-on-surface">Võ Quốc Bảo</span>
-                        <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">F01-F02 (Đôi)</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 font-body text-body-md text-light-on-surface-variant">Không kèm món</td>
-                    <td class="py-3 px-3">
-                      <span class="status-badge inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-warning font-label text-label-sm whitespace-nowrap">Chờ soát vé</span>
-                    </td>
-                    <td class="py-3 pl-3 text-right">
-                      <button type="button" class="row-checkin-btn px-gutter-sm py-1.5 rounded bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors">Soát vé</button>
-                    </td>
-                  </tr>
-
-                  <tr data-status="done" data-combo="done">
-                    <td class="py-3 pr-3 font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">XT-882104</td>
-                    <td class="py-3 px-3">
-                      <div class="flex flex-col">
-                        <span class="font-label text-label-lg text-light-on-surface">Đặng Minh Tuấn</span>
-                        <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">C07, C08</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 font-body text-body-md text-light-on-surface">1x Bắp Caramel</td>
-                    <td class="py-3 px-3">
-                      <span class="status-badge inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap">Đã vào rạp</span>
-                    </td>
-                    <td class="py-3 pl-3 text-right">
-                      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">18:12</span>
-                    </td>
-                  </tr>
-
-                  <tr data-status="done" data-combo="done">
-                    <td class="py-3 pr-3 font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">XT-881990</td>
-                    <td class="py-3 px-3">
-                      <div class="flex flex-col">
-                        <span class="font-label text-label-lg text-light-on-surface">Nguyễn Thảo Vy</span>
-                        <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">B07</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 font-body text-body-md text-light-on-surface-variant">Không kèm món</td>
-                    <td class="py-3 px-3">
-                      <span class="status-badge inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap">Đã vào rạp</span>
-                    </td>
-                    <td class="py-3 pl-3 text-right">
-                      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">18:05</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
+          <aside class="lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm">
+            <h2 class="font-headline text-title-md">Vé đã soát trong phiên này</h2>
+            <p id="staff-history-empty" class="mt-2 text-light-on-surface-variant">Chưa có lượt soát thành công.</p>
+            <ul id="staff-history" class="mt-2 space-y-2"></ul>
+          </aside>
         </section>
-
       </main>
     </div>
   </div>
-
-  <script>
-    (function () {
-      const TICKETS = {
-        'XT-882941': {
-          movie: 'Biên Niên Sử Hành Tinh Cát',
-          showtime: '18:30 • Phòng 01 (IMAX 2D)',
-          customer: 'Lê Hoàng Nam • 0909 ••• 482',
-          seats: 'D05, D06 (VIP)',
-          combo: '1x Combo Couple',
-          checked: false
-        },
-        'XT-883012': {
-          movie: 'Biên Niên Sử Hành Tinh Cát',
-          showtime: '18:30 • Phòng 01 (IMAX 2D)',
-          customer: 'Phạm Ngọc Trâm • 0918 ••• 319',
-          seats: 'E03, E04 (VIP)',
-          combo: '2x Combo Solo',
-          checked: false
-        },
-        'XT-882104': {
-          movie: 'Biên Niên Sử Hành Tinh Cát',
-          showtime: '18:30 • Phòng 01 (IMAX 2D)',
-          customer: 'Đặng Minh Tuấn • 0933 ••• 701',
-          seats: 'C07, C08 (Thường)',
-          combo: '1x Bắp Caramel (Đã giao)',
-          checked: true
-        }
-      };
-
-      const scanInput = document.getElementById('scan-input');
-      const scanBtn = document.getElementById('scan-btn');
-      const sampleBtns = document.querySelectorAll('.sample-code-btn');
-      const verifyIcon = document.getElementById('verify-icon');
-      const verifyStatus = document.getElementById('verify-status');
-      const verifyCode = document.getElementById('verify-code');
-      const verifyMovie = document.getElementById('verify-movie');
-      const verifyShowtime = document.getElementById('verify-showtime');
-      const verifyCustomer = document.getElementById('verify-customer');
-      const verifySeats = document.getElementById('verify-seats');
-      const verifyCombo = document.getElementById('verify-combo');
-      const checkinBtn = document.getElementById('confirm-checkin-btn');
-      const comboBtn = document.getElementById('confirm-combo-btn');
-      const filterBtns = document.querySelectorAll('.queue-filter');
-      const rows = document.querySelectorAll('#queue-tbody tr');
-
-      function loadTicket(code) {
-        const clean = (code || '').trim().toUpperCase();
-        const data = TICKETS[clean];
-        if (!data) {
-          verifyIcon.textContent = 'error';
-          verifyIcon.className = 'material-symbols-outlined text-title-md text-light-error';
-          verifyStatus.textContent = 'Không tìm thấy mã vé';
-          verifyStatus.className = 'font-label text-label-lg text-light-error';
-          verifyCode.textContent = clean || '---';
-          return;
-        }
-        verifyCode.textContent = clean;
-        verifyMovie.textContent = data.movie;
-        verifyShowtime.textContent = data.showtime;
-        verifyCustomer.textContent = data.customer;
-        verifySeats.textContent = data.seats;
-        verifyCombo.textContent = data.combo;
-        if (data.checked) {
-          verifyIcon.textContent = 'info';
-          verifyIcon.className = 'material-symbols-outlined text-title-md text-warning';
-          verifyStatus.textContent = 'Vé đã check-in lúc 18:12';
-          verifyStatus.className = 'font-label text-label-lg text-warning';
-        } else {
-          verifyIcon.textContent = 'check_circle';
-          verifyIcon.className = 'material-symbols-outlined text-title-md text-success';
-          verifyStatus.textContent = 'Vé hợp lệ • Chờ vào rạp';
-          verifyStatus.className = 'font-label text-label-lg text-success';
-        }
-      }
-
-      if (scanBtn) {
-        scanBtn.addEventListener('click', function () {
-          loadTicket(scanInput.value);
-        });
-      }
-
-      sampleBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          scanInput.value = btn.dataset.sample;
-          loadTicket(btn.dataset.sample);
-        });
-      });
-
-      if (checkinBtn) {
-        checkinBtn.addEventListener('click', function () {
-          const code = verifyCode.textContent;
-          if (TICKETS[code]) TICKETS[code].checked = true;
-          verifyIcon.textContent = 'verified';
-          verifyIcon.className = 'material-symbols-outlined text-title-md text-success';
-          verifyStatus.textContent = 'Đã xác nhận vào rạp';
-          verifyStatus.className = 'font-label text-label-lg text-success';
-        });
-      }
-
-      if (comboBtn) {
-        comboBtn.addEventListener('click', function () {
-          verifyCombo.textContent = verifyCombo.textContent.replace(' (Đã giao)', '') + ' (Đã giao)';
-        });
-      }
-
-      document.querySelectorAll('.row-checkin-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const tr = btn.closest('tr');
-          if (!tr) return;
-          tr.dataset.status = 'done';
-          const badge = tr.querySelector('.status-badge');
-          if (badge) {
-            badge.textContent = 'Đã vào rạp';
-            badge.className = 'status-badge inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-success font-label text-label-sm whitespace-nowrap';
-          }
-          btn.outerHTML = '<span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Vừa xong</span>';
-        });
-      });
-
-      filterBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const f = btn.dataset.filter;
-          filterBtns.forEach(function (b) {
-            const active = b === btn;
-            b.className = active
-              ? 'queue-filter px-gutter-sm py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
-              : 'queue-filter px-gutter-sm py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm whitespace-nowrap hover:border-light-primary transition-colors';
-          });
-          rows.forEach(function (tr) {
-            const show = f === 'all' || (f === 'combo' ? tr.dataset.combo === 'pending' : tr.dataset.status === f);
-            tr.classList.toggle('hidden', !show);
-          });
-        });
-      });
-    })();
-  </script>
-
-
-  <script src="../assets/tv3.js" defer></script>
 </body></html>

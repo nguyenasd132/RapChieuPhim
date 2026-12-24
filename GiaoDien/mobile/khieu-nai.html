@@ -35,9 +35,110 @@
     </header>
 
     <!-- Main Mobile Content -->
-    <main id="tv2" class="tv2-shell" aria-label="XiTrum">
-      <p>Đang tải dữ liệu…</p>
-      <noscript>Vui lòng bật JavaScript để sử dụng chức năng đặt và quản lý vé.</noscript>
+    <main id="tv2" class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Page Header Card -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+            Khiếu nại &amp; Báo cáo sự cố
+          </h1>
+          <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">support_agent</span>
+            <span>~15 phút</span>
+          </span>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Gửi phản ánh về thanh toán, phòng chiếu hoặc đơn bắp nước để được xử lý nhanh chóng.
+        </p>
+      </section>
+
+      <!-- Complaint / Issue Form -->
+      <form id="m-support-form" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Gửi yêu cầu mới</h2>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">* Bắt buộc</span>
+        </div>
+
+        <!-- Success Toast (hidden by default) -->
+        <div id="m-support-success" class="hidden rounded-md border border-success/40 bg-light-surface-container-low p-gutter-sm items-start gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-success" data-design-text-token="label-md">Đã tiếp nhận yêu cầu #CS-40918</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Bộ phận CSKH XiTrum sẽ liên hệ qua số điện thoại của bạn trong ít phút.</span>
+          </div>
+        </div>
+
+        <!-- 1. Issue Type -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">1. Chọn loại sự cố *</span>
+          <div class="grid grid-cols-1 gap-gutter-xs" id="m-issue-type-group"><select data-complaint-type aria-label="Loại khiếu nại"></select></div>
+        </div>
+
+        <!-- 2. Related Ticket & Cinema -->
+        <div class="flex flex-col gap-1.5">
+          <label for="m-ticket-select" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">2. Mã vé liên quan</label>
+          <select id="m-ticket-select" class="w-full rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-2 focus:border-light-primary focus:ring-light-primary"></select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="m-cinema-select" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Rạp chiếu</label>
+          <select id="m-cinema-select" class="w-full rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-2 focus:border-light-primary focus:ring-light-primary"></select>
+        </div>
+
+        <!-- 3. Subject & Description -->
+        <div class="flex flex-col gap-1.5">
+          <label for="m-issue-subject" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">3. Tiêu đề ngắn gọn *</label>
+          <input id="m-issue-subject" type="text" placeholder="Mô tả ngắn vấn đề bạn gặp phải..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-2 px-gutter-sm focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="m-issue-desc" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Mô tả chi tiết *</label>
+          <textarea id="m-issue-desc" rows="4" placeholder="Ghi rõ thời gian giao dịch, số ghế hoặc tình trạng phòng chiếu..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md p-gutter-sm focus:border-light-primary focus:ring-light-primary"></textarea>
+        </div>
+
+        <!-- 4. Contact & Attachment -->
+        <div class="flex flex-col gap-1.5">
+          <label for="m-contact-phone" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Số điện thoại liên hệ *</label>
+          <input id="m-contact-phone" type="tel" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md py-2 px-gutter-sm tabular-nums focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Ảnh chụp / Biên lai (nếu có)</span>
+
+        </div>
+
+        <button type="submit" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+          <span data-design-text-token="label-lg">Gửi khiếu nại / Báo sự cố</span>
+        </button>
+      </form>
+
+      <!-- My Submitted Requests -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Yêu cầu đã gửi gần đây</h2>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">02 yêu cầu</span>
+        </div>
+
+        <div id="m-requests-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Immediate Cinema Assistance Card -->
+      <section class="rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">campaign</span>
+          <h2 class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">Đang ở trong rạp và cần gấp?</h2>
+        </div>
+        <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
+          Gặp sự cố âm thanh, máy lạnh hoặc nhầm bắp nước ngay trước giờ chiếu, vui lòng báo nhân viên cửa rạp hoặc gọi hotline để được đổi ngay.
+        </p>
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-light-on-primary/20">
+          <span class="font-label text-label-sm text-light-on-primary-container">Tổng đài hỗ trợ 24/7</span>
+          <span class="font-mono text-title-md text-light-on-primary tabular-nums">1900 6868</span>
+        </div>
+      </section>
+
     </main>
 
     <!-- Sticky Mobile Bottom Navigation -->
@@ -60,6 +161,7 @@
       </a>
     </nav>
   </div>
+
 
 
 

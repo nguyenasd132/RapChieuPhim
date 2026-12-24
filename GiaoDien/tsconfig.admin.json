@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target":"ES2020", "module":"none", "lib":["ES2020","DOM","DOM.Iterable"], "types":[], "strict":true, "noEmitOnError":true, "outFile":"admin/admin-core.js" }, "files":["admin/admin-core.ts"] }

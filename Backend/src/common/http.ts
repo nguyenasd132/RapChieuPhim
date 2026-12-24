@@ -1,0 +1,100 @@
+import { readFile } from 'node:fs/promises';
+import { IncomingMessage, ServerResponse } from 'node:http';
+import { extname, resolve } from 'node:path';
+import { PoolClient } from 'pg';
+import { pool, root } from './config.js';
+
+export class ApiError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
+export function json(res: ServerResponse, status: number, data: unknown) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(data));
+}
+
+export function id(value: unknown): string {
+  if (typeof value !== 'string' || !/^[1-9][0-9]{0,17}$/.test(value)) {
+    throw new ApiError(422, 'Mã dữ liệu không hợp lệ.');
+  }
+  return value;
+}
+
+export function field(value: unknown, max: number): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > max) {
+    throw new ApiError(422, 'Kiểm tra lại dữ liệu bắt buộc.');
+  }
+  return value.trim();
+}
+
+export async function input(req: IncomingMessage): Promise<Record<string, unknown>> {
+  if (req.headers['sec-fetch-site'] === 'cross-site') throw new ApiError(403, 'Yêu cầu khác trang bị từ chối.');
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') throw new ApiError(415, 'Yêu cầu cần dữ liệu JSON.');
+  const buffers: Buffer[] = [];
+  let size = 0;
+  for await (const data of req) {
+    const chunk = Buffer.from(data);
+    size += chunk.length;
+    if (size > 16000) throw new ApiError(413, 'Dữ liệu quá dài.');
+    buffers.push(chunk);
+  }
+  try {
+    const value = JSON.parse(Buffer.concat(buffers).toString());
+    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+  } catch { /* Dùng thông báo JSON chung. */ }
+  throw new ApiError(400, 'JSON không hợp lệ.');
+}
+
+export async function transaction<T>(actor: string, fn: (db: PoolClient) => Promise<T>) {
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    await db.query("SELECT set_config('xitrum.actor_id',$1,true)", [actor]);
+    const result = await fn(db);
+    await db.query('COMMIT');
+    return result;
+  } catch (error) {
+    await db.query('ROLLBACK');
+    throw error;
+  } finally {
+    db.release();
+  }
+}
+
+export function cookie(req: IncomingMessage) {
+  return req.headers.cookie?.match(/(?:^|;\s*)xitrum_session=([0-9a-f-]+)/)?.[1];
+}
+
+export async function queryRows(sql: string, args: unknown[] = []) {
+  return (await pool.query(sql, args)).rows;
+}
+
+const mime: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon'
+};
+
+export async function staticFile(res: ServerResponse, url: URL) {
+  const path = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
+  const type = mime[extname(path)];
+  if (!type || /[\\:]/.test(path) || path.split('/').some(p => p.startsWith('.')) ||
+      (path !== '/index.html' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))) {
+    throw new ApiError(404, 'Không tìm thấy trang.');
+  }
+  const localPath = path === '/assets/jsqr.js' ? require.resolve('jsqr') : resolve(root, '.' + path);
+  const bytes = await readFile(localPath).catch(error => {
+    if (error.code === 'ENOENT') throw new ApiError(404, 'Không tìm thấy trang.');
+    throw error;
+  });
+  res.writeHead(200, { 'Content-Type': type });
+  res.end(bytes);
+}

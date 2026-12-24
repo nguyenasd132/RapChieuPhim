@@ -1,0 +1,82 @@
+import { createServer, IncomingMessage, ServerResponse } from 'node:http';
+import { failures, port, sessions } from './src/common/config.js';
+import { ApiError, input, json, staticFile } from './src/common/http.js';
+import { DbErrorLike } from './src/models/index.js';
+import { AdminRoutes } from './src/routes/admin.routes.js';
+import { AuthRoutes } from './src/routes/auth.routes.js';
+import { CustomerRoutes } from './src/routes/customer.routes.js';
+import { ManagerRoutes } from './src/routes/manager.routes.js';
+import { StaffRoutes } from './src/routes/staff.routes.js';
+
+const authRoutes = new AuthRoutes();
+const staffRoutes = new StaffRoutes();
+const adminRoutes = new AdminRoutes();
+const customerRoutes = new CustomerRoutes();
+const managerRoutes = new ManagerRoutes();
+
+async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
+  const route = req.method + ' ' + url.pathname.slice('/api/tv2'.length);
+  if (route === 'POST /login') return authRoutes.login(req, res);
+
+  const { token, actor, user } = await authRoutes.requireSession(req);
+  if (route === 'GET /session') return authRoutes.getSession(res, user);
+  if (route === 'POST /logout') return authRoutes.logout(req, res, token);
+  if (url.pathname.startsWith('/api/tv2/staff/')) {
+    return staffRoutes.handle(req, res, route, actor, user, url);
+  }
+
+  const isManager = url.pathname.startsWith('/api/tv2/manager/');
+  if (user.role !== (isManager ? 'QUAN_LY_RAP' : 'KHACH_HANG')) {
+    throw new ApiError(403, 'Tài khoản không có quyền.');
+  }
+
+  const data = ['POST', 'PATCH', 'DELETE'].includes(req.method || '') ? await input(req) : {};
+  if (url.pathname.startsWith('/api/tv2/manager/admin/')) {
+    const entity = url.pathname.slice('/api/tv2/manager/admin/'.length);
+    return adminRoutes.handle(req, res, entity, actor, data);
+  }
+
+  const handled = isManager
+    ? await managerRoutes.handle(res, url, route, actor, data)
+    : await customerRoutes.handle(res, url, route, actor, data);
+  if (!handled) throw new ApiError(404, 'Không tìm thấy chức năng.');
+}
+
+createServer(async (req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  try {
+    const url = new URL(req.url || '/', 'http://localhost');
+    if (url.pathname.startsWith('/api/tv2/')) await api(req, res, url);
+    else if (req.method === 'GET') await staticFile(res, url);
+    else throw new ApiError(405, 'Phương thức không hỗ trợ.');
+  } catch (error) {
+    if (res.headersSent) return res.end();
+    if (error instanceof ApiError) return json(res, error.status, { message: error.message });
+    const err = error as DbErrorLike;
+    if (err.code === 'P0001' && err.detail) {
+      const dbError = await authRoutes.findErrorByCode(err.detail);
+      if (dbError) {
+        return json(res, dbError.http_status, {
+          code: err.detail,
+          message: err.message?.slice(err.detail.length + 2) || dbError.mo_ta
+        });
+      }
+    }
+    if (err.code === '23505') return json(res, 409, { message: 'Yêu cầu đã được ghi nhận hoặc dữ liệu vừa thay đổi.' });
+    if (err.code === '23P01') {
+      return json(res, 409, {
+        code: 'PHONG_TRUNG_LICH',
+        message: 'Phòng đã có suất chiếu trùng thời gian hoặc chưa đủ thời gian dọn phòng.'
+      });
+    }
+    console.error('TV2 request failed', err.code || 'internal');
+    json(res, 500, { message: 'Không xử lý được yêu cầu. Vui lòng thử lại.' });
+  }
+}).listen(port, '127.0.0.1', () => console.log('XiTrum TV2 http://127.0.0.1:' + port));
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, session] of sessions) if (session.until <= now) sessions.delete(key);
+  for (const [key, failure] of failures) if (failure.until <= now) failures.delete(key);
+}, 300000).unref();

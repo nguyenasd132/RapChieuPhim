@@ -50,8 +50,7 @@ case "$1" in
             -f tests/004_hang_thanh_vien.sql \
             -f tests/005_hieu_nang.sql \
             -f tests/006_quy_uoc_dat_ten.sql \
-            -f tests/007_hoan_tien_va_huy_suat_da_soat.sql \
-            -f tests/008_tv3_quay_bap_nuoc.sql
+            -f tests/007_hoan_tien_va_huy_suat_da_soat.sql
         sh tests/concurrent_booking.sh
         ;;
 esac

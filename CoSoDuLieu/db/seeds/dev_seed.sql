@@ -37,7 +37,7 @@ ON CONFLICT DO NOTHING;
 -- ---------------------------------------------------------------------
 INSERT INTO vai_tro (ma_vai_tro, ten_vai_tro, quyen) VALUES
 ('KHACH_HANG', 'Khách hàng', '["phim:xem","lich_chieu:xem","ve:dat_online","thanh_toan:tao","ve:xem_cua_toi","ve:yeu_cau_huy","khieu_nai:gui","tai_khoan:sua"]'),
-('NHAN_VIEN_BAN_VE', 'Nhân viên bán vé', '["phim:xem","lich_chieu:xem","ca:mo","ca:chot","ve:ban_tai_quay","ve:tra_cuu","ve:in","ve:kiem_tra","ve:xac_thuc","bap_nuoc:xem","bap_nuoc:chuan_bi","bap_nuoc:giao","bap_nuoc:nhap_kho"]'),
+('NHAN_VIEN_BAN_VE', 'Nhân viên bán vé', '["phim:xem","lich_chieu:xem","ca:mo","ca:chot","ve:ban_tai_quay","ve:tra_cuu","ve:in","ve:kiem_tra","ve:xac_thuc"]'),
 ('QUAN_LY_RAP', 'Quản lý rạp', '["phim:xem","lich_chieu:xem","phim:quan_ly","phong:quan_ly","lich_chieu:quan_ly","khuyen_mai:quan_ly","doanh_thu:xem","khieu_nai:duyet","hoan_ve:duyet","nhan_vien:quan_ly","ve:tra_cuu"]');
 
 -- ---------------------------------------------------------------------

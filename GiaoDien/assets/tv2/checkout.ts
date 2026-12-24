@@ -1,0 +1,148 @@
+namespace TV2Client {
+  export async function checkout(ctx: Context) {
+    native(ctx);
+    window.clearInterval(ctx.clock);
+    const orders = await api<Order[]>('/orders');
+    const order = orders.find(o => o.id === ctx.params.get('order'));
+    if (!order) {
+      const tools = ctx.root.querySelector('.tv2-native-tools')!;
+      while (tools.nextSibling) tools.nextSibling.remove();
+      tools.insertAdjacentHTML(
+        'afterend',
+        '<p>Chọn đơn đang giữ ghế hoặc bắt đầu đặt vé.</p><a href="chon-ghe.html">Chọn suất chiếu</a>' +
+          orders.filter(o => o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) > Date.now())
+            .map(o => `<a class="tv2-resume" href="?order=${o.id}">${safe(o.code)} · ${safe(o.film)} · ${money(o.amount)}</a>`).join('')
+      );
+      document.querySelector('footer:has([data-payment-confirm])')?.setAttribute('hidden', '');
+      return;
+    }
+
+    const seatLabels = order.tickets.length ? order.tickets.map(t => t.seat) : order.seats;
+    filmDetails(order, seatLabels);
+    const fields = {
+      code: order.code,
+      seats: seatLabels.join(', '),
+      ticketCodes: order.tickets.map(t => t.code).join(', '),
+      amount: money(order.amount),
+      fare: money(order.fare),
+      fareLabel: 'Vé xem phim (' + order.seats.length + ' ghế)'
+    };
+    for (const [key, text] of Object.entries(fields)) value('[data-tv2-field="' + key + '"]', text);
+    value('#sum-snack', money(order.snacks));
+    value('#sum-disc', '−' + money(order.discount));
+    const discount = ctx.root.querySelector('#sum-disc-row');
+    if (discount) discount.classList.toggle('hidden', !order.discount);
+    const qr = order.tickets.find(t => t.canScan);
+    const qrImg = ctx.root.querySelector<HTMLImageElement>('#ticket-qr');
+    if (qrImg && qr) {
+      qrImg.src = '/api/tv2/qr?ticket=' + encodeURIComponent(qr.id);
+      qrImg.hidden = false;
+    }
+    if (qrImg && !qr) qrImg.parentElement!.hidden = true;
+
+    const method = ctx.root.querySelector<HTMLSelectElement>('[data-method]')!;
+    method.innerHTML = option('MOMO', 'Ví MoMo · 1.000.000đ') + option('ZALOPAY', 'Ví ZaloPay · 30.000đ');
+    if (order.payment_method === 'ZALOPAY') method.value = 'ZALOPAY';
+    const methodLabel = () => method.value === 'ZALOPAY' ? 'Ví ZaloPay' : 'Ví MoMo';
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-payment-confirm]')];
+    const waiting = ctx.root.querySelector<HTMLElement>('[data-payment-waiting]');
+    const hold = document.getElementById('hold-chip')!;
+    const timer = document.getElementById('hold-timer')!;
+    const deadline = Date.parse(order.deadline);
+
+    let state = order.status === 'DA_THANH_TOAN' && !order.refunds?.length
+      ? 'success'
+      : order.status === 'CHO_THANH_TOAN' && deadline > Date.now()
+        ? 'pending'
+        : 'expired';
+    let busy = false;
+    let attempt: string | undefined;
+
+    const update = (next: string) => {
+      state = next;
+      document.querySelectorAll<HTMLElement>('[data-state-panel],[data-action]').forEach(el => {
+        const show = (el.dataset.statePanel || el.dataset.action) === state;
+        el.hidden = !show;
+        el.classList.toggle('hidden', !show);
+      });
+      hold.hidden = !['pending', 'failed'].includes(state);
+      value('[data-tv2-field="method"]', methodLabel());
+      value(
+        '#sum-status',
+        state === 'success'
+          ? 'Đã thanh toán'
+          : state === 'expired'
+            ? label(order.status === 'CHO_THANH_TOAN' ? 'HET_HAN' : order.status)
+            : state === 'failed'
+              ? 'Thanh toán thất bại'
+              : 'Chờ thanh toán'
+      );
+    };
+
+    const expired = ctx.root.querySelector<HTMLElement>('[data-state-panel="expired"]')!;
+    if (order.refunds?.length || !['CHO_THANH_TOAN', 'HET_HAN', 'DA_THANH_TOAN'].includes(order.status)) {
+      expired.innerHTML = `<h2>${label(order.status)}</h2>${refundLines(order.refunds)}<a href="ve-cua-toi.html">Xem Vé của tôi</a>`;
+    }
+    update(state);
+    method.addEventListener('change', () => {
+      attempt = undefined;
+      value('[data-tv2-field="method"]', methodLabel());
+    });
+    value('[data-tv2-field="gatewayError"]', 'Số dư ví không đủ để thanh toán đơn.');
+    for (const btn of document.querySelectorAll<HTMLElement>('[data-goto="pending"]')) {
+      btn.addEventListener('click', event => {
+        event.preventDefault();
+        if (Date.now() < deadline) update('pending');
+      });
+    }
+    if (!ctx.session.demo) {
+      buttons.forEach(button => { button.disabled = true; });
+      if (state === 'pending') message(ctx, 'Cổng thanh toán chưa được cấu hình.', true);
+    }
+
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      timer.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+      if (!seconds && !busy) {
+        window.clearInterval(ctx.clock);
+        if (state === 'pending' || state === 'failed') update('expired');
+      }
+    };
+    if (state === 'pending') {
+      ctx.clock = window.setInterval(tick, 1000);
+      tick();
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', async () => {
+        if (busy || !ctx.session.demo || state !== 'pending') return;
+        if (Date.now() >= deadline) { update('expired'); return; }
+        busy = true;
+        button.disabled = true;
+        method.disabled = true;
+        message(ctx, '');
+        waiting?.classList.remove('hidden');
+        attempt ||= crypto.randomUUID();
+        try {
+          const { result } = await api<{ result: string }>('/payment/pay', {
+            order: order.id,
+            method: method.value,
+            attempt
+          });
+          attempt = undefined;
+          if (result === 'FAILED') update('failed');
+          else if (result === 'HET_GIO_GIU_GHE') update('expired');
+          else if (result === 'CONFIRMED' || result === 'LATE_REFUND') await checkout(ctx);
+          else message(ctx, 'Giao dịch đã được ghi nhận để kiểm tra. Kết quả: ' + result, true);
+        } catch (error) {
+          message(ctx, (error as Error).message, true);
+        } finally {
+          busy = false;
+          button.disabled = false;
+          method.disabled = false;
+          waiting?.classList.add('hidden');
+        }
+      });
+    }
+  }
+}

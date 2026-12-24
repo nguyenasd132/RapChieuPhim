@@ -1,65 +1,255 @@
-.tv2-shell {
-  width: min(100%, 72rem);
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2.5rem);
-  display: grid;
-  gap: 1rem;
-  align-content: start;
-  color: #191f31;
+/* TV2 uses the color, typography and spacing scales in the XiTrum design system. */
+#tv2 {
+  --primary: #004ac6;
+  --primary-hover: #2563eb;
+  --surface: #f8f9ff;
+  --surface-low: #f1f3fb;
+  --surface-high: #e6e8f0;
+  --white: #fff;
+  --ink: #181c21;
+  --muted: #434655;
+  --outline: #737686;
+  --line: #c3c6d7;
+  --success: #15803d;
+  --warning: #b45309;
+  --error: #ba1a1a;
+  --accent: #facc15;
+  --title-font: "Plus Jakarta Sans", system-ui, sans-serif;
+  --body-font: "Be Vietnam Pro", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
 }
-
+.tv2-shell {
+  box-sizing: border-box;
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  padding: 24px;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 14px/20px var(--body-font);
+}
+.tv2-shell *, .tv2-shell *::before, .tv2-shell *::after { box-sizing: border-box; }
 .tv2-shell [hidden] { display: none !important; }
-.tv2-header, .tv2-account, .tv2-actions, .tv2-header nav {
+.tv2-shell h1, .tv2-shell h2, .tv2-shell h3, .tv2-shell p, .tv2-shell ul { margin: 0; }
+.tv2-shell h1 { font: 700 32px/40px var(--title-font); letter-spacing: -.25px; }
+.tv2-shell h2 { font: 700 18px/26px var(--title-font); }
+.tv2-shell h3 { font: 600 16px/24px var(--body-font); }
+.tv2-shell p { overflow-wrap: anywhere; }
+.tv2-shell a:not(.tv2-button) { color: var(--primary); text-underline-offset: 3px; }
+.tv2-shell a:hover:not(.tv2-button) { text-decoration: underline; }
+.tv2-shell :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.tv2-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tv2-meta { color: var(--muted); }
+.tv2-icon { font-size: 18px; flex: none; vertical-align: -.2em; }
+.tv2-header, .tv2-account, .tv2-actions, .tv2-header nav, .tv2-history-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .75rem 1rem;
+  gap: 8px 16px;
 }
-.tv2-header, .tv2-account { justify-content: space-between; }
-.tv2-shell h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 750; }
-.tv2-shell h2, .tv2-shell h3 { font-size: 1.15rem; font-weight: 700; }
-.tv2-shell p { overflow-wrap: anywhere; }
-.tv2-shell a:not(.tv2-button) { color: #2348aa; text-decoration: underline; text-underline-offset: .15em; }
-.tv2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
-.tv2-card, .tv2-policy, .tv2-notice {
-  border: 1px solid #d6dce8;
-  border-radius: .75rem;
-  padding: 1rem;
-  background: #fff;
+.tv2-header, .tv2-account, .tv2-history-status { justify-content: space-between; }
+.tv2-header nav { gap: 4px 8px; }
+.tv2-header nav a { min-height: 40px; padding: 8px 12px; border-radius: 8px; text-decoration: none; }
+.tv2-header nav a[aria-current=page] { background: var(--surface-high); font-weight: 700; }
+.tv2-account { gap: 8px; color: var(--muted); justify-content: flex-end; }
+.tv2-account button { min-height: 36px; padding-block: 4px; }
+.tv2-card, .tv2-policy, .tv2-notice, .tv2-resume {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--white);
   min-width: 0;
 }
-.tv2-card, .tv2-form { display: grid; align-content: start; gap: .75rem; }
-.tv2-form label { display: grid; gap: .25rem; font-weight: 600; }
+.tv2-card, .tv2-form { display: grid; align-content: start; gap: 16px; }
+.tv2-form label:not(.tv2-seat) { display: grid; gap: 8px; font-weight: 600; }
 .tv2-form input:not([type=checkbox]), .tv2-form select, .tv2-form textarea {
+  min-width: 0;
   width: 100%;
-  border: 1px solid #9aa6bf;
-  border-radius: .4rem;
+  padding: 8px 12px;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
   font: inherit;
   font-weight: 400;
-  min-height: 2.65rem;
+  min-height: 44px;
 }
-.tv2-form textarea { min-height: 5rem; }
+.tv2-form textarea { min-height: 96px; resize: vertical; }
 .tv2-shell button, .tv2-button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  min-height: 2.65rem;
+  gap: 8px;
+  min-height: 44px;
   width: fit-content;
-  padding: .35rem .85rem;
-  border-radius: .45rem;
+  padding: 8px 16px;
+  border-radius: 8px;
   border: 1px solid transparent;
-  font-weight: 650;
-  background: #2549a6;
-  color: white;
+  font: 600 14px/20px var(--body-font);
+  background: var(--primary);
+  color: var(--white);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 100ms ease-out, color 100ms ease-out;
 }
-.tv2-shell .secondary { background: white; border-color: #9aa6bf; color: #2348aa; }
+.tv2-shell button:hover:not(:disabled), .tv2-button:hover { background: var(--primary-hover); }
+.tv2-shell .secondary, .tv2-shell .danger { background: var(--white); border-color: var(--line); color: var(--primary); }
+.tv2-shell .danger { color: var(--error); }
+.tv2-shell .secondary:hover:not(:disabled), .tv2-shell .danger:hover:not(:disabled) { background: var(--surface-low); }
 .tv2-shell button:disabled { opacity: .55; cursor: not-allowed; }
-.tv2-shell :focus-visible { outline: 2px solid #2549a6; outline-offset: 3px; }
-.tv2-notice[data-error=true] { background: #fff0ee; color: #8b231b; }
-.tv2-notice, .tv2-policy { background: #eff4ff; }
-.tv2-status { font-weight: 650; }
-.tv2-seats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 10rem),1fr)); gap: .5rem; }
-.tv2-seats label { display: flex; align-items: center; gap: .45rem; border: 1px solid #d6dce8; border-radius: .4rem; padding: .55rem; }
-.tv2-shell details { margin-block: .35rem; }
-.tv2-shell summary { cursor: pointer; color: #2348aa; min-height: 2rem; }
-.tv2-shell img { max-width: 100%; margin-block: .5rem; }
+.tv2-policy, .tv2-notice, .tv2-resume { background: var(--surface-low); }
+.tv2-policy, .tv2-resume { display: flex; align-items: flex-start; gap: 8px; }
+.tv2-policy .tv2-icon { color: var(--primary); }
+.tv2-notice[data-error=true], .tv2-dialog-error { background: #ffdad6; color: #93000a; }
+.tv2-dialog-error { padding: 8px; border-radius: 8px; }
+.tv2-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 4px;
+  background: var(--surface-high);
+  border-radius: 12px;
+  width: fit-content;
+}
+.tv2-tabs button { background: transparent; color: var(--muted); min-height: 40px; }
+.tv2-tabs button[aria-pressed=true], .tv2-tabs button:hover:not(:disabled) { background: var(--white); color: var(--primary); }
+.tv2-tabs button[aria-pressed=true] { box-shadow: 0 1px 3px #181c2120; }
+.tv2-chip {
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 10px;
+  background: var(--surface-high);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+}
+.tv2-chip[data-tone=success] { background: #e8f5ec; color: var(--success); }
+.tv2-chip[data-tone=warning] { background: #fff4d5; color: var(--warning); }
+.tv2-chip[data-tone=error] { background: #ffdad6; color: #93000a; }
+.tv2-ticket-list, .tv2-queue { display: grid; gap: 16px; }
+.tv2-ticket { padding: 16px 24px; }
+.tv2-film { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.tv2-film > div:nth-child(2) { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.tv2-poster {
+  flex: 0 0 80px;
+  width: 80px;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #b4c5ff;
+  background: #101419;
+}
+.tv2-poster img { width: 100%; height: 100%; object-fit: cover; }
+.tv2-ticket-total { display: grid; gap: 8px; justify-items: end; }
+.tv2-ticket-total strong, .tv2-price-line strong { font-size: 18px; color: var(--primary); }
+.tv2-code { color: var(--muted); font-size: 12px; }
+.tv2-ticket-items { border-block: 1px dashed var(--line); list-style: none; padding: 8px 0; }
+.tv2-ticket-items li { padding: 8px 0; }
+.tv2-ticket-seat, .tv2-refund { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tv2-refund { padding: 8px 12px; background: var(--surface-low); border-radius: 8px; }
+.tv2-qr summary { width: fit-content; padding: 8px 0; color: var(--primary); cursor: pointer; }
+.tv2-qr img { display: block; width: 180px; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tv2-dialog {
+  width: min(480px,calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  overflow: auto;
+}
+.tv2-dialog::backdrop { background: #101419aa; }
+.tv2-split, .tv2-signin { display: grid; gap: 24px; align-items: start; min-width: 0; }
+.tv2-signin { max-width: 930px; width: 100%; margin-inline: auto; }
+.tv2-signin-art {
+  min-height: 300px;
+  align-self: stretch;
+  border-radius: 12px;
+  background: linear-gradient(90deg,#0b0f10bb,#0b0f1014), #0b0f10 url("./images/banner-hanh-tinh-cat.png") center/cover no-repeat;
+}
+.tv2-price-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.tv2-summary button { width: 100%; }
+.tv2-selected { padding-top: 8px; color: var(--muted); }
+.tv2-hold { display: flex; align-items: center; gap: 8px; color: var(--warning); }
+.tv2-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.tv2-form legend { font-weight: 600; padding: 0; }
+.tv2-screen { margin: 8px auto 12px; width: 85%; text-align: center; padding-top: 8px; max-width: 320px; border-top: 4px solid var(--primary); border-radius: 45% 45% 0 0; color: var(--muted); }
+.tv2-seat-scroll { overflow-x: auto; padding: 4px; }
+.tv2-seats { display: grid; gap: 6px; width: max-content; margin-inline: auto; }
+.tv2-seat-row { display: grid; grid-template-columns: repeat(var(--seat-columns),36px); gap: 4px; align-items: center; }
+.tv2-seat { display: grid; place-items: center; position: relative; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; font: 500 11px/16px var(--mono); cursor: pointer; }
+.tv2-seat[data-seat-type=VIP] { background: #fff4d5; border-color: var(--warning); }
+.tv2-seat[data-seat-type=SWEETBOX] { background: #eeefff; border-color: #712ae2; }
+.tv2-seat:has(:checked) { background: var(--primary); color: var(--white); border-color: var(--primary); }
+.tv2-seat:has(:disabled) { background: var(--surface-high); color: var(--muted); cursor: not-allowed; }
+.tv2-seat:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.tv2-seat input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.tv2-seat-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.tv2-seat-key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 4px; border-radius: 4px; border: 1px solid var(--line); vertical-align: -.1em; }
+.tv2-seat-key span:nth-child(2)::before { background: var(--primary); border-color: var(--primary); }
+.tv2-seat-key span:nth-child(3)::before { background: var(--surface-high); }
+.tv2-seat-key .vip::before { background: #fff4d5; border-color: var(--warning); }
+.tv2-seat-key .pair::before { background: #eeefff; border-color: #712ae2; }
+.tv2-history article { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
+.tv2-queue-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.tv2-queue-metrics .tv2-card { gap: 8px; }
+.tv2-queue-metrics .tv2-icon { color: var(--primary); }
+.tv2-queue-metrics strong { font-size: 24px; }
+.tv2-empty { color: var(--muted); }
+@media (min-width: 768px) {
+  .tv2-signin { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); }
+  .tv2-signin form { align-self: stretch; }
+  .tv2-queue { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1024px) {
+  .tv2-split { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  .tv2-split > :first-child { grid-column: span 8; }
+  .tv2-split > :last-child { grid-column: span 4; }
+  .tv2-summary { position: sticky; top: 24px; }
+}
+@media (max-width: 767px) {
+  .tv2-shell { padding: 16px; gap: 16px; }
+  .tv2-shell h1 { font-size: 22px; line-height: 28px; }
+  .tv2-header, .tv2-account { justify-content: flex-start; }
+  .tv2-header nav a { padding-inline: 8px; }
+  .tv2-ticket, .tv2-queue-metrics .tv2-card { padding: 12px; }
+  .tv2-ticket .tv2-film { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 8px; }
+  .tv2-ticket .tv2-poster { width: 64px; }
+  .tv2-ticket-total { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; }
+  .tv2-ticket-total strong { font-size: 14px; }
+  .tv2-tabs { width: 100%; }
+  .tv2-tabs button { padding-inline: 8px; }
+  .tv2-signin-art { display: none; }
+  .tv2-dialog { margin: auto auto 12px; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv2-shell *, .tv2-shell *::before, .tv2-shell *::after { transition: none !important; }
+}
+
+body[data-tv2-page] [hidden] { display: none !important; }
+.tv2-native-tools { grid-column: 1 / -1; }
+.tv2-native-tools .tv2-account { justify-content: flex-end; }
+.tv2-native-tools .secondary { color: var(--primary); text-decoration: underline; }
+.tv2-native-input { display: grid; gap: 6px; max-width: 100%; margin-bottom: 12px; }
+.tv2-native-input select, .tv2-native-input input, [data-complaint-type] {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+}
+[data-seat-map] { min-inline-size: 0; max-width: 100%; border: 0; }
+[data-reserve][aria-disabled="true"], #pay-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.tv2-product { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+.tv2-product img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.tv2-product input { max-width: 88px; }
+.tv2-queue-item { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; }
+.tv2-queue-item[aria-pressed="true"], [data-tickets][aria-pressed="true"] { color: var(--primary); text-decoration: underline; }
+.tv2-login footer:has([data-payment-confirm], [data-reserve], #pay-btn) { display: none; }
+
+body[data-tv2-page]:not(.tv2-ready) #tv2 { visibility: hidden; }

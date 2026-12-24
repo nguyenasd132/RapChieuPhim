@@ -3,12 +3,13 @@
     "target": "ES2022",
     "module": "Node16",
     "strict": true,
-    "rootDir": "server",
+    "rootDir": "../Backend",
     "outDir": "dist",
     "noEmitOnError": true,
-    "skipLibCheck": true
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
   },
-  "include": [
-    "server/**/*.ts"
-  ]
+  "include": ["../Backend/**/*.ts"]
 }
