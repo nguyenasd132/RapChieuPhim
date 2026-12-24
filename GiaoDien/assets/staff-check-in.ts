@@ -1,4 +1,5 @@
 (() => {
+  if (!document.getElementById('staff-login')) return;
   const { RequestError, api, date, issueText } = StaffCheckIn;
   const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const login = el<HTMLFormElement>('staff-login');
@@ -13,6 +14,9 @@
   const camera = el<HTMLButtonElement>('scan-camera');
   const video = el<HTMLVideoElement>('scan-video');
   const file = el<HTMLInputElement>('scan-file');
+  const verifyPanel = el('verify-ticket-panel');
+  const verifyButton = el<HTMLButtonElement>('verify-ticket-btn');
+  const verifyDocType = el<HTMLSelectElement>('verify-doc-type');
 
   let candidate: StaffCheckIn.Ticket | null = null;
   let generation = 0;
@@ -34,11 +38,13 @@
     scan.disabled = false;
     confirm.disabled = true;
     details.hidden = true;
+    verifyPanel.hidden = true;
     el('verify-code').textContent = '';
   }
 
   function showTicket(ticket: StaffCheckIn.Ticket) {
     details.hidden = false;
+    verifyPanel.hidden = ticket.issue !== 'CAN_XAC_THUC';
     el('verify-code').textContent = ticket.code;
     el('verify-movie').textContent = ticket.film;
     el('verify-showtime').textContent = date.format(new Date(ticket.starts)) + ' · ' + ticket.cinema + ' · ' + ticket.room;
@@ -75,7 +81,7 @@
 
   function requestFailed(error: unknown) {
     const message = (error as Error).message;
-    if (error instanceof RequestError && (error.status === 401 || error.status === 403)) signedOut(message);
+    if (error instanceof RequestError && error.status === 401) signedOut(message);
     else report(message, 'error');
   }
 
@@ -101,6 +107,25 @@
   }
 
   camera.addEventListener('click', () => { void scanner.toggleCamera(); });
+
+  verifyButton.addEventListener('click', async () => {
+    if (!el('verify-code').textContent) return;
+    const code = input.value.trim();
+    if (!code || confirming) return;
+    verifyButton.disabled = true;
+    try {
+      const result = await api<{ticket: StaffCheckIn.Ticket}>('/staff/verify-ticket', {
+        code,
+        docType: verifyDocType.value
+      });
+      showTicket(result.ticket);
+      report('Đã xác thực giấy tờ. Có thể xác nhận vé vào rạp.', 'success');
+    } catch (error) {
+      requestFailed(error);
+    } finally {
+      verifyButton.disabled = false;
+    }
+  });
 
   file.addEventListener('change', async () => {
     const image = file.files?.item(0);

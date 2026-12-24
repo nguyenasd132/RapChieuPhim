@@ -1,9 +1,12 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "outFile": "assets/staff-check-in.js" },
+  "compilerOptions": {
+    "outFile": "assets/staff-check-in.js"
+  },
   "files": [
     "assets/staff-check-in/core.ts",
     "assets/staff-check-in/qr.ts",
-    "assets/staff-check-in.ts"
+    "assets/staff-check-in.ts",
+    "assets/staff-operations.ts"
   ]
 }

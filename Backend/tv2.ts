@@ -21,8 +21,8 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   const { token, actor, user } = await authRoutes.requireSession(req);
   if (route === 'GET /session') return authRoutes.getSession(res, user);
   if (route === 'POST /logout') return authRoutes.logout(req, res, token);
-  if (route === 'POST /staff/lookup' || route === 'POST /staff/check-in') {
-    return staffRoutes.handle(req, res, route, actor, user);
+  if (url.pathname.startsWith('/api/tv2/staff/')) {
+    return staffRoutes.handle(req, res, route, actor, user, url);
   }
 
   const isManager = url.pathname.startsWith('/api/tv2/manager/');

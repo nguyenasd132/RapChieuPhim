@@ -128,6 +128,18 @@
                   </div>
                 </div>
 
+                <div id="verify-ticket-panel" hidden class="rounded border border-warning/40 bg-light-surface-container-low p-gutter-sm flex flex-col gap-2">
+                  <span class="font-label text-label-sm text-warning">Vé ưu đãi cần xác thực giấy tờ tại quầy</span>
+                  <label class="font-label text-label-sm">Loại giấy tờ
+                    <select id="verify-doc-type" class="block w-full rounded border border-light-outline-variant bg-light-surface-container-lowest">
+                      <option value="CCCD">Căn cước công dân</option>
+                      <option value="VNEID">VNeID</option>
+                      <option value="BIRTH_CERT">Giấy khai sinh</option>
+                      <option value="STUDENT_CARD">Thẻ học sinh / sinh viên</option>
+                    </select>
+                  </label>
+                  <button type="button" id="verify-ticket-btn" class="rounded border border-light-primary px-3 py-2 text-light-primary">Xác thực giấy tờ</button>
+                </div>
                 <div class="flex flex-col sm:flex-row gap-gutter-xs pt-1">
                   <button type="button" id="confirm-checkin-btn" disabled class="disabled:opacity-50 disabled:cursor-not-allowed flex-1 h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
