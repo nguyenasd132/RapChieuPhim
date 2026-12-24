@@ -5,8 +5,6 @@
     "lib": ["ES2017", "DOM"],
     "types": [],
     "strict": true,
-    "noEmitOnError": true,
-    "outFile": "assets/payment-demo.js"
-  },
-  "files": ["assets/payment-demo.ts"]
+    "noEmitOnError": true
+  }
 }

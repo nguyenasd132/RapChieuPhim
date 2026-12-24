@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "outFile": "assets/staff-check-in.js" },
+  "files": ["assets/staff-check-in.ts"]
+}

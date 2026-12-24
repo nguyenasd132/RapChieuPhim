@@ -292,9 +292,10 @@ ve_dien_tu (view tickets) lưu mỗi ghế một vé với so_ve, ma_qr, gia_ve,
 | --- | --- |
 | ma_don, ma_suat, ma_ghe | Đơn, suất và ghế |
 | ticket_type_id, requires_verification | Loại vé và yêu cầu xác thực |
-| so_ve, ma_qr, gia_ve | Mã vé, QR và giá chốt |
+| so_ve, ma_qr, gia_ve | Số vé, UUID mã hóa trong ảnh QR và giá chốt |
 | verified_at, verified_by | Xác thực từ hồ sơ còn hạn lúc phát hành hoặc từ fn_xac_thuc_ve |
 | trang_thai | CHUA_SU_DUNG, DA_SOAT, DA_HUY |
+| thoi_gian_soat, ma_nguoi_soat | Thời điểm xác nhận vào rạp và tài khoản nhân viên đã soát |
 
 chi_tiet_combo (view booking_products) lưu sản phẩm, số lượng và đơn giá đã chốt theo đơn.
 
@@ -434,7 +435,18 @@ Backend lập lịch gọi fn_nha_ghe_het_han() mỗi 30–60 giây trong transa
 
 ### 6.4 Soát vé (UC32, BR-12)
 
-Nhân viên có quyền ve:xac_thuc tại đúng rạp gọi fn_xac_thuc_ve(p_ma, p_nhan_vien, p_loai_giay_to) sau khi kiểm tra giấy tờ. Vé phải thuộc loại cần xác thực, chưa soát và chưa hủy. Hàm ghi verified_at, verified_by và audit_logs. Gọi lặp giữ nguyên dữ liệu và nhật ký. Hàm chỉ cập nhật vé. fn_soat_ve trả CAN_XAC_THUC nếu vé cần xác thực còn thiếu một trong hai trường. fn_soat_ve kiểm tra quyền và rạp, suất, cửa sổ soát và trạng thái vé trước khi chuyển sang DA_SOAT.
+Ứng dụng khách gọi `GET /api/tv2/qr?ticket=<id>` để nhận SVG chứa UUID `ve_dien_tu.ma_qr`. Máy chủ chỉ cấp ảnh cho chủ đơn khi vé chưa dùng, đơn đã thanh toán và suất còn hiệu lực. Trang nhân viên giải mã ảnh tại trình duyệt và gửi mã đọc được đến API.
+
+| API TypeScript | Xử lý |
+| --- | --- |
+| `POST /api/tv2/staff/lookup` | Nhận trường `code` là số vé hoặc UUID. Đọc vé trong phạm vi rạp được phân công và trả thông tin phim, phòng, giờ chiếu, ghế, bắp nước của đơn và trạng thái soát. Trạng thái vé giữ nguyên. |
+| `POST /api/tv2/staff/check-in` | Nhận cùng trường `code`. Dùng mã nhân viên từ phiên đăng nhập để gọi `fn_soat_ve` trong transaction. Trả `outcome.hop_le`, mã lỗi nghiệp vụ nếu từ chối và thông tin vé nếu nhân viên có quyền xem. |
+
+Hai API yêu cầu vai trò `NHAN_VIEN_BAN_VE` và quyền `ve:kiem_tra`. CSDL xác định phạm vi rạp qua `fn_thuoc_rap`. `fn_soat_ve` kiểm tra mã vé, rạp, trạng thái vé và suất, khung giờ và yêu cầu xác thực. Hàm kiểm tra `p_ma_suat` khi bên gọi cung cấp giá trị. Trang Soát vé hiện dùng suất gắn với vé. Mặc định từ seed, xác nhận được từ 30 phút trước giờ chiếu đến khi suất kết thúc.
+
+Hàm khóa dòng vé bằng `FOR UPDATE`. Thành công ghi `DA_SOAT`, `thoi_gian_soat` và `ma_nguoi_soat` trong cùng transaction. Hai yêu cầu đồng thời trên cùng vé chỉ một yêu cầu thành công. Lần tiếp theo trả `VE_DA_SU_DUNG`. Luồng dùng schema hiện có đến V007.
+
+Với vé ưu đãi cần giấy tờ, nhân viên có quyền `ve:xac_thuc` tại đúng rạp có thể gọi `fn_xac_thuc_ve(p_ma, p_nhan_vien, p_loai_giay_to)` sau khi kiểm tra giấy tờ. Vé phải chưa soát và chưa hủy. Hàm ghi `verified_at`, `verified_by` và `audit_logs`. Gọi lặp giữ nguyên dữ liệu và nhật ký. `fn_soat_ve` trả `CAN_XAC_THUC` nếu vé cần xác thực còn thiếu một trong hai trường.
 
 ### 6.5 Hủy suất và hoàn tiền hàng loạt (UC51)
 
@@ -564,6 +576,8 @@ Bảng dưới ghi giá trị hiện hành trong seed. system_settings là view 
 
 Runner cũng chạy test 007 cho ví hết điểm, ví còn một phần, xác nhận DONE lặp và hủy suất có cả vé đã soát lẫn vé chưa soát.
 
+Chạy `npm run build` và `npm run test:tv2` từ `GiaoDien` với PostgreSQL 16 tạm đã migrate và nạp seed. Bộ tích hợp kiểm tra tra vé mua online, quyền truy cập theo tài khoản và rạp, ngoài giờ soát, hai lần xác nhận đồng thời và việc API QR ngừng cấp ảnh sau khi vé được soát. Kiểm tra trình duyệt bằng ảnh QR đã xác nhận luồng hiển thị vé, ghi nhận sử dụng và chặn lần soát tiếp theo. Camera trực tiếp còn cần kiểm thử trên thiết bị thật.
+
 ## Thay đổi so với bản trước
 
 | Vị trí trong báo cáo | Nội dung cập nhật |
@@ -585,3 +599,6 @@ Runner cũng chạy test 007 cho ví hết điểm, ví còn một phần, xác 
 | §3.1–3.5, §6.2, §6.5, §8.1 và §9.4 | Sửa tên khóa ngoại, ghi rõ chuyển mã giữ nguyên ID, phạm vi nhả ghế, trường hợp đơn 0đ và tên đề mục triển khai, kiểm thử. |
 | V007 · §6.5 | Mô tả hoàn tiền khi thiếu điểm, lưu vết phần thiếu và giữ lịch sử soát khi quản lý hủy suất. |
 | V007 · §8.1 và §9.4 | Thêm V007 vào thứ tự áp dụng migration và ghi phạm vi test hồi quy 007. |
+| §3.4, bảng vé điện tử | Làm rõ UUID trong QR và hai trường ghi thời điểm, nhân viên soát. |
+| §6.4, Soát vé | Mô tả API cấp ảnh, API tra và xác nhận, phạm vi quyền, khung giờ và khóa dòng chống soát lặp trên schema V007. |
+| §9.4, Đối chiếu kiểm thử | Bổ sung kiểm thử API soát vé và kết quả kiểm tra trên trình duyệt bằng ảnh QR. |
