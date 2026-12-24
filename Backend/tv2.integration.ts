@@ -181,13 +181,19 @@ async function run() {
   const {rows:[early]}=await pool.query('SELECT ma_qr FROM ve_dien_tu WHERE ma_don=$1',[exchangeOrder.id]);
   await verifyStaffScan(customer,staff,otherStaff,manager,early.ma_qr);
   for (const page of ['/web/chon-ghe.html','/mobile/chon-ghe.html','/web/combo.html','/mobile/combo.html','/web/ve-cua-toi.html','/mobile/ve-cua-toi.html','/web/thanh-toan.html','/mobile/thanh-toan.html',
-    '/web/khieu-nai.html','/mobile/khieu-nai.html','/admin/khieu-nai.html']) {
+    '/web/khieu-nai.html','/mobile/khieu-nai.html']) {
     const response=await fetch(origin+page);
     assert.equal(response.status,200,page);
     const html=await response.text();
     assert.match(html,/assets\/tv2\.js/);
     assert.doesNotMatch(html,/data-state-btn|payment-demo\.js/);
   }
+  const adminComplaintPage=await fetch(origin+'/admin/khieu-nai.html');
+  assert.equal(adminComplaintPage.status,200,'/admin/khieu-nai.html');
+  const adminComplaintHtml=await adminComplaintPage.text();
+  assert.match(adminComplaintHtml,/admin-core\.js/);
+  assert.match(adminComplaintHtml,/tv4\.js/);
+  assert.doesNotMatch(adminComplaintHtml,/data-state-btn|payment-demo\.js/);
   const staffPage=await fetch(origin+'/staff/soat-ve.html');
   assert.equal(staffPage.status,200);
   assert.match(await staffPage.text(),/assets\/staff-check-in\.js/);
