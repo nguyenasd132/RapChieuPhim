@@ -53,9 +53,9 @@
     </div>
   </aside>
   <div class="admin-workspace flex-1 flex flex-col min-w-0">
-    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md md:px-gutter-lg min-h-16 py-2 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md md:px-gutter-lg min-h-16 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <div class="min-w-0 flex-1">
-        <h1 id="page-title" class="font-headline text-title-lg text-light-on-surface truncate">${pageTitle}</h1>
+        <h1 id="page-title" class="font-headline text-base sm:text-title-lg leading-tight text-light-on-surface">${pageTitle}</h1>
         <nav class="hidden sm:block font-label text-label-sm text-light-on-surface-variant truncate" aria-label="Đường dẫn"><a href="dashboard.html" class="hover:underline">XiTrum</a> / <span>${pageTitle}</span></nav>
       </div>
       <div id="topbar-actions" class="admin-topbar-actions"></div>
@@ -361,7 +361,7 @@
         const gx = 68 + i * 124;
         series.forEach((key, j) => {
           const value = Number(row[key] || 0), height = Math.max(value ? 3 : 0, value / max * 165), x = gx + j * 22, y = 210 - height;
-          bars += `<rect class="admin-chart-bar" tabindex="0" role="button" rx="3" data-movie-filter="${esc(row.ma_phim ?? row.id ?? '')}" data-movie-title="${esc(row.ten_phim || row.movie || '')}" x="${x}" y="${y}" width="17" height="${height}" fill="${colors[j]}"><title>${esc(row.ten_phim || row.movie || 'Phim')}: ${names[j]} · ${esc(money(value))} (nhấn để lọc)</title></rect>`;
+          bars += `<rect class="admin-chart-bar" rx="3" data-movie-filter="${esc(row.ma_phim ?? row.id ?? '')}" data-movie-title="${esc(row.ten_phim || row.movie || '')}" x="${x}" y="${y}" width="17" height="${height}" fill="${colors[j]}"><title>${esc(row.ten_phim || row.movie || 'Phim')}: ${names[j]} · ${esc(money(value))} (nhấn để lọc)</title></rect>`;
         });
         bars += `<text x="${gx + 40}" y="232" text-anchor="middle" class="admin-svg-label">${esc((row.ten_phim || row.movie || '').slice(0, 15))}</text>`;
       });
@@ -1716,9 +1716,10 @@
 
   async function start() {
     try {
-      const s = await api('/session');
+      const s = await api('/session?optional=1');
+      if (!s || s.authenticated === false) { showLogin(''); return; }
       if (s.role !== 'QUAN_LY_RAP') throw Error('Đăng nhập bằng tài khoản quản lý rạp để dùng cổng quản trị.');
-      shell.querySelector('#topbar-actions').innerHTML = `<span class="admin-user">${esc(s.name)}</span><a class="admin-btn-xs" href="../web/trang-chu.html">Trang khách</a><button id="logout" class="admin-btn-xs">Đăng xuất</button>`;
+      shell.querySelector('#topbar-actions').innerHTML = `<span class="admin-user">${esc(s.name)}</span><a class="admin-btn-xs admin-hide-xs" href="../web/trang-chu.html">Trang khách</a><button id="logout" class="admin-btn-xs">Đăng xuất</button>`;
       root.innerHTML = `<div id="notice" role="status" class="admin-notice"></div><div id="content"></div>`;
       shell.querySelector('#logout')?.addEventListener('click', async () => { await api('/logout', { method: 'POST', body: '{}' }); location.reload(); });
       root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => load(b.dataset.tab));

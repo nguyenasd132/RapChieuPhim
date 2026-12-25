@@ -26,6 +26,14 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   if (route === 'POST /auth/reset-password') return authRoutes.resetPassword(req, res);
   if (route === 'GET /public/catalog') return json(res, 200, await customerRoutes.publicCatalog());
   if (route === 'POST /login') return authRoutes.login(req, res);
+  if (route === 'GET /session' && url.searchParams.get('optional') === '1') {
+    try {
+      const { user } = await authRoutes.requireSession(req);
+      return authRoutes.getSession(res, user);
+    } catch {
+      return json(res, 200, { authenticated: false });
+    }
+  }
 
   const { token, actor, user } = await authRoutes.requireSession(req);
   if (route === 'GET /session') return authRoutes.getSession(res, user);

@@ -170,11 +170,11 @@
 
   function detectSurface() {
     var path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
-    if (path.indexOf('/admin/') !== -1) return { id: 'admin', label: 'XiTrum Admin', sub: 'Cổng quản trị rạp', icon: 'admin_panel_settings', portalHref: '../danh-muc.html' };
-    if (path.indexOf('/staff/') !== -1) return { id: 'staff', label: 'XiTrum Staff', sub: 'Cổng nhân viên rạp', icon: 'badge', portalHref: '../danh-muc.html' };
-    if (path.indexOf('/mobile/') !== -1) return { id: 'mobile', label: 'XiTrum Mobile', sub: 'Đặt vé nhanh', icon: 'theaters', portalHref: '../danh-muc.html' };
-    if (path.indexOf('/web/') !== -1) return { id: 'web', label: 'XiTrum Cinemas', sub: 'Đặt vé trực tuyến', icon: 'theaters', portalHref: '../danh-muc.html' };
-    return { id: 'portal', label: 'XiTrum Cinemas', sub: 'Danh mục giao diện', icon: 'theaters', portalHref: 'danh-muc.html' };
+    if (path.indexOf('/admin/') !== -1) return { id: 'admin', label: 'XiTrum Admin', sub: 'Cổng quản trị rạp', icon: 'admin_panel_settings', portalHref: '../web/trang-chu.html' };
+    if (path.indexOf('/staff/') !== -1) return { id: 'staff', label: 'XiTrum Staff', sub: 'Cổng nhân viên rạp', icon: 'badge', portalHref: '../web/trang-chu.html' };
+    if (path.indexOf('/mobile/') !== -1) return { id: 'mobile', label: 'XiTrum Mobile', sub: 'Đặt vé nhanh', icon: 'theaters', portalHref: 'trang-chu.html' };
+    if (path.indexOf('/web/') !== -1) return { id: 'web', label: 'XiTrum Cinemas', sub: 'Đặt vé trực tuyến', icon: 'theaters', portalHref: 'trang-chu.html' };
+    return { id: 'portal', label: 'XiTrum Cinemas', sub: 'Danh mục giao diện', icon: 'theaters', portalHref: 'web/trang-chu.html' };
   }
 
   function inferWebIcon(href, label) {
@@ -267,7 +267,7 @@
       '</div>' +
       '<nav class="xt-drawer__nav" aria-label="Điều hướng di động">' + navHtml + '</nav>' +
       '<div class="xt-drawer__foot">' +
-        '<a href="' + escapeHtml(surface.portalHref) + '" class="xt-drawer__portal"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">apps</span><span>Danh mục 34 màn hình</span></a>' +
+        '<a href="' + escapeHtml(surface.portalHref) + '" class="xt-drawer__portal"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">home</span><span>Trang chủ khách hàng</span></a>' +
       '</div>';
 
     document.body.appendChild(drawerEl);
@@ -521,16 +521,394 @@
     }
   });
 
-  function initMovieQueryHydration() {
-    var params = new URLSearchParams(window.location.search);
-    var movieSlug = params.get('movie');
-    if (!movieSlug) return;
-    var match = FALLBACK_MOVIES.filter(function (m) { return slugify(m.title) === movieSlug; })[0];
-    if (!match) return;
-    var h1 = document.querySelector('main h1');
-    if (h1 && h1.textContent.trim() !== match.title) {
-      h1.textContent = match.title;
-      document.title = match.title + ' — XiTrum Cinemas';
+  function resolvePosterUrl(key) {
+    var m = /^phim\/(poster-[a-z0-9-]+\.(?:webp|png|jpg)|banner-[a-z0-9-]+\.(?:webp|png|jpg))$/.exec(String(key || ''));
+    return m ? '../assets/images/' + m[1] : '../assets/images/poster-hanh-tinh-cat.png';
+  }
+
+  function vnDateParts(iso) {
+    var d = new Date(iso);
+    var dayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+    var labelStr = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', day: '2-digit', month: '2-digit' }).format(d);
+    var timeStr = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    return { dayKey: dayStr, dayLabel: labelStr, time: timeStr };
+  }
+
+  function formatVnd(v) {
+    return new Intl.NumberFormat('vi-VN').format(Number(v || 0)) + 'đ';
+  }
+
+  async function initPublicCatalogHydration() {
+    var surface = detectSurface();
+    if (surface.id !== 'web' && surface.id !== 'mobile') return;
+    var path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+    var isHome = path.indexOf('trang-chu.html') !== -1;
+    var isDetail = path.indexOf('chi-tiet-phim.html') !== -1;
+    if (!isHome && !isDetail) return;
+
+    var catalog = null;
+    try {
+      var res = await fetch('/api/tv2/public/catalog', { credentials: 'same-origin' });
+      var ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.indexOf('application/json') !== -1) {
+        catalog = await res.json();
+      }
+    } catch (_) {
+      catalog = null;
+    }
+    if (!catalog || !Array.isArray(catalog.movies) || !catalog.movies.length) return;
+
+    var movies = catalog.movies;
+    var cinemas = Array.isArray(catalog.cinemas) ? catalog.cinemas : [];
+    var screenings = Array.isArray(catalog.screenings) ? catalog.screenings : [];
+    var bySlug = {};
+    movies.forEach(function (m) { bySlug[m.slug] = m; });
+
+    function firstScreeningFor(slug) {
+      return screenings.filter(function (s) { return s.slug === slug; })[0] || null;
+    }
+
+    // 1. Home page hydration (Web + Mobile)
+    if (isHome) {
+      // Update all movie-specific buy links with the real first screening id + movie slug
+      document.querySelectorAll('a[data-movie-buy]').forEach(function (a) {
+        var sl = a.getAttribute('data-movie-buy');
+        var first = firstScreeningFor(sl);
+        a.setAttribute('href', first
+          ? 'chon-ghe.html?screening=' + encodeURIComponent(first.id) + '&movie=' + encodeURIComponent(sl)
+          : 'chon-ghe.html?movie=' + encodeURIComponent(sl));
+      });
+
+      // Hydrate Web Quick Ticket Booker (#qb-movie -> #qb-date -> #qb-time -> #qb-submit)
+      var qbMovie = document.getElementById('qb-movie');
+      var qbDate = document.getElementById('qb-date');
+      var qbTime = document.getElementById('qb-time');
+      var qbSubmit = document.getElementById('qb-submit');
+      if (qbMovie && qbDate && qbTime && qbSubmit) {
+        var nowMovies = movies.filter(function (m) { return m.status === 'DANG_CHIEU'; });
+        qbMovie.innerHTML = nowMovies.map(function (m) {
+          return '<option value="' + escapeHtml(m.slug) + '">' + escapeHtml(m.title) + '</option>';
+        }).join('');
+
+        function syncQbTimes() {
+          var slug = qbMovie.value;
+          var dayKey = qbDate.value;
+          var matching = screenings.filter(function (s) {
+            return s.slug === slug && vnDateParts(s.starts).dayKey === dayKey;
+          });
+          if (!matching.length) {
+            qbTime.innerHTML = '<option value="">Chưa có suất chiếu</option>';
+            qbSubmit.setAttribute('href', 'chon-ghe.html?movie=' + encodeURIComponent(slug));
+            return;
+          }
+          qbTime.innerHTML = matching.map(function (s) {
+            var p = vnDateParts(s.starts);
+            return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(p.time + ' • ' + (s.formatName || s.format || '2D') + ' • ' + s.cinema) + '</option>';
+          }).join('');
+          syncQbHref();
+        }
+
+        function syncQbHref() {
+          var slug = qbMovie.value;
+          var sid = qbTime.value;
+          qbSubmit.setAttribute('href', sid
+            ? 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug)
+            : 'chon-ghe.html?movie=' + encodeURIComponent(slug));
+        }
+
+        function syncQbDates() {
+          var slug = qbMovie.value;
+          var dateMap = {};
+          var dateList = [];
+          screenings.filter(function (s) { return s.slug === slug; }).forEach(function (s) {
+            var p = vnDateParts(s.starts);
+            if (!dateMap[p.dayKey]) {
+              dateMap[p.dayKey] = p.dayLabel;
+              dateList.push(p);
+            }
+          });
+          if (!dateList.length) {
+            qbDate.innerHTML = '<option value="">Chưa mở lịch</option>';
+            syncQbTimes();
+            return;
+          }
+          qbDate.innerHTML = dateList.slice(0, 7).map(function (d) {
+            return '<option value="' + escapeHtml(d.dayKey) + '">' + escapeHtml(d.dayLabel) + '</option>';
+          }).join('');
+          syncQbTimes();
+        }
+
+        qbMovie.addEventListener('change', syncQbDates);
+        qbDate.addEventListener('change', syncQbTimes);
+        qbTime.addEventListener('change', syncQbHref);
+        syncQbDates();
+      }
+
+      // Hydrate Web Showtime Ticket Cards (#showtimes-grid) with REAL DB screenings + cinema filter
+      var showtimesGrid = document.getElementById('showtimes-grid');
+      var cinemaFilters = document.getElementById('home-cinema-filters');
+      var dock = document.getElementById('selection-dock');
+      var dockMovie = document.getElementById('dock-movie');
+      var dockMeta = document.getElementById('dock-meta');
+      var dockCta = document.getElementById('dock-cta');
+      if (showtimesGrid && screenings.length) {
+        var activeCinemaId = cinemas[0] ? String(cinemas[0].id) : 'all';
+
+        function renderCinemaButtons() {
+          if (!cinemaFilters) return;
+          var opts = [{ id: 'all', name: 'Tất cả rạp' }].concat(cinemas.map(function (c) {
+            return { id: String(c.id), name: c.name };
+          }));
+          cinemaFilters.innerHTML = opts.map(function (c) {
+            var active = activeCinemaId === c.id;
+            return '<button type="button" data-home-cinema="' + escapeHtml(c.id) + '" class="min-h-[40px] px-3 py-1.5 rounded-full font-label text-label-sm transition-colors ' +
+              (active ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary') +
+              '">' + escapeHtml(c.name) + '</button>';
+          }).join('');
+          cinemaFilters.querySelectorAll('[data-home-cinema]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeCinemaId = btn.getAttribute('data-home-cinema') || 'all';
+              renderCinemaButtons();
+              renderShowtimeTickets();
+            });
+          });
+        }
+
+        function renderShowtimeTickets() {
+          var pool = activeCinemaId === 'all'
+            ? screenings
+            : screenings.filter(function (s) { return String(s.cinemaId) === activeCinemaId; });
+          var grouped = {};
+          var order = [];
+          pool.forEach(function (s) {
+            if (!grouped[s.slug]) {
+              grouped[s.slug] = [];
+              order.push(s.slug);
+            }
+            grouped[s.slug].push(s);
+          });
+          if (!order.length) {
+            showtimesGrid.innerHTML = '<div class="col-span-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-center text-light-on-surface-variant">Chưa có suất chiếu mở bán tại rạp này.</div>';
+            return;
+          }
+          showtimesGrid.innerHTML = order.map(function (slug) {
+            var list = grouped[slug];
+            var firstDay = vnDateParts(list[0].starts).dayKey;
+            var dayLabel = vnDateParts(list[0].starts).dayLabel;
+            var sameDay = list.filter(function (s) { return vnDateParts(s.starts).dayKey === firstDay; }).slice(0, 6);
+            var movie = bySlug[slug] || { title: list[0].film, ratingAge: 'T13', duration: 110, genres: [], poster: list[0].poster };
+            var posterUrl = resolvePosterUrl(movie.poster || list[0].poster);
+            var minPrice = Math.min.apply(null, sameDay.map(function (s) { return Number(s.priceStd || 85000); }));
+            var fmt = sameDay[0].formatName || sameDay[0].format || '2D';
+            var genresText = Array.isArray(movie.genres) && movie.genres.length ? movie.genres.join(', ') + ' • ' : '';
+            var btns = sameDay.map(function (s) {
+              var p = vnDateParts(s.starts);
+              return '<button type="button" data-screening-id="' + escapeHtml(s.id) + '" data-slug="' + escapeHtml(slug) + '" data-movie="' + escapeHtml(movie.title) + '" data-cinema="' + escapeHtml(s.cinema) + '" data-room="' + escapeHtml(s.room) + '" data-time="' + escapeHtml(p.time + ' · ' + p.dayLabel) + '" data-format="' + escapeHtml(s.formatName || s.format || '2D') + '" data-price="' + escapeHtml(formatVnd(s.priceStd)) + '" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change"><span class="font-mono text-mono-md tabular-nums">' + escapeHtml(p.time) + '</span></button>';
+            }).join('');
+            return '<article class="flex flex-col sm:flex-row rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">' +
+              '<div class="flex-1 p-gutter-lg flex flex-col justify-between gap-gutter-md min-w-0">' +
+                '<div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-gutter-md">' +
+                  '<a href="chi-tiet-phim.html?movie=' + escapeHtml(slug) + '" class="shrink-0"><img src="' + escapeHtml(posterUrl) + '" alt="' + escapeHtml(movie.title) + '" class="w-full aspect-[16/10] sm:w-16 sm:h-24 sm:aspect-auto rounded-md sm:rounded object-cover object-center shadow-sm"></a>' +
+                  '<div class="flex-1 min-w-0 flex flex-col gap-1">' +
+                    '<div class="flex flex-wrap items-center gap-gutter-xs">' +
+                      '<span class="px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm">' + escapeHtml(fmt) + '</span>' +
+                      '<span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm">' + escapeHtml(movie.ratingAge || 'P') + '</span>' +
+                      '<span class="font-label text-label-sm text-light-on-surface-variant">' + escapeHtml(sameDay[0].cinema + ' • ' + dayLabel) + '</span>' +
+                    '</div>' +
+                    '<h3 class="font-headline text-title-lg text-light-on-surface leading-snug"><a href="chi-tiet-phim.html?movie=' + escapeHtml(slug) + '" class="hover:text-light-primary">' + escapeHtml(movie.title) + '</a></h3>' +
+                    '<p class="font-body text-body-md text-light-on-surface-variant">' + escapeHtml(genresText + (movie.duration || 110) + ' phút') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">' + btns + '</div>' +
+              '</div>' +
+              '<div class="hidden sm:flex flex-col items-center justify-between w-4 bg-light-surface-container-lowest relative" aria-hidden="true">' +
+                '<div class="w-4 h-2 rounded-b-full bg-light-surface-container-low border-b border-x border-light-outline-variant"></div>' +
+                '<div class="flex-1 border-l-2 border-dashed border-light-outline-variant my-1"></div>' +
+                '<div class="w-4 h-2 rounded-t-full bg-light-surface-container-low border-t border-x border-light-outline-variant"></div>' +
+              '</div>' +
+              '<div class="sm:w-36 bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary p-gutter-md flex sm:flex-col items-center justify-between gap-gutter-sm text-center shrink-0">' +
+                '<span class="px-gutter-sm py-0.5 rounded-full bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap">VÉ XEM PHIM</span>' +
+                '<div class="flex flex-col items-center"><span class="font-mono text-title-lg text-light-on-primary tabular-nums">' + escapeHtml(formatVnd(minPrice)) + '</span><span class="font-label text-label-sm text-light-on-primary-container">Giá từ / vé</span></div>' +
+                '<a href="chon-ghe.html?screening=' + escapeHtml(sameDay[0].id) + '&movie=' + escapeHtml(slug) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-on-primary/15 hover:bg-light-on-primary/25 text-light-on-primary font-label text-label-sm whitespace-nowrap">Chọn ghế →</a>' +
+              '</div>' +
+            '</article>';
+          }).join('');
+
+          showtimesGrid.querySelectorAll('.showtime-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              showtimesGrid.querySelectorAll('.showtime-btn').forEach(function (b) {
+                b.className = 'showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change';
+              });
+              btn.className = 'showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-primary bg-light-primary text-light-on-primary transition-colors duration-state-change';
+              var sid = btn.getAttribute('data-screening-id') || '';
+              var slug = btn.getAttribute('data-slug') || '';
+              if (dock && dockMovie && dockMeta) {
+                dockMovie.textContent = btn.getAttribute('data-movie') || '';
+                dockMeta.textContent = (btn.getAttribute('data-cinema') || '') + ' • ' + (btn.getAttribute('data-room') || '') + ' • ' + (btn.getAttribute('data-time') || '') + ' • ' + (btn.getAttribute('data-format') || '') + ' • ' + (btn.getAttribute('data-price') || '') + '/vé';
+                if (dockCta) {
+                  dockCta.setAttribute('href', 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug));
+                }
+                dock.classList.remove('hidden');
+              }
+            });
+          });
+        }
+
+        renderCinemaButtons();
+        renderShowtimeTickets();
+      }
+
+      // Hydrate Coming Soon panel with real SAP_CHIEU movies from DB
+      var comingPanel = document.getElementById('panel-coming-soon');
+      var comingMovies = movies.filter(function (m) { return m.status === 'SAP_CHIEU'; });
+      if (comingPanel && comingMovies.length) {
+        comingPanel.innerHTML = comingMovies.map(function (m, idx) {
+          var fallbackImg = idx % 2 === 0 ? '../assets/images/poster-hanh-tinh-cat.png' : '../assets/images/poster-khu-vuon-den-long.png';
+          var posterImg = m.poster ? resolvePosterUrl(m.poster) : fallbackImg;
+          var rel = m.releaseDate ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(new Date(m.releaseDate)) : 'Sắp chiếu';
+          var genres = Array.isArray(m.genres) && m.genres.length ? m.genres.join(', ') + ' • ' : '';
+          return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">' +
+            '<div class="relative aspect-[2/3] bg-dark-surface-container-lowest">' +
+              '<img src="' + escapeHtml(posterImg) + '" alt="' + escapeHtml(m.title) + '" class="w-full h-full object-cover">' +
+              '<span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm">' + escapeHtml(rel) + '</span>' +
+            '</div>' +
+            '<div class="p-gutter-md flex flex-col gap-1">' +
+              '<h3 class="font-headline text-title-lg text-light-on-surface">' + escapeHtml(m.title) + '</h3>' +
+              '<p class="font-body text-body-md text-light-on-surface-variant">' + escapeHtml(genres + (m.duration || 105) + ' phút') + '</p>' +
+              '<a href="chi-tiet-phim.html?movie=' + escapeHtml(m.slug) + '" class="mt-2 font-label text-label-sm text-light-primary hover:underline">Xem chi tiết →</a>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+    }
+
+    // 2. Movie Detail page hydration (Web + Mobile)
+    if (isDetail) {
+      var params = new URLSearchParams(window.location.search);
+      var reqSlug = params.get('movie') || '';
+      var movie = bySlug[reqSlug] || movies.filter(function (m) { return slugify(m.title) === reqSlug; })[0] || movies[0];
+      if (!movie) return;
+
+      var movieScreenings = screenings.filter(function (s) { return s.slug === movie.slug; });
+      var posterUrl = resolvePosterUrl(movie.poster);
+      var bannerUrl = movie.banner ? resolvePosterUrl(movie.banner) : posterUrl;
+      var firstShow = movieScreenings[0] || null;
+      var bookHref = firstShow
+        ? 'chon-ghe.html?screening=' + encodeURIComponent(firstShow.id) + '&movie=' + encodeURIComponent(movie.slug)
+        : 'chon-ghe.html?movie=' + encodeURIComponent(movie.slug);
+
+      document.title = movie.title + ' — XiTrum Cinemas';
+      document.querySelectorAll('[data-detail-title]').forEach(function (el) { el.textContent = movie.title; });
+      document.querySelectorAll('[data-detail-breadcrumb]').forEach(function (el) { el.textContent = movie.title; });
+      document.querySelectorAll('[data-detail-age]').forEach(function (el) { el.textContent = movie.ratingAge || 'P'; });
+      document.querySelectorAll('[data-detail-duration]').forEach(function (el) { el.textContent = (movie.duration || 110) + ' phút'; });
+      document.querySelectorAll('[data-detail-score]').forEach(function (el) {
+        el.textContent = movie.score ? String(movie.score) + (movie.ratingCount ? ' (' + movie.ratingCount + ' đánh giá)' : ' / 10') : 'Sắp công bố';
+      });
+      var relStr = movie.releaseDate ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(movie.releaseDate)) : '';
+      document.querySelectorAll('[data-detail-subtitle]').forEach(function (el) {
+        el.textContent = (movie.originalTitle ? movie.originalTitle + ' • ' : '') + (relStr ? 'Khởi chiếu ' + relStr : '');
+      });
+      if (movie.description) {
+        document.querySelectorAll('[data-detail-description]').forEach(function (el) { el.textContent = movie.description; });
+      }
+      var genresList = Array.isArray(movie.genres) && movie.genres.length ? movie.genres.join(', ') : 'Đang cập nhật';
+      document.querySelectorAll('[data-detail-genres]').forEach(function (el) { el.textContent = genresList; });
+      document.querySelectorAll('[data-detail-director]').forEach(function (el) { el.textContent = movie.director || 'Đang cập nhật'; });
+      var castList = Array.isArray(movie.cast) && movie.cast.length ? movie.cast.join(', ') : 'Đang cập nhật';
+      document.querySelectorAll('[data-detail-cast]').forEach(function (el) { el.textContent = castList; });
+
+      var fmts = [];
+      movieScreenings.forEach(function (s) {
+        var f = s.formatName || s.format;
+        if (f && fmts.indexOf(f) === -1) fmts.push(f);
+      });
+      if (fmts.length) {
+        document.querySelectorAll('[data-detail-formats]').forEach(function (el) { el.textContent = fmts.join(' • '); });
+      }
+      document.querySelectorAll('[data-detail-poster]').forEach(function (img) {
+        img.setAttribute('src', posterUrl);
+        img.setAttribute('alt', movie.title);
+      });
+      document.querySelectorAll('[data-detail-banner],[data-detail-trailer-img],[data-detail-modal-img]').forEach(function (img) {
+        img.setAttribute('src', bannerUrl);
+        img.setAttribute('alt', movie.title);
+      });
+      var modalTitle = document.getElementById('trailer-modal-title');
+      if (modalTitle) modalTitle.textContent = 'Trailer: ' + movie.title + ' (HD 4K)';
+      document.querySelectorAll('[data-detail-book-cta]').forEach(function (a) {
+        a.setAttribute('href', bookHref);
+      });
+
+      // Render REAL date tabs and REAL cinema showtimes for this movie
+      var dateTabs = document.getElementById('detail-date-tabs');
+      var showGrid = document.getElementById('detail-showtimes-grid');
+      if (dateTabs && showGrid) {
+        if (!movieScreenings.length) {
+          dateTabs.innerHTML = '';
+          showGrid.innerHTML = '<div class="col-span-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-center text-light-on-surface-variant">Phim hiện chưa có suất chiếu mở bán. Vui lòng quay lại sau hoặc chọn phim đang chiếu khác.</div>';
+          return;
+        }
+        var dayMap = {};
+        var days = [];
+        movieScreenings.forEach(function (s) {
+          var p = vnDateParts(s.starts);
+          if (!dayMap[p.dayKey]) {
+            dayMap[p.dayKey] = { key: p.dayKey, label: p.dayLabel, items: [] };
+            days.push(dayMap[p.dayKey]);
+          }
+          dayMap[p.dayKey].items.push(s);
+        });
+        var activeDay = days[0].key;
+
+        function renderDetailDates() {
+          dateTabs.innerHTML = days.slice(0, 5).map(function (d) {
+            var active = d.key === activeDay;
+            return '<button type="button" data-detail-day="' + escapeHtml(d.key) + '" class="detail-date-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full font-label text-label-sm ' +
+              (active ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary') +
+              '">' + escapeHtml(d.label) + '</button>';
+          }).join('');
+          dateTabs.querySelectorAll('[data-detail-day]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeDay = btn.getAttribute('data-detail-day') || days[0].key;
+              renderDetailDates();
+              renderDetailShows();
+            });
+          });
+        }
+
+        function renderDetailShows() {
+          var dayItems = (dayMap[activeDay] && dayMap[activeDay].items) || [];
+          var byCinemaRoom = {};
+          var groups = [];
+          dayItems.forEach(function (s) {
+            var key = s.cinema + '||' + s.room + '||' + (s.formatName || s.format || '2D');
+            if (!byCinemaRoom[key]) {
+              byCinemaRoom[key] = { cinema: s.cinema, room: s.room, format: s.formatName || s.format || '2D', items: [] };
+              groups.push(byCinemaRoom[key]);
+            }
+            byCinemaRoom[key].items.push(s);
+          });
+          showGrid.innerHTML = groups.map(function (g) {
+            var links = g.items.map(function (s) {
+              var p = vnDateParts(s.starts);
+              var href = 'chon-ghe.html?screening=' + encodeURIComponent(s.id) + '&movie=' + encodeURIComponent(movie.slug);
+              return '<a href="' + escapeHtml(href) + '" class="min-h-[44px] inline-flex flex-col items-center justify-center px-gutter-md py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums"><span>' + escapeHtml(p.time) + '</span><small class="text-[11px] opacity-75">' + escapeHtml(s.availableSeats + ' ghế trống') + '</small></a>';
+            }).join('');
+            return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">' +
+              '<div class="flex items-start justify-between gap-gutter-sm">' +
+                '<div><h3 class="font-headline text-title-lg text-light-on-surface">' + escapeHtml(g.cinema) + '</h3>' +
+                '<span class="font-body text-body-md text-light-on-surface-variant">' + escapeHtml(g.room + ' • Giá từ ' + formatVnd(g.items[0].priceStd)) + '</span></div>' +
+                '<span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-primary font-label text-label-sm shrink-0">' + escapeHtml(g.format) + '</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-gutter-sm">' + links + '</div>' +
+            '</article>';
+          }).join('');
+        }
+
+        renderDetailDates();
+        renderDetailShows();
+      }
     }
   }
 
@@ -703,10 +1081,14 @@
           var sRes = await fetch('/api/tv2/session', { credentials: 'same-origin' });
           var session = sRes.ok ? await sRes.json().catch(function () { return null; }) : null;
           writeDemoUser(null);
-          if (session && session.role === 'QUAN_LY_RAP') {
+          var nextParam = new URLSearchParams(window.location.search).get('next') || '';
+          var safeNext = (/^(?:\.\.\/(?:web|mobile|staff|admin)\/)?[a-z0-9_-]+\.html(?:\?[^\s#]*)?$/i.test(nextParam)) ? nextParam : '';
+          if (safeNext) {
+            window.location.assign(safeNext);
+          } else if (session && (session.role === 'QUAN_LY_RAP' || session.role === 'ADMIN')) {
             window.location.assign('../admin/dashboard.html');
           } else if (session && (session.role === 'NHAN_VIEN_BAN_VE' || session.role === 'QUAN_LY_CA')) {
-            window.location.assign('../staff/soat-ve.html');
+            window.location.assign('../staff/ban-ve-pos.html');
           } else {
             window.location.assign(isMobilePage ? 'tai-khoan.html' : 'trang-chu.html');
           }
@@ -737,12 +1119,18 @@
     // Let tv2.js manage its own authenticated workspace header on TV2 pages if needed, while still syncing static headers
     var user = null;
     try {
-      var res = await fetch('/api/tv2/session', { credentials: 'same-origin' });
+      var res = await fetch('/api/tv2/session?optional=1', { credentials: 'same-origin' });
       var ct = res.headers.get('content-type') || '';
       if (ct.indexOf('application/json') !== -1 && res.status !== 404) {
         if (res.ok) {
-          user = await res.json();
-          writeDemoUser(null);
+          var payload = await res.json();
+          if (payload && payload.authenticated !== false && payload.name) {
+            user = payload;
+            writeDemoUser(null);
+          } else {
+            writeDemoUser(null);
+            user = null;
+          }
         } else {
           // Real backend says 401/403 not logged in -> clear any stale demo user
           writeDemoUser(null);
@@ -759,10 +1147,10 @@
 
     var displayName = String(user.name).trim();
     var initials = getInitials(displayName);
-    var roleDest = user.role === 'QUAN_LY_RAP'
+    var roleDest = (user.role === 'QUAN_LY_RAP' || user.role === 'ADMIN')
       ? '../admin/dashboard.html'
       : (user.role === 'NHAN_VIEN_BAN_VE' || user.role === 'QUAN_LY_CA')
-        ? '../staff/soat-ve.html'
+        ? '../staff/ban-ve-pos.html'
         : 've-cua-toi.html';
 
     // Hydrate Web header login button -> User account pill + Logout button
@@ -833,7 +1221,7 @@
   mountShell();
   initMovieSearch();
   initPortalFilter();
-  initMovieQueryHydration();
+  void initPublicCatalogHydration();
   initFriendlyFormEnhancements();
   initLoginForms();
   void initCustomerSession();

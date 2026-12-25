@@ -232,7 +232,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.5rem 1rem;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -388,12 +388,13 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-create {
   border: 1px solid var(--admin-border);
   border-radius: 10px;
-  padding: 0.8rem 1rem;
+  padding: 0.35rem 1rem;
   margin: 0 0 1rem;
   background: #f8faff;
 }
 .admin-create summary {
   cursor: pointer;
+  min-height: 44px;
   font-weight: 700;
   font-size: 0.9rem;
   color: var(--admin-primary);
@@ -403,7 +404,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   gap: 0.45rem;
 }
 .admin-create summary::-webkit-details-marker { display: none; }
-.admin-create[open] summary { margin-bottom: 0.85rem; }
+.admin-create[open] { padding-bottom: 1rem; }
+.admin-create[open] summary { margin-bottom: 0.5rem; }
 
 /* Table Controls & Data Table */
 .admin-table-controls {
@@ -528,7 +530,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   align-items: center;
   border-radius: 999px;
   padding: 0.18rem 0.6rem;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1128,9 +1130,9 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-chart-card h3 { font-weight: 700; margin: 0; }
 .admin-chart-card > p { font-size: 0.84rem; color: var(--admin-muted); margin: 0.2rem 0 0.65rem; }
 .admin-chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
-.admin-svg-chart { display: block; width: 100%; min-width: 0; height: auto; min-height: 215px; max-height: 260px; }
-.admin-svg-label { font: 11px system-ui, sans-serif; fill: #3c4b63; }
-.admin-svg-ylabel { font: 10.5px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #64748b; }
+.admin-svg-chart { display: block; width: 100%; min-width: 0; height: auto; min-height: 225px; max-height: 270px; }
+.admin-svg-label { font: 12px system-ui, sans-serif; fill: #3c4b63; }
+.admin-svg-ylabel { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #64748b; }
 .admin-chart-bar { cursor: pointer; transition: opacity 0.12s; }
 .admin-chart-bar:hover, .admin-chart-bar:focus { opacity: 0.68; outline: 2px solid #111; outline-offset: 2px; }
 .admin-chart-legend { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.5rem 0; }
@@ -1231,9 +1233,46 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-modal__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--admin-border); background: #f8f9ff; }
 
 /* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .admin-btn-xs,
+  .admin-select-xs,
+  .admin-btn-xs {
+    min-width: 44px;
+  }
+  .admin-rooms-toolbar input,
+  .admin-rooms-toolbar select,
+  .admin-revenue-form input,
+  .admin-revenue-form select,
+  .admin-revenue-form > button,
+  .admin-table-controls input,
+  .admin-table-controls select,
+  .admin-table-controls button,
+  .admin-table-wrap th button,
+  .admin-queue-actions button,
+  .admin-queue-compose button,
+  .admin-sched-day-btn,
+  .admin-paint-chip {
+    min-height: 44px;
+    height: auto;
+  }
+  .admin-btn-xs {
+    min-width: 44px;
+  }
+  .admin-rooms-toolbar input,
+  .admin-rooms-toolbar select,
+  .admin-revenue-form input,
+  .admin-revenue-form select,
+  .admin-table-controls input,
+  .admin-table-controls select {
+    height: 44px;
+  }
+}
 @media (max-width: 1023px) {
   .admin-workspace > main#app { padding: 1rem; }
   .admin-card { padding: 1rem; }
+}
+@media (max-width: 480px) {
+  .admin-hide-xs { display: none !important; }
 }
 @media (max-width: 900px) {
   .admin-chart-grid { grid-template-columns: 1fr; }

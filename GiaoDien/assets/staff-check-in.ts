@@ -236,7 +236,11 @@
 
   async function start() {
     try {
-      const session = await api<StaffCheckIn.Session>('/session');
+      const session = await api<any>('/session?optional=1');
+      if (!session || session.authenticated === false) {
+        signedOut('');
+        return;
+      }
       if (!['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(session.role)) {
         signedOut('Dùng tài khoản nhân viên bán vé để soát vé.');
         return;

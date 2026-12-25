@@ -149,7 +149,7 @@
   const identity = node('span', 'font-label font-semibold text-light-on-surface max-w-[230px] truncate hidden md:inline');
   const logout = node(
     'button',
-    'min-h-[36px] px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:border-light-primary font-label text-label-sm transition-colors whitespace-nowrap',
+    'min-h-[44px] lg:min-h-[36px] px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:border-light-primary font-label text-label-sm transition-colors whitespace-nowrap',
     'Đăng xuất'
   ) as HTMLButtonElement;
   logout.type = 'button';
@@ -213,7 +213,15 @@
 
   async function start() {
     try {
-      const session = await api<any>('/session');
+      const session = await api<any>('/session?optional=1');
+      if (!session || session.authenticated === false) {
+        work.hidden = true;
+        headerAccountPill.hidden = true;
+        login.hidden = false;
+        notice.classList.add('max-w-md');
+        notice.textContent = '';
+        return;
+      }
       if (!['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(session.role)) {
         throw new Error('Vui lòng đăng nhập bằng tài khoản nhân viên bán vé hoặc quản lý ca.');
       }
@@ -492,7 +500,7 @@
     const countHeader = node('div', 'flex flex-wrap items-center justify-between gap-2');
     countHeader.append(node('h4', 'font-headline text-title-sm', 'Bảng kê tiền mặt (bấm −/+ hoặc nhập số tờ)'));
     const quickCountActions = node('div', 'flex flex-wrap items-center gap-2');
-    const autoFillBtn = btn('Điền khớp két nhanh', 'min-h-[38px] px-3 py-1.5 rounded border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-sm transition-colors');
+    const autoFillBtn = btn('Điền khớp két nhanh', 'min-h-[44px] lg:min-h-[38px] px-3.5 py-2 rounded border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-sm transition-colors');
     autoFillBtn.addEventListener('click', () => {
       const target = Math.max(0, Math.floor(expectedCash));
       const dec = typeof opsCore.decomposeVndDenominations === 'function'
@@ -504,7 +512,7 @@
       updateCount();
       toast(dec.remainder ? `Đã điền gần khớp (lẻ ${money(dec.remainder)}).` : 'Đã điền mệnh giá khớp tiền mặt hệ thống.', 'info');
     });
-    const clearCountBtn = btn('Đặt về 0', 'min-h-[38px] px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:border-light-primary font-label text-label-sm transition-colors');
+    const clearCountBtn = btn('Đặt về 0', 'min-h-[44px] lg:min-h-[38px] px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:border-light-primary font-label text-label-sm transition-colors');
     clearCountBtn.addEventListener('click', () => {
       countFields.forEach(x => { x.input.value = '0'; });
       updateCount();
@@ -742,14 +750,14 @@
     const cash = field('Tiền khách đưa (đ)', 'number', '0');
     cash.input.id = 'pos-cash-given';
     const quickCashRow = node('div', 'grid grid-cols-4 gap-1.5');
-    const exactBtn = btn('Đủ tiền', 'min-h-[40px] rounded border border-light-primary bg-light-surface-variant text-light-primary font-label text-label-sm');
+    const exactBtn = btn('Đủ tiền', 'min-h-[44px] rounded border border-light-primary bg-light-surface-variant text-light-primary font-label text-label-sm');
     exactBtn.addEventListener('click', () => {
       cash.input.value = String(Number(cash.input.dataset.total || 0));
       update();
     });
     quickCashRow.append(exactBtn);
     [100000, 200000, 500000].forEach(amt => {
-      const qb = btn((amt / 1000) + 'k', 'min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums');
+      const qb = btn((amt / 1000) + 'k', 'min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums');
       qb.addEventListener('click', () => {
         cash.input.value = String(amt);
         update();
@@ -803,18 +811,18 @@
 
     const seatBaseClass = (seatType: string, isSelected: boolean, isDisabled: boolean) => {
       if (isDisabled) {
-        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-transparent bg-light-surface-dim text-light-on-surface-variant/70 font-mono text-label-sm tabular-nums cursor-not-allowed';
+        return 'w-11 h-11 rounded border border-transparent bg-light-surface-dim text-light-on-surface-variant/70 font-mono text-label-sm tabular-nums cursor-not-allowed';
       }
       if (isSelected) {
-        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border-2 border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm font-semibold tabular-nums shadow-sm transition-colors';
+        return 'w-11 h-11 rounded border-2 border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm font-semibold tabular-nums shadow-sm transition-colors';
       }
       if (seatType === 'VIP') {
-        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-purple-500 bg-purple-50 text-purple-900 hover:bg-purple-100 font-mono text-label-sm tabular-nums transition-colors';
+        return 'w-11 h-11 rounded border border-purple-500 bg-purple-50 text-purple-900 hover:bg-purple-100 font-mono text-label-sm tabular-nums transition-colors';
       }
       if (seatType === 'SWEETBOX') {
-        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-blue-500 bg-blue-50 text-blue-900 hover:bg-blue-100 font-mono text-label-sm tabular-nums transition-colors';
+        return 'w-11 h-11 rounded border border-blue-500 bg-blue-50 text-blue-900 hover:bg-blue-100 font-mono text-label-sm tabular-nums transition-colors';
       }
-      return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums transition-colors';
+      return 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums transition-colors';
     };
 
     const update = () => {
@@ -925,7 +933,7 @@
         ticketTypes.forEach((t: any) => {
           const b = btn(
             'Tất cả: ' + t.name,
-            'min-h-[40px] px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary font-label text-label-sm'
+            'min-h-[44px] px-3.5 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary font-label text-label-sm'
           );
           b.addEventListener('click', () => {
             selected.forEach((_, sid) => selected.set(sid, t.code));
@@ -950,12 +958,12 @@
       productBox.replaceChildren();
       products.forEach(prod => {
         const row = node('div', 'flex items-center justify-between gap-2 border border-light-outline-variant rounded-md p-3 bg-light-surface-container-low');
-        const info = node('div', 'min-w-0');
-        info.append(node('p', 'font-label text-label-lg text-light-on-surface truncate', prod.name), node('span', 'font-mono text-label-sm text-light-primary tabular-nums', money(prod.price)));
+        const info = node('div', 'min-w-0 flex-1');
+        info.append(node('p', 'font-label text-label-lg text-light-on-surface leading-snug', prod.name), node('span', 'font-mono text-label-sm text-light-primary tabular-nums', money(prod.price)));
         const ctrl = node('div', 'flex items-center gap-1.5 shrink-0');
-        const dec = btn('−', 'w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-bold');
+        const dec = btn('−', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest font-bold');
         const val = node('span', 'w-7 text-center font-mono text-body-md tabular-nums', '0');
-        const inc = btn('+', 'w-10 h-10 rounded border border-light-primary bg-light-surface-variant text-light-primary font-bold');
+        const inc = btn('+', 'w-11 h-11 rounded border border-light-primary bg-light-surface-variant text-light-primary font-bold');
         const setQty = (next: number) => {
           const clamped = Math.max(0, Math.min(30, next));
           val.textContent = String(clamped);
@@ -1137,11 +1145,11 @@
     const scopeAllBtn = btn('Toàn bộ lịch sử', '');
     const syncScopeBtns = () => {
       scopeActiveBtn.className = currentScope === 'active'
-        ? 'min-h-[34px] px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
-        : 'min-h-[34px] px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-primary font-label text-label-sm whitespace-nowrap transition-colors';
+        ? 'min-h-[44px] lg:min-h-[36px] px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
+        : 'min-h-[44px] lg:min-h-[36px] px-3 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-primary font-label text-label-sm whitespace-nowrap transition-colors';
       scopeAllBtn.className = currentScope === 'all'
-        ? 'min-h-[34px] px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
-        : 'min-h-[34px] px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-primary font-label text-label-sm whitespace-nowrap transition-colors';
+        ? 'min-h-[44px] lg:min-h-[36px] px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
+        : 'min-h-[44px] lg:min-h-[36px] px-3 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-primary font-label text-label-sm whitespace-nowrap transition-colors';
     };
     scopeWrap.append(scopeActiveBtn, scopeAllBtn);
     queueHead.append(scopeWrap);
@@ -1170,8 +1178,8 @@
         const active = tb.dataset.status === currentFilter;
         tb.setAttribute('aria-selected', active ? 'true' : 'false');
         tb.className = active
-          ? 'min-h-[40px] px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
-          : 'min-h-[40px] px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm whitespace-nowrap';
+          ? 'min-h-[44px] px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
+          : 'min-h-[44px] px-3.5 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm whitespace-nowrap';
       });
     };
 
@@ -1256,7 +1264,7 @@
 
         // Quick 2-step prep toggle ("Xong món" -> moves to Chờ khách nhận)
         if (stage === 'prep') {
-          const readyBtn = btn('Xong món', 'min-h-[38px] px-3 py-1 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap');
+          const readyBtn = btn('Xong món', 'min-h-[44px] px-3.5 py-2 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap');
           readyBtn.addEventListener('click', () => {
             readyOrders.add(String(row.orderId));
             saveReadySet(readyOrders);
@@ -1278,7 +1286,7 @@
           if (it.claimedAt) {
             line.append(node('span', 'font-mono text-label-sm text-success', 'Hoàn tất'));
           } else {
-            const claim = btn('Xác nhận đã giao', 'min-h-[40px] px-3 py-1.5 rounded bg-light-primary text-light-on-primary text-label-sm font-label hover:bg-light-primary-container disabled:opacity-50 whitespace-nowrap');
+            const claim = btn('Xác nhận đã giao', 'min-h-[44px] px-3.5 py-2 rounded bg-light-primary text-light-on-primary text-label-sm font-label hover:bg-light-primary-container disabled:opacity-50 whitespace-nowrap');
             claim.addEventListener('click', async () => {
               claim.disabled = true;
               try {
@@ -1396,9 +1404,9 @@
           isEmpty ? 'Hết hàng' : isLow ? 'Sắp hết' : 'Còn hàng');
 
         const ctrl = node('div', 'inline-flex items-center gap-1.5 shrink-0');
-        const minus = btn('−', 'w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
+        const minus = btn('−', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
         minus.setAttribute('aria-label', 'Giảm tồn kho ' + item.name);
-        const plus = btn('+', 'w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
+        const plus = btn('+', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
         plus.setAttribute('aria-label', 'Tăng tồn kho ' + item.name);
         minus.addEventListener('click', () => {
           item.qty = Math.max(0, item.qty - 1);
