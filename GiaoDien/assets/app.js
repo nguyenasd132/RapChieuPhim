@@ -84,7 +84,16 @@
     });
   });
 
-  // 3. Skip-to-content accessibility link
+  // 3. Skip-to-content accessibility link + default inline SVG favicon
+  function ensureFavicon() {
+    if (document.querySelector('link[rel*="icon"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/svg+xml';
+    link.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23004AC6'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='16' fill='%23fff'%3EX%3C/text%3E%3C/svg%3E";
+    document.head.appendChild(link);
+  }
+
   function ensureSkipLink() {
     var mainEl = document.querySelector('main');
     if (mainEl && !document.querySelector('.xt-skip-link')) {
@@ -192,7 +201,10 @@
     var header = document.querySelector('header');
     if (!header) return;
 
-    var links = Array.prototype.slice.call(sourceNav.querySelectorAll('a[href]')).map(function (a) {
+    var links = Array.prototype.slice.call(sourceNav.querySelectorAll('a[href]')).filter(function (a) {
+      var raw = (a.getAttribute('href') || '').trim();
+      return raw !== '../index.html' && raw !== 'index.html';
+    }).map(function (a) {
       var iconEl = a.querySelector('.material-symbols-outlined');
       var text = a.textContent.replace(iconEl ? iconEl.textContent : '', '').trim();
       var href = safeHref(a.getAttribute('href'));
@@ -280,16 +292,15 @@
 
   // 6. Live Movie Search Modal (wires all "Tìm kiếm phim" buttons on web & mobile)
   var FALLBACK_MOVIES = [
-    { title: 'Biên Niên Sử Hành Tinh Cát', genre: 'Viễn tưởng • 154 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Mùa Đông Hà Nội 1946', genre: 'Lịch sử • 128 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Mật Mã Đêm Mưa', genre: 'Hành động • 118 phút', format: '4DX', age: 'T16', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Đảo Rồng Thức Giấc', genre: 'Hoạt hình • 106 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' }
+    { title: 'Biên Niên Sử Hành Tinh Cát', genre: 'Viễn tưởng • 154 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat', seatHref: 'chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat' },
+    { title: 'Mùa Đông Hà Nội 1946', genre: 'Lịch sử, Tâm lý • 108 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mua-dong-ha-noi-1946', seatHref: 'chon-ghe.html?movie=mua-dong-ha-noi-1946' },
+    { title: 'Mật Mã Đêm Mưa', genre: 'Hình sự, Giật gân • 118 phút', format: '2D Phụ đề', age: 'T18', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mat-ma-dem-mua', seatHref: 'chon-ghe.html?movie=mat-ma-dem-mua' },
+    { title: 'Khu Vườn Đèn Lồng', genre: 'Hoạt hình • 104 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' }
   ];
 
   function extractMoviesFromDom() {
     var seen = {};
     var items = [];
-    // Prefer canonical movie poster panels (now showing first, then upcoming) before generic articles
     var containers = [
       { el: document.querySelector('#panel-now-showing, #m-panel-now'), upcoming: false },
       { el: document.querySelector('#panel-coming-soon, #m-panel-soon'), upcoming: true }
@@ -305,13 +316,14 @@
         seen[title] = true;
         var metaEl = card.querySelector('p');
         var rawText = card.textContent || '';
-        var formatMatch = rawText.match(/\b(IMAX Laser|IMAX 2D|IMAX|4DX|2D Lồng tiếng|2D Phụ đề|2D)\b/);
-        var ageMatch = rawText.match(/\b(T18|T16|T13|P|K)\b/);
+        var formatMatch = rawText.match(/(?:^|[^\p{L}\p{N}])(IMAX Laser|IMAX 2D|IMAX|4DX|2D Lồng tiếng|2D Phụ đề|2D)(?:$|[^\p{L}\p{N}])/iu);
+        var ageMatch = rawText.match(/(?:^|[^\p{L}\p{N}])(T18|T16|T13|P|K)(?:$|[^\p{L}\p{N}])/u);
         var ratingMatch = rawText.match(/\b([789]\.\d)\b/);
+        var releaseMatch = rawText.match(/Khởi chiếu\s+\d{1,2}\/\d{1,2}/i);
         var slug = slugify(title);
         items.push({
           title: title,
-          genre: metaEl ? metaEl.textContent.trim() : (entry.upcoming ? 'Sắp khởi chiếu' : ''),
+          genre: metaEl ? metaEl.textContent.trim() : (releaseMatch ? releaseMatch[0] : ''),
           format: formatMatch ? formatMatch[1] : '',
           age: ageMatch ? ageMatch[1] : '',
           rating: ratingMatch ? ratingMatch[1] : '',
@@ -344,9 +356,9 @@
       '<div class="xt-search-dialog">' +
         '<div class="xt-search-bar">' +
           '<span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">search</span>' +
-          '<input id="xt-movie-search-input" type="search" placeholder="Tìm tên phim, thể loại, định dạng (VD: IMAX, Hành Tinh Cát)..." autocomplete="off">' +
+          '<input id="xt-movie-search-input" type="search" placeholder="Tìm phim, thể loại, IMAX..." autocomplete="off">' +
           '<span class="xt-search-kbd">ESC</span>' +
-          '<button type="button" data-search-close aria-label="Đóng tìm kiếm" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-light-surface-container text-light-on-surface-variant">' +
+          '<button type="button" data-search-close aria-label="Đóng tìm kiếm" class="inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-container text-light-on-surface-variant">' +
             '<span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>' +
           '</button>' +
         '</div>' +
@@ -509,7 +521,21 @@
     }
   });
 
+  function initMovieQueryHydration() {
+    var params = new URLSearchParams(window.location.search);
+    var movieSlug = params.get('movie');
+    if (!movieSlug) return;
+    var match = FALLBACK_MOVIES.filter(function (m) { return slugify(m.title) === movieSlug; })[0];
+    if (!match) return;
+    var h1 = document.querySelector('main h1');
+    if (h1 && h1.textContent.trim() !== match.title) {
+      h1.textContent = match.title;
+      document.title = match.title + ' — XiTrum Cinemas';
+    }
+  }
+
   function mountShell() {
+    ensureFavicon();
     ensureSkipLink();
     initResponsiveDrawer();
   }
@@ -517,6 +543,7 @@
   mountShell();
   initMovieSearch();
   initPortalFilter();
+  initMovieQueryHydration();
 
   window.XiTrumUI = {
     getState: function () { return Object.assign({}, uiState); },

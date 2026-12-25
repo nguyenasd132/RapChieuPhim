@@ -7,6 +7,8 @@
   const api = async <T=any>(path:string, body?:Json):Promise<T> => {
     const r=await fetch('/api/tv2'+path,{method:body?'POST':'GET',credentials:'same-origin',
       headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    const ct=r.headers.get('content-type')||'';
+    if(!ct.includes('application/json')) throw new Error('Mở trang nhân viên qua máy chủ XiTrum (npm --prefix GiaoDien start) để đồng bộ dữ liệu trực tiếp.');
     const data=await r.json().catch(()=>({message:'Phản hồi máy chủ không hợp lệ.'}));
     if(!r.ok) throw new Error(data.message || 'Yêu cầu thất bại.');
     return data as T;

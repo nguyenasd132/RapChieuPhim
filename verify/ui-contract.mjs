@@ -107,12 +107,30 @@ for (const [dir, expectedCount] of Object.entries(dirs)) {
       if (/<button[^>]*type="button"[^>]*>\s*(?:<span[^>]*>)?Mua vé(?:<\/span>)?\s*<\/button>/.test(html)) {
         errors.push('web/trang-chu.html still contains dead <button>Mua vé</button>');
       }
+      if (/<button[^>]*aria-label="Xem trailer"/.test(html)) {
+        errors.push('web/trang-chu.html still contains dead Xem trailer <button>');
+      }
+      if (html.includes('<a href="chon-ghe.html"  class="flex-1 py-gutter-xs')) {
+        errors.push('web/trang-chu.html Mua vé <a> CTA missing flex centering');
+      }
     }
-    // Check relative .html links
+    if (dir === 'mobile' && file === 'trang-chu.html') {
+      if (/href="khieu-nai\.html"[\s\S]{0,200}Cụm rạp/.test(html)) {
+        errors.push('mobile/trang-chu.html Cụm rạp link misdirected to khieu-nai.html');
+      }
+    }
+    if (dir === 'staff' && file === 'ban-ve-pos.html') {
+      if (/(?<!sm:)w-10 h-9/.test(html)) {
+        errors.push('staff/ban-ve-pos.html seat buttons still uncompacted w-10 h-9 on mobile');
+      }
+    }
+    // Check relative .html links (including those with ?query or #hash)
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     for (const href of hrefs) {
-      if (href.endsWith('.html') && !href.startsWith('http')) {
-        const target = path.resolve(fullDir, href.split('#')[0].split('?')[0]);
+      if (href.startsWith('http') || href.startsWith('tel:') || href.startsWith('mailto:')) continue;
+      const base = href.split('#')[0].split('?')[0];
+      if (base.endsWith('.html')) {
+        const target = path.resolve(fullDir, base);
         if (!fs.existsSync(target)) {
           errors.push(`${dir}/${file} has broken relative link: ${href}`);
         }
