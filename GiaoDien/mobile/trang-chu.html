@@ -33,12 +33,13 @@
     </header>
 
     <!-- Main Content (Single-Column Mobile Layout) -->
-    <main class="flex-1 px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm">
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
 
       <!-- Mobile Hero Spotlight -->
-      <section class="relative overflow-hidden rounded-lg bg-dark-surface-container-lowest text-dark-on-surface min-h-[192px] grid items-end border border-light-outline-variant shadow-sm">
-        <img src="../assets/images/banner-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="absolute inset-0 w-full h-full object-cover">
-        <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-light-primary/60 to-light-secondary/25"></div>
+      <section class="group relative overflow-hidden rounded-lg bg-dark-surface-container-lowest text-dark-on-surface aspect-[16/10] sm:aspect-[16/9] min-h-[210px] grid items-end border border-light-outline-variant shadow-sm">
+        <img src="../assets/images/banner-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-surface-enter group-hover:scale-[1.03]">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-light-primary/50 via-light-primary/20 to-light-secondary/30 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
         <div class="relative z-10 p-gutter-md flex flex-col gap-gutter-xs">
           <div class="flex items-center gap-gutter-xs">
             <span class="px-gutter-sm py-0.5 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">IMAX Laser</span>
@@ -60,19 +61,19 @@
       <section aria-label="Chọn ngày chiếu" class="flex flex-col gap-gutter-xs">
 
         <div class="grid grid-cols-3 gap-gutter-xs">
-          <button type="button" class="m-date-btn py-2 px-1 rounded border-2 border-light-primary bg-light-surface-variant text-light-primary font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Hôm nay 03/12</button>
-          <button type="button" class="m-date-btn py-2 px-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Thứ 5 04/12</button>
-          <button type="button" class="m-date-btn py-2 px-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Thứ 6 05/12</button>
+          <button type="button" class="m-date-btn min-h-[44px] py-2 px-1 rounded border-2 border-light-primary bg-light-surface-variant text-light-primary font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Hôm nay 03/12</button>
+          <button type="button" class="m-date-btn min-h-[44px] py-2 px-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Thứ 5 04/12</button>
+          <button type="button" class="m-date-btn min-h-[44px] py-2 px-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Thứ 6 05/12</button>
         </div>
       </section>
 
       <!-- Tabs + 1-Column Movie List -->
       <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
         <div role="tablist" aria-label="Trạng thái phim" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
-          <button role="tab" id="m-tab-now" aria-selected="true" aria-controls="m-panel-now" tabindex="0" class="pb-gutter-sm border-b-2 border-light-primary text-light-primary whitespace-nowrap">
+          <button role="tab" id="m-tab-now" aria-selected="true" aria-controls="m-panel-now" tabindex="0" class="min-h-[44px] inline-flex items-center pb-gutter-sm border-b-2 border-light-primary text-light-primary whitespace-nowrap">
             <span class="font-label text-label-lg" data-design-text-token="label-lg">Đang chiếu</span>
           </button>
-          <button role="tab" id="m-tab-soon" aria-selected="false" aria-controls="m-panel-soon" tabindex="-1" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant whitespace-nowrap">
+          <button role="tab" id="m-tab-soon" aria-selected="false" aria-controls="m-panel-soon" tabindex="-1" class="min-h-[44px] inline-flex items-center pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant whitespace-nowrap">
             <span class="font-label text-label-lg" data-design-text-token="label-lg">Sắp chiếu</span>
           </button>
         </div>
@@ -82,8 +83,8 @@
 
           <!-- Card 1 -->
           <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
-            <div class="grid grid-cols-[92px_1fr] gap-gutter-md items-start">
-              <div class="relative aspect-[2/3] rounded overflow-hidden bg-dark-surface-container-lowest">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="relative w-full aspect-[16/10] rounded-md overflow-hidden bg-dark-surface-container-lowest">
                 <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-full h-full object-cover">
                 <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">T16</span>
               </div>
@@ -121,8 +122,8 @@
 
           <!-- Card 2 -->
           <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
-            <div class="grid grid-cols-[92px_1fr] gap-gutter-md items-start">
-              <div class="relative aspect-[2/3] rounded overflow-hidden bg-dark-surface-container-lowest">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="relative w-full aspect-[16/10] rounded-md overflow-hidden bg-dark-surface-container-lowest">
                 <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="w-full h-full object-cover">
                 <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">T13</span>
               </div>
@@ -160,8 +161,8 @@
 
           <!-- Card 3 -->
           <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
-            <div class="grid grid-cols-[92px_1fr] gap-gutter-md items-start">
-              <div class="relative aspect-[2/3] rounded overflow-hidden bg-dark-surface-container-lowest">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="relative w-full aspect-[16/10] rounded-md overflow-hidden bg-dark-surface-container-lowest">
                 <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="w-full h-full object-cover">
                 <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-light-error text-light-on-error font-label text-label-sm" data-design-text-token="label-sm">T18</span>
               </div>
@@ -199,8 +200,8 @@
         </div>
 
         <div role="tabpanel" id="m-panel-soon" aria-labelledby="m-tab-soon" hidden class="hidden grid-cols-1 gap-gutter-md">
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md grid grid-cols-[80px_1fr] gap-gutter-md items-center">
-            <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Ánh Trăng Phương Nam" class="w-full aspect-[2/3] object-cover rounded">
+          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Ánh Trăng Phương Nam" class="w-full aspect-[16/10] object-cover object-center rounded-md">
             <div class="flex flex-col gap-1">
               <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Khởi chiếu 12/12</span>
               <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Ánh Trăng Phương Nam</h3>
@@ -212,20 +213,20 @@
     </main>
 
     <!-- Sticky Mobile Bottom Navigation -->
-    <nav aria-label="Điều hướng ứng dụng" class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm h-16 grid grid-cols-4 items-center">
-      <a href="#m-panel-now" class="flex flex-col items-center justify-center gap-0.5 text-light-primary">
+    <nav aria-label="Điều hướng ứng dụng" class="shrink-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm min-h-[64px] grid grid-cols-4 items-center">
+      <a href="#m-panel-now" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-primary">
         <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">movie</span>
         <span class="font-label text-label-sm" data-design-text-token="label-sm">Phim</span>
       </a>
-      <a href="khieu-nai.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+      <a href="khieu-nai.html" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">support_agent</span>
         <span class="font-label text-label-sm" data-design-text-token="label-sm">Hỗ trợ</span>
       </a>
-      <a href="ve-cua-toi.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+      <a href="ve-cua-toi.html" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
         <span class="font-label text-label-sm" data-design-text-token="label-sm">Vé của tôi</span>
       </a>
-      <a href="tai-khoan.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+      <a href="tai-khoan.html" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
         <span class="font-label text-label-sm" data-design-text-token="label-sm">Tài khoản</span>
       </a>
@@ -242,9 +243,9 @@
 
       function switchTab(active, inactive, showP, hideP) {
         active.setAttribute('aria-selected', 'true');
-        active.className = 'pb-gutter-sm border-b-2 border-light-primary text-light-primary whitespace-nowrap';
+        active.className = 'min-h-[44px] inline-flex items-center pb-gutter-sm border-b-2 border-light-primary text-light-primary whitespace-nowrap';
         inactive.setAttribute('aria-selected', 'false');
-        inactive.className = 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant whitespace-nowrap';
+        inactive.className = 'min-h-[44px] inline-flex items-center pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant whitespace-nowrap';
         showP.hidden = false;
         showP.classList.remove('hidden');
         showP.classList.add('grid');

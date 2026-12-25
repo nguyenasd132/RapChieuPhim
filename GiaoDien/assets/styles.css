@@ -406,6 +406,7 @@ textarea:focus-visible,
 .xt-search-bar input {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;

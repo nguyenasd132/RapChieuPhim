@@ -31,7 +31,7 @@
     <!-- Main Navigation Header -->
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant shadow-sm">
       <div class="max-w-7xl mx-auto px-3 sm:px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
-        <a href="trang-chu.html" class="flex items-center gap-2 text-light-on-surface min-w-0">
+        <a href="trang-chu.html" class="flex items-center gap-2 min-h-[44px] text-light-on-surface min-w-0">
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
             <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
           </span>
@@ -49,7 +49,7 @@
         </nav>
 
         <div class="flex items-center gap-gutter-sm shrink-0">
-          <a href="ve-cua-toi.html" class="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <a href="ve-cua-toi.html" class="shrink-0 whitespace-nowrap min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
             <span class="font-label text-label-lg" data-design-text-token="label-lg">Trung Nguyên</span>
           </a>
@@ -58,15 +58,16 @@
     </header>
 
     <!-- Cinematic Movie Hero Stage -->
-    <section class="relative bg-dark-surface-container-lowest text-dark-on-surface overflow-hidden">
-      <img src="../assets/images/banner-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="absolute inset-0 w-full h-full object-cover opacity-45">
-      <div class="absolute inset-0 bg-gradient-to-r from-dark-surface-container-lowest via-dark-surface-container-lowest/90 to-light-primary/35"></div>
+    <section class="group relative bg-dark-surface-container-lowest text-dark-on-surface overflow-hidden">
+      <img src="../assets/images/banner-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="absolute inset-0 w-full h-full object-cover object-center opacity-80">
+      <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/15 pointer-events-none"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-light-primary/45 via-light-primary/15 to-light-secondary/30 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
       <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest via-transparent to-dark-surface-container-lowest/50"></div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg">
         <!-- Breadcrumb -->
         <div class="flex items-center gap-gutter-xs text-dark-on-surface-variant">
-          <a href="trang-chu.html" class="font-label text-label-sm hover:text-accent inline-flex items-center gap-1">
+          <a href="trang-chu.html" class="min-h-[44px] font-label text-label-sm hover:text-accent inline-flex items-center gap-1">
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
             <span>Trang chủ</span>
           </a>
@@ -80,7 +81,7 @@
             <div class="rounded-md overflow-hidden border border-dark-outline-variant shadow-lg bg-dark-surface-container">
               <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-full aspect-[2/3] object-cover">
             </div>
-            <button type="button" class="open-trailer-btn mt-gutter-sm w-full h-10 rounded border border-dark-outline bg-dark-surface-container-low/90 text-light-on-primary hover:border-accent hover:text-accent font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
+            <button type="button" class="open-trailer-btn mt-gutter-sm w-full min-h-[44px] rounded border border-dark-outline bg-dark-surface-container-low/90 text-light-on-primary hover:border-accent hover:text-accent font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
               <span>Phát Trailer (02:24)</span>
             </button>
@@ -129,11 +130,11 @@
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-              <a href="#lich-chieu-phim" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:bg-light-surface-container-lowest transition-colors duration-state-change font-label text-label-lg">
+              <a href="#lich-chieu-phim" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:bg-light-surface-container-lowest transition-colors duration-state-change font-label text-label-lg">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
                 <span data-design-text-token="label-lg">Chọn suất chiếu &amp; Đặt vé</span>
               </a>
-              <button type="button" class="open-trailer-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-dark-surface-container-high transition-colors duration-state-change font-label text-label-lg">
+              <button type="button" class="open-trailer-btn min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-dark-surface-container-high transition-colors duration-state-change font-label text-label-lg">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_display</span>
                 <span data-design-text-token="label-lg">Xem Trailer chính thức</span>
               </button>
@@ -198,9 +199,9 @@
 
           <!-- Date Pills -->
           <div class="flex items-center gap-gutter-xs" id="detail-date-tabs">
-            <button type="button" class="detail-date-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Hôm nay • 03/12</button>
-            <button type="button" class="detail-date-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm">Thứ Năm • 04/12</button>
-            <button type="button" class="detail-date-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm">Thứ Sáu • 05/12</button>
+            <button type="button" class="detail-date-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Hôm nay • 03/12</button>
+            <button type="button" class="detail-date-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm">Thứ Năm • 04/12</button>
+            <button type="button" class="detail-date-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm">Thứ Sáu • 05/12</button>
           </div>
         </div>
 
@@ -215,10 +216,10 @@
               <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-primary font-label text-label-sm shrink-0">IMAX 2D</span>
             </div>
             <div class="flex flex-wrap gap-gutter-sm">
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">16:15</a>
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border-2 border-light-primary bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-mono text-mono-md tabular-nums">18:30</a>
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">20:45</a>
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">22:30</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">16:15</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border-2 border-light-primary bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-mono text-mono-md tabular-nums">18:30</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">20:45</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">22:30</a>
             </div>
           </article>
 
@@ -232,9 +233,9 @@
               <span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-secondary font-label text-label-sm shrink-0">2D Atmos</span>
             </div>
             <div class="flex flex-wrap gap-gutter-sm">
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">17:00</a>
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">19:45</a>
-              <a href="chon-ghe.html" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">21:50</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">17:00</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">19:45</a>
+              <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums">21:50</a>
             </div>
           </article>
         </div>
@@ -288,7 +289,7 @@
           <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Gửi cảm nhận của bạn</h3>
           <div class="flex flex-col gap-1.5">
             <label for="review-score" class="font-label text-label-sm text-light-on-surface">Chấm điểm</label>
-            <select id="review-score" class="w-full rounded border-light-outline-variant bg-light-surface-container-low font-mono text-body-md py-2">
+            <select id="review-score" class="w-full min-h-[44px] rounded border-light-outline-variant bg-light-surface-container-low font-mono text-body-md py-2">
               <option value="10/10">★ 10/10 • Tuyệt phẩm</option>
               <option value="9/10">★ 9/10 • Rất hay</option>
               <option value="8/10">★ 8/10 • Đáng xem</option>
@@ -298,7 +299,7 @@
             <label for="review-text" class="font-label text-label-sm text-light-on-surface">Bình luận</label>
             <textarea id="review-text" rows="3" placeholder="Chia sẻ cảm nhận về âm thanh, hình ảnh hoặc nội dung phim..." class="w-full rounded border-light-outline-variant bg-light-surface-container-low font-body text-body-md p-gutter-sm"></textarea>
           </div>
-          <button type="submit" class="w-full h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+          <button type="submit" class="w-full min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
             Đăng bình luận
           </button>
         </form>
@@ -310,8 +311,8 @@
       <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-light-on-surface-variant">
         <span class="font-body text-body-md" data-design-text-token="body-md">© 2026 XiTrum Cinemas. Hệ thống rạp chiếu phim Việt Nam.</span>
         <div class="flex items-center gap-gutter-lg">
-          <a href="khieu-nai.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
-          <a href="khieu-nai.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Điều khoản</a>
+          <a href="khieu-nai.html" class="inline-flex items-center min-h-[44px] px-1 font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
+          <a href="khieu-nai.html" class="inline-flex items-center min-h-[44px] px-1 font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Điều khoản</a>
           <span class="font-label text-label-sm" data-design-text-token="label-sm">Hotline: 1900 6868</span>
         </div>
       </div>

@@ -383,8 +383,8 @@
         if (m.rating) metaParts.push('★ ' + m.rating);
         if (m.genre) metaParts.push(m.genre);
         var ctaHtml = m.upcoming
-          ? '<span class="px-3 py-1.5 rounded bg-light-surface-container text-light-on-surface-variant text-label-sm font-label whitespace-nowrap">Sắp chiếu</span>'
-          : '<a href="' + escapeHtml(safeHref(m.seatHref)) + '" class="px-3 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container text-label-sm font-label whitespace-nowrap">Chọn ghế</a>';
+          ? '<span class="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded bg-light-surface-container text-light-on-surface-variant text-label-sm font-label whitespace-nowrap">Sắp chiếu</span>'
+          : '<a href="' + escapeHtml(safeHref(m.seatHref)) + '" class="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container text-label-sm font-label whitespace-nowrap">Chọn ghế</a>';
 
         return '<div class="xt-search-item">' +
           '<div class="xt-search-item__info">' +
@@ -392,7 +392,7 @@
             '<p class="xt-search-item__meta">' + escapeHtml(metaParts.join(' • ')) + '</p>' +
           '</div>' +
           '<div class="xt-search-item__actions">' +
-            '<a href="' + escapeHtml(safeHref(m.detailHref)) + '" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary text-label-sm font-label whitespace-nowrap">Chi tiết</a>' +
+            '<a href="' + escapeHtml(safeHref(m.detailHref)) + '" class="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary text-label-sm font-label whitespace-nowrap">Chi tiết</a>' +
             ctaHtml +
           '</div>' +
         '</div>';
