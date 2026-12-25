@@ -484,10 +484,10 @@
 
   // 6. Live Movie Search Modal (wires all "Tìm kiếm phim" buttons on web & mobile)
   var FALLBACK_MOVIES = [
-    { title: 'Biên Niên Sử Hành Tinh Cát', genre: 'Viễn tưởng • 154 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat', seatHref: 'chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat' },
-    { title: 'Mùa Đông Hà Nội 1946', genre: 'Lịch sử, Tâm lý • 108 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mua-dong-ha-noi-1946', seatHref: 'chon-ghe.html?movie=mua-dong-ha-noi-1946' },
-    { title: 'Mật Mã Đêm Mưa', genre: 'Hình sự, Giật gân • 118 phút', format: '2D Phụ đề', age: 'T18', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mat-ma-dem-mua', seatHref: 'chon-ghe.html?movie=mat-ma-dem-mua' },
-    { title: 'Khu Vườn Đèn Lồng', genre: 'Hoạt hình • 104 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' }
+    { title: 'Dune: Hành Tinh Cát – Phần Hai', genre: 'Viễn tưởng • 166 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat', seatHref: 'chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat' },
+    { title: 'Đào, Phở và Piano', genre: 'Lịch sử, Tâm lý • 100 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mua-dong-ha-noi-1946', seatHref: 'chon-ghe.html?movie=mua-dong-ha-noi-1946' },
+    { title: 'Người Dơi: Vạch Trần Sự Thật', genre: 'Hành động, Hình sự • 176 phút', format: '2D Phụ đề', age: 'T16', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mat-ma-dem-mua', seatHref: 'chon-ghe.html?movie=mat-ma-dem-mua' },
+    { title: 'Vùng Đất Linh Hồn', genre: 'Hoạt hình, Gia đình • 125 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' }
   ];
 
   function extractMoviesFromDom() {
@@ -713,9 +713,19 @@
     }
   });
 
-  function resolvePosterUrl(key) {
-    var m = /^phim\/(poster-[a-z0-9-]+\.(?:webp|png|jpg)|banner-[a-z0-9-]+\.(?:webp|png|jpg))$/.exec(String(key || ''));
-    return m ? '../assets/images/' + m[1] : '../assets/images/poster-hanh-tinh-cat.png';
+  var TRAILER_IMG_BY_SLUG = {
+    'bien-nien-su-hanh-tinh-cat': '../assets/images/trailer-bien-nien-su-hanh-tinh-cat.jpg',
+    'mua-dong-ha-noi-1946': '../assets/images/trailer-mua-dong-ha-noi-1946.jpg',
+    'khu-vuon-den-long': '../assets/images/trailer-khu-vuon-den-long.jpg',
+    'mat-ma-dem-mua': '../assets/images/trailer-mat-ma-dem-mua.jpg',
+    'anh-trang-phuong-nam': '../assets/images/trailer-anh-trang-phuong-nam.jpg',
+    'tieng-vong-dai-duong': '../assets/images/trailer-tieng-vong-dai-duong.jpg'
+  };
+
+  function resolvePosterUrl(key, slug) {
+    if (slug && TRAILER_IMG_BY_SLUG[slug]) return TRAILER_IMG_BY_SLUG[slug];
+    var m = /^phim\/((?:poster|banner|trailer)-[a-z0-9-]+\.(?:webp|png|jpg))$/.exec(String(key || ''));
+    return m ? '../assets/images/' + m[1] : '../assets/images/trailer-bien-nien-su-hanh-tinh-cat.jpg';
   }
 
   function vnDateParts(iso) {
@@ -877,7 +887,7 @@
         upcomingStrip.innerHTML = soonest.map(function (s) {
           var p = vnDateParts(s.starts);
           var movie = bySlug[s.slug] || { title: s.film, poster: s.poster };
-          var posterUrl = resolvePosterUrl(movie.poster || s.poster);
+          var posterUrl = resolvePosterUrl(movie.poster || s.poster, s.slug);
           var href = 'chon-ghe.html?screening=' + encodeURIComponent(s.id) + '&movie=' + encodeURIComponent(s.slug);
           return '<a href="' + escapeHtml(href) + '" class="xt-quick-show-card group">' +
             '<img src="' + escapeHtml(posterUrl) + '" alt="' + escapeHtml(movie.title) + '" class="w-12 h-[68px] rounded-md object-cover shrink-0">' +
@@ -946,7 +956,7 @@
             var dayLabel = vnDateParts(list[0].starts).dayLabel;
             var sameDay = list.filter(function (s) { return vnDateParts(s.starts).dayKey === firstDay; }).slice(0, 6);
             var movie = bySlug[slug] || { title: list[0].film, ratingAge: 'T13', duration: 110, genres: [], poster: list[0].poster };
-            var posterUrl = resolvePosterUrl(movie.poster || list[0].poster);
+            var posterUrl = resolvePosterUrl(movie.poster || list[0].poster, slug);
             var minPrice = Math.min.apply(null, sameDay.map(function (s) { return Number(s.priceStd || 85000); }));
             var fmt = sameDay[0].formatName || sameDay[0].format || '2D';
             var genresText = Array.isArray(movie.genres) && movie.genres.length ? movie.genres.join(', ') + ' • ' : '';
@@ -1013,7 +1023,7 @@
       if (comingPanel && comingMovies.length) {
         comingPanel.innerHTML = comingMovies.map(function (m, idx) {
           var fallbackImg = idx % 2 === 0 ? '../assets/images/poster-hanh-tinh-cat.png' : '../assets/images/poster-khu-vuon-den-long.png';
-          var posterImg = m.poster ? resolvePosterUrl(m.poster) : fallbackImg;
+          var posterImg = resolvePosterUrl(m.poster, m.slug) || fallbackImg;
           var rel = m.releaseDate ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(new Date(m.releaseDate)) : 'Sắp chiếu';
           var genres = Array.isArray(m.genres) && m.genres.length ? m.genres.join(', ') + ' • ' : '';
           return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">' +
@@ -1039,8 +1049,8 @@
       if (!movie) return;
 
       var movieScreenings = screenings.filter(function (s) { return s.slug === movie.slug; });
-      var posterUrl = resolvePosterUrl(movie.poster);
-      var bannerUrl = movie.banner ? resolvePosterUrl(movie.banner) : posterUrl;
+      var posterUrl = resolvePosterUrl(movie.poster, movie.slug);
+      var bannerUrl = TRAILER_IMG_BY_SLUG[movie.slug] || (movie.banner ? resolvePosterUrl(movie.banner, movie.slug) : posterUrl);
       var firstShow = movieScreenings[0] || null;
       var bookHref = firstShow
         ? 'chon-ghe.html?screening=' + encodeURIComponent(firstShow.id) + '&movie=' + encodeURIComponent(movie.slug)
@@ -1481,6 +1491,155 @@
     }
   }
 
+  // 9.5 Dynamic Cinema Color Theme Switcher (circular button next to Noel & Snow toggle)
+  var THEME_STORAGE_KEY = 'xitrum_theme_palette';
+  var THEME_PRESETS = [
+    { id: 'blue', name: 'Xanh IMAX', swatch: 'conic-gradient(from 135deg, #004AC6 0deg 180deg, #712AE2 180deg 300deg, #FACC15 300deg 360deg)', snowGlow: '148, 185, 235' },
+    { id: 'crimson', name: 'Đỏ Rạp Phim', swatch: 'conic-gradient(from 135deg, #C81E1E 0deg 180deg, #9A3412 180deg 300deg, #FBBF24 300deg 360deg)', snowGlow: '252, 165, 165' },
+    { id: 'emerald', name: 'Ngọc Lục Bảo', swatch: 'conic-gradient(from 135deg, #047857 0deg 180deg, #0E7490 180deg 300deg, #FACC15 300deg 360deg)', snowGlow: '110, 231, 183' },
+    { id: 'violet', name: 'Tím Dolby', swatch: 'conic-gradient(from 135deg, #6D28D9 0deg 180deg, #BE185D 180deg 300deg, #38BDF8 300deg 360deg)', snowGlow: '196, 181, 253' },
+    { id: 'amber', name: 'Cam Hoàng Hôn', swatch: 'conic-gradient(from 135deg, #C2410C 0deg 180deg, #B45309 180deg 300deg, #FDE047 300deg 360deg)', snowGlow: '253, 186, 116' },
+    { id: 'midnight', name: 'Tối Rạp Phim', swatch: 'conic-gradient(from 135deg, #0F172A 0deg 180deg, #3B82F6 180deg 300deg, #FACC15 300deg 360deg)', snowGlow: '147, 197, 253' }
+  ];
+  var activeThemeId = 'blue';
+
+  function getThemePreset(id) {
+    return THEME_PRESETS.find(function (t) { return t.id === id; }) || THEME_PRESETS[0];
+  }
+
+  function applyTheme(id, opts) {
+    var preset = getThemePreset(id);
+    activeThemeId = preset.id;
+    var root = document.documentElement;
+    if (opts && opts.animate && !prefersReducedMotion()) {
+      root.classList.add('xt-theme-switching');
+      window.setTimeout(function () { root.classList.remove('xt-theme-switching'); }, 320);
+    }
+    if (preset.id === 'blue') root.removeAttribute('data-xt-theme');
+    else root.setAttribute('data-xt-theme', preset.id);
+    try { window.localStorage.setItem(THEME_STORAGE_KEY, preset.id); } catch (_) {}
+
+    document.querySelectorAll('[data-theme-swatch]').forEach(function (btn) {
+      var active = btn.getAttribute('data-theme-swatch') === preset.id;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      var dot = btn.querySelector('.xt-theme-swatch__dot');
+      if (dot) dot.textContent = active ? '✓' : '';
+    });
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+      btn.setAttribute('title', 'Đổi màu giao diện (' + preset.name + ')');
+      btn.setAttribute('aria-label', 'Đổi màu giao diện — hiện tại: ' + preset.name);
+    });
+    if (opts && opts.notify) {
+      toast('Đã đổi giao diện sang ' + preset.name + '.', 'success');
+    }
+  }
+
+  function ensureTopbarThemeAndSnowControls() {
+    var surface = detectSurface();
+    if (surface.id !== 'web') return;
+    if (document.querySelector('[data-theme-toggle]')) return;
+
+    // On other web pages with a dark utility bar above <header>, mount Noel & Tuyết + circular theme button cleanly
+    var header = document.querySelector('header');
+    var topbar = header ? header.previousElementSibling : null;
+    if (!topbar || topbar.tagName !== 'DIV') return;
+    var inner = topbar.firstElementChild;
+    if (!inner) return;
+    var rightSlot = inner.lastElementChild;
+    if (!rightSlot) return;
+
+    topbar.classList.add('xt-noel-topbar');
+    rightSlot.classList.remove('hidden');
+    rightSlot.classList.add('flex', 'items-center', 'gap-2', 'sm:gap-3', 'shrink-0');
+
+    var cluster = document.createElement('div');
+    cluster.className = 'inline-flex items-center gap-2';
+    cluster.innerHTML =
+      '<button type="button" data-snow-toggle aria-pressed="true" aria-label="Bật hoặc tắt trang trí Noel và tuyết rơi" class="xt-snow-toggle">' +
+        '<span class="xt-snow-toggle__dot" aria-hidden="true"></span>' +
+        '<span class="material-symbols-outlined text-[15px] text-sky-300" aria-hidden="true">ac_unit</span>' +
+        '<span class="hidden sm:inline">Noel &amp; Tuyết</span>' +
+      '</button>' +
+      '<div class="xt-theme-wrap" data-theme-wrap>' +
+        '<button type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Đổi màu giao diện" title="Đổi màu giao diện" class="xt-theme-btn">' +
+          '<span class="xt-theme-btn__orb" aria-hidden="true"></span>' +
+        '</button>' +
+      '</div>';
+    rightSlot.insertBefore(cluster, rightSlot.firstChild);
+  }
+
+  function initThemeSwitcher() {
+    var saved = 'blue';
+    try { saved = window.localStorage.getItem(THEME_STORAGE_KEY) || 'blue'; } catch (_) {}
+    applyTheme(saved, { animate: false, notify: false });
+    ensureTopbarThemeAndSnowControls();
+
+    var openPopover = null;
+    var openToggle = null;
+
+    function closeThemeMenu() {
+      if (openPopover) openPopover.classList.remove('is-open');
+      if (openToggle) openToggle.setAttribute('aria-expanded', 'false');
+      openPopover = null;
+      openToggle = null;
+    }
+
+    document.querySelectorAll('[data-theme-wrap]').forEach(function (wrap) {
+      var toggle = wrap.querySelector('[data-theme-toggle]');
+      if (!toggle || wrap.querySelector('.xt-theme-popover')) return;
+
+      var popover = document.createElement('div');
+      popover.className = 'xt-theme-popover';
+      popover.setAttribute('role', 'dialog');
+      popover.setAttribute('aria-label', 'Chọn màu giao diện');
+      popover.innerHTML =
+        '<div class="xt-theme-popover__title">' +
+          '<span>Màu giao diện</span>' +
+          '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">palette</span>' +
+        '</div>' +
+        '<div class="xt-theme-swatches">' +
+          THEME_PRESETS.map(function (t) {
+            var isAct = t.id === activeThemeId;
+            return '<button type="button" class="xt-theme-swatch' + (isAct ? ' is-active' : '') + '" data-theme-swatch="' + t.id + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' +
+              '<span class="xt-theme-swatch__dot" style="background:' + t.swatch + '" aria-hidden="true">' + (isAct ? '✓' : '') + '</span>' +
+              '<span class="xt-theme-swatch__name">' + escapeHtml(t.name) + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>';
+      wrap.appendChild(popover);
+
+      toggle.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var willOpen = !popover.classList.contains('is-open');
+        closeThemeMenu();
+        if (willOpen) {
+          popover.classList.add('is-open');
+          toggle.setAttribute('aria-expanded', 'true');
+          openPopover = popover;
+          openToggle = toggle;
+        }
+      });
+
+      popover.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var swatch = ev.target && ev.target.closest ? ev.target.closest('[data-theme-swatch]') : null;
+        if (!swatch) return;
+        applyTheme(swatch.getAttribute('data-theme-swatch'), { animate: true, notify: true });
+        closeThemeMenu();
+      });
+    });
+
+    document.addEventListener('click', function () { closeThemeMenu(); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && openPopover) {
+        var backBtn = openToggle;
+        closeThemeMenu();
+        if (backBtn) backBtn.focus();
+      }
+    });
+  }
+
   // 10. Moveek-inspired Noel Decorations (Fairy Lights + Santa Hat on Header Logo) + Canvas Snowfall
   function initNoelHeaderDecorations() {
     var surface = detectSurface();
@@ -1625,10 +1784,11 @@
         if (f.x < -12) f.x = width + 10;
         else if (f.x > width + 12) f.x = -10;
 
-        // Subtle cool-blue outer ring keeps flakes visible on white sections without clutter
+        // Subtle theme-tinted outer ring keeps flakes visible on white sections without clutter
+        var glowRgb = getThemePreset(activeThemeId).snowGlow || '148, 185, 235';
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r + 0.6, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(148, 185, 235, ' + (f.alpha * 0.28).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + glowRgb + ', ' + (f.alpha * 0.3).toFixed(3) + ')';
         ctx.fill();
 
         // Crisp bright snow core shines on dark cinema sections
@@ -1708,6 +1868,7 @@
 
   mountShell();
   initMotionFeedback();
+  initThemeSwitcher();
   initMovieSearch();
   initPortalFilter();
   initQuickBookerFallback();
@@ -1732,6 +1893,8 @@
     shake: shakeElement,
     navigate: smoothNavigate,
     startProgress: startNavProgress,
-    doneProgress: doneNavProgress
+    doneProgress: doneNavProgress,
+    setTheme: function (id) { applyTheme(id, { animate: true, notify: true }); },
+    getTheme: function () { return activeThemeId; }
   };
 })();

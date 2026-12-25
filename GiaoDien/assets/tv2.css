@@ -1,19 +1,19 @@
 /* TV2 uses the color, typography and spacing scales in the XiTrum design system. */
 #tv2 {
-  --primary: #004ac6;
-  --primary-hover: #2563eb;
-  --surface: #f8f9ff;
-  --surface-low: #f1f3fb;
-  --surface-high: #e6e8f0;
-  --white: #fff;
-  --ink: #181c21;
-  --muted: #434655;
+  --primary: var(--xt-primary, #004ac6);
+  --primary-hover: var(--xt-primary-hover, #2563eb);
+  --surface: var(--xt-surface, #f8f9ff);
+  --surface-low: var(--xt-surface-low, #f1f3fb);
+  --surface-high: var(--xt-surface-container, #e6e8f0);
+  --white: var(--xt-surface-lowest, #fff);
+  --ink: var(--xt-on-surface, #181c21);
+  --muted: var(--xt-on-surface-variant, #434655);
   --outline: #737686;
-  --line: #c3c6d7;
+  --line: var(--xt-outline-variant, #c3c6d7);
   --success: #15803d;
   --warning: #b45309;
   --error: #ba1a1a;
-  --accent: #facc15;
+  --accent: var(--xt-accent, #facc15);
   --title-font: "Plus Jakarta Sans", system-ui, sans-serif;
   --body-font: "Be Vietnam Pro", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;

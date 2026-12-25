@@ -1,17 +1,17 @@
 /* XiTrum Admin shared shell, forms, tables, visual seat map, and responsive layout */
 :root {
-  --admin-primary: #004ac6;
-  --admin-primary-hover: #003ca3;
-  --admin-secondary: #712ae2;
+  --admin-primary: var(--xt-primary, #004ac6);
+  --admin-primary-hover: var(--xt-primary-hover, #003ca3);
+  --admin-secondary: var(--xt-secondary, #712ae2);
   --admin-success: #087443;
   --admin-warning: #9a5700;
   --admin-danger: #b42318;
-  --admin-surface: #f5f7fc;
-  --admin-card: #ffffff;
-  --admin-ink: #161d29;
-  --admin-muted: #53627a;
+  --admin-surface: var(--xt-surface, #f5f7fc);
+  --admin-card: var(--xt-surface-lowest, #ffffff);
+  --admin-ink: var(--xt-on-surface, #161d29);
+  --admin-muted: var(--xt-on-surface-variant, #53627a);
   --admin-radius: 12px;
-  --admin-border: #d8dfec;
+  --admin-border: var(--xt-outline-variant, #d8dfec);
   --admin-shadow: 0 6px 20px rgba(20, 35, 65, 0.06);
 }
 

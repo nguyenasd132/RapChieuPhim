@@ -1,17 +1,33 @@
 /* Shared base styles for XiTrum Cinemas UI — Modern Blue Cinema */
 :root {
-  --xt-primary: #004AC6;
-  --xt-primary-hover: #2563EB;
-  --xt-secondary: #712AE2;
-  --xt-accent: #FACC15;
-  --xt-surface: #F8F9FF;
-  --xt-surface-lowest: #FFFFFF;
-  --xt-surface-low: #F1F3FB;
-  --xt-surface-container: #EBEEF6;
-  --xt-on-surface: #181C21;
-  --xt-on-surface-variant: #434655;
+  --xt-primary-rgb: 0 74 198;
+  --xt-primary-hover-rgb: 37 99 235;
+  --xt-secondary-rgb: 113 42 226;
+  --xt-secondary-hover-rgb: 138 76 252;
+  --xt-accent-rgb: 250 204 21;
+  --xt-surface-variant-rgb: 223 225 244;
+  --xt-dark-primary-rgb: 180 197 255;
+  --xt-surface-rgb: 248 249 255;
+  --xt-surface-lowest-rgb: 255 255 255;
+  --xt-surface-low-rgb: 241 243 251;
+  --xt-surface-container-rgb: 235 238 246;
+  --xt-surface-high-rgb: 230 232 240;
+  --xt-on-surface-rgb: 24 28 33;
+  --xt-on-surface-variant-rgb: 67 70 85;
+  --xt-outline-variant-rgb: 195 198 215;
+
+  --xt-primary: rgb(var(--xt-primary-rgb));
+  --xt-primary-hover: rgb(var(--xt-primary-hover-rgb));
+  --xt-secondary: rgb(var(--xt-secondary-rgb));
+  --xt-accent: rgb(var(--xt-accent-rgb));
+  --xt-surface: rgb(var(--xt-surface-rgb));
+  --xt-surface-lowest: rgb(var(--xt-surface-lowest-rgb));
+  --xt-surface-low: rgb(var(--xt-surface-low-rgb));
+  --xt-surface-container: rgb(var(--xt-surface-container-rgb));
+  --xt-on-surface: rgb(var(--xt-on-surface-rgb));
+  --xt-on-surface-variant: rgb(var(--xt-on-surface-variant-rgb));
   --xt-outline: #737686;
-  --xt-outline-variant: #C3C6D7;
+  --xt-outline-variant: rgb(var(--xt-outline-variant-rgb));
   --xt-dark-lowest: #0B0E14;
   --xt-dark-low: #181C21;
   --xt-dark-high: #272A30;
@@ -24,6 +40,93 @@
   --xt-ease-exit: 180ms cubic-bezier(0.4, 0, 1, 1);
   --xt-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --xt-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Curated Cinema Color Themes (persisted via data-xt-theme on <html>) */
+html[data-xt-theme="crimson"] {
+  --xt-primary-rgb: 200 30 30;
+  --xt-primary-hover-rgb: 220 38 38;
+  --xt-secondary-rgb: 154 52 18;
+  --xt-secondary-hover-rgb: 194 65 12;
+  --xt-accent-rgb: 251 191 36;
+  --xt-surface-variant-rgb: 254 226 226;
+  --xt-dark-primary-rgb: 252 165 165;
+  --xt-surface-rgb: 255 250 250;
+  --xt-surface-low-rgb: 254 242 242;
+  --xt-surface-container-rgb: 251 235 235;
+}
+
+html[data-xt-theme="emerald"] {
+  --xt-primary-rgb: 4 120 87;
+  --xt-primary-hover-rgb: 5 150 105;
+  --xt-secondary-rgb: 14 116 144;
+  --xt-secondary-hover-rgb: 8 145 178;
+  --xt-accent-rgb: 250 204 21;
+  --xt-surface-variant-rgb: 209 250 229;
+  --xt-dark-primary-rgb: 110 231 183;
+  --xt-surface-rgb: 247 253 250;
+  --xt-surface-low-rgb: 236 253 245;
+  --xt-surface-container-rgb: 225 247 238;
+}
+
+html[data-xt-theme="violet"] {
+  --xt-primary-rgb: 109 40 217;
+  --xt-primary-hover-rgb: 124 58 237;
+  --xt-secondary-rgb: 190 24 93;
+  --xt-secondary-hover-rgb: 219 39 119;
+  --xt-accent-rgb: 56 189 248;
+  --xt-surface-variant-rgb: 237 233 254;
+  --xt-dark-primary-rgb: 196 181 253;
+  --xt-surface-rgb: 250 248 255;
+  --xt-surface-low-rgb: 245 243 255;
+  --xt-surface-container-rgb: 238 234 252;
+}
+
+html[data-xt-theme="amber"] {
+  --xt-primary-rgb: 194 65 12;
+  --xt-primary-hover-rgb: 234 88 12;
+  --xt-secondary-rgb: 180 83 9;
+  --xt-secondary-hover-rgb: 217 119 6;
+  --xt-accent-rgb: 253 224 71;
+  --xt-surface-variant-rgb: 255 237 213;
+  --xt-dark-primary-rgb: 253 186 116;
+  --xt-surface-rgb: 255 251 247;
+  --xt-surface-low-rgb: 255 247 237;
+  --xt-surface-container-rgb: 253 240 226;
+}
+
+html[data-xt-theme="midnight"] {
+  --xt-primary-rgb: 59 130 246;
+  --xt-primary-hover-rgb: 96 165 250;
+  --xt-secondary-rgb: 139 92 246;
+  --xt-secondary-hover-rgb: 167 139 250;
+  --xt-accent-rgb: 250 204 21;
+  --xt-surface-variant-rgb: 30 41 59;
+  --xt-dark-primary-rgb: 147 197 253;
+  --xt-surface-rgb: 15 19 26;
+  --xt-surface-lowest-rgb: 23 28 38;
+  --xt-surface-low-rgb: 29 36 49;
+  --xt-surface-container-rgb: 36 44 60;
+  --xt-surface-high-rgb: 44 54 73;
+  --xt-on-surface-rgb: 241 245 249;
+  --xt-on-surface-variant-rgb: 148 163 184;
+  --xt-outline-variant-rgb: 51 65 85;
+}
+
+html[data-xt-theme="midnight"] input,
+html[data-xt-theme="midnight"] select,
+html[data-xt-theme="midnight"] textarea {
+  color-scheme: dark;
+}
+
+/* Smooth color transition when switching themes */
+html.xt-theme-switching body,
+html.xt-theme-switching header,
+html.xt-theme-switching section,
+html.xt-theme-switching article,
+html.xt-theme-switching button,
+html.xt-theme-switching a {
+  transition: background-color 280ms ease, border-color 280ms ease, color 220ms ease, box-shadow 260ms ease !important;
 }
 
 [hidden] {
@@ -1037,6 +1140,148 @@ textarea:focus-visible,
   box-shadow: 0 0 8px rgba(147, 197, 253, 0.9);
 }
 
+/* Circular Theme Color Switcher next to Noel & Snow button */
+.xt-theme-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.xt-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 200ms var(--xt-ease-spring), border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
+}
+
+.xt-theme-btn:hover {
+  transform: scale(1.1) rotate(14deg);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 16px rgba(var(--xt-primary-rgb), 0.55);
+}
+
+.xt-theme-btn[aria-expanded="true"] {
+  transform: scale(1.06);
+  border-color: var(--xt-accent);
+  box-shadow: 0 0 0 3px rgba(var(--xt-accent-rgb), 0.28);
+}
+
+.xt-theme-btn__orb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: conic-gradient(from 135deg, var(--xt-primary) 0deg 175deg, var(--xt-secondary) 175deg 295deg, var(--xt-accent) 295deg 360deg);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.xt-theme-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 110;
+  width: min(324px, calc(100vw - 24px));
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: rgba(11, 14, 20, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52);
+  color: #F1F5F9;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.94);
+  transform-origin: top right;
+  transition: opacity 200ms var(--xt-ease-smooth), transform 240ms var(--xt-ease-spring), visibility 0s linear 200ms;
+}
+
+.xt-theme-popover.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition: opacity 200ms var(--xt-ease-smooth), transform 240ms var(--xt-ease-spring), visibility 0s linear 0s;
+}
+
+.xt-theme-popover__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #94A3B8;
+  margin-bottom: 10px;
+}
+
+.xt-theme-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.xt-theme-swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #E2E8F0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 150ms var(--xt-ease-spring);
+}
+
+.xt-theme-swatch:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.xt-theme-swatch.is-active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--xt-accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(var(--xt-accent-rgb), 0.35);
+}
+
+.xt-theme-swatch__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #FFFFFF;
+}
+
+.xt-theme-swatch__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Galaxy-inspired vertical blue accent bar on section titles */
 .xt-section-accent {
   position: relative;
@@ -1190,6 +1435,8 @@ textarea:focus-visible,
    Moveek-inspired Noel Festive Decorations (Lights, Santa Hat, Snow Caps, Mascot)
    ========================================================================== */
 .xt-noel-topbar {
+  position: relative;
+  z-index: 45;
   background: linear-gradient(90deg, #0B192C 0%, #0F3D2E 48%, #102B5C 100%) !important;
   border-bottom-color: rgba(147, 197, 253, 0.24) !important;
 }
