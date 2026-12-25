@@ -3,3 +3,11 @@ ts	id	event	commit	hash	note	result
 2026-12-25T09:46:21Z	ui-shell-state	run	ac846dc	88f854d81bf1f17d	exit 0, 0.1 s	holds
 2026-12-25T09:46:25Z	ui-shell-state	mutate	ac846dc	88f854d81bf1f17d	killed 23, survived 17, invalid 0. 40 planted of 343 possible, seed 1. Report in verify/mutation/ui-shell-state.txt	killed 23 of 40
 2026-12-25T09:46:25Z	waived-giaodien-assets-app-js	waive	ac846dc		DOM event wiring glue delegating state transitions and filtering to GiaoDien/assets/ui-core.js	waived
+2026-12-25T12:27:31Z	waived-giaodien-admin-admin-core-ts	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-admin-admin-core-js	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-admin-tv4-js	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-assets-staff-check-in-ts	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-assets-staff-check-in-js	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-assets-staff-operations-ts	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-assets-tv2-checkout-ts	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T12:27:31Z	waived-giaodien-assets-tv2-js	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
