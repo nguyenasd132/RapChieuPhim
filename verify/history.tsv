@@ -1,0 +1,5 @@
+ts	id	event	commit	hash	note	result
+2026-12-25T09:46:21Z	ui-shell-state	add	ac846dc	88f854d81bf1f17d	Drawer and search overlays are mutually exclusive, portalRole stays in VALID_ROLES, queries stay bounded strings, and any open overlay can always close cleanly	unchecked
+2026-12-25T09:46:21Z	ui-shell-state	run	ac846dc	88f854d81bf1f17d	exit 0, 0.1 s	holds
+2026-12-25T09:46:25Z	ui-shell-state	mutate	ac846dc	88f854d81bf1f17d	killed 23, survived 17, invalid 0. 40 planted of 343 possible, seed 1. Report in verify/mutation/ui-shell-state.txt	killed 23 of 40
+2026-12-25T09:46:25Z	waived-giaodien-assets-app-js	waive	ac846dc		DOM event wiring glue delegating state transitions and filtering to GiaoDien/assets/ui-core.js	waived

@@ -1,0 +1,8 @@
+# made by 100x verify mutate
+# command: node verify/check.mjs
+# defect: GiaoDien/assets/ui-core.js:5 compare: === becomes !==
+# exit: 2
+# digest: e056e72ff148c50f
+FAIL  ui-shell-state. a planted defect made the check fail at GiaoDien/assets/ui-core.js:5: compare: === becomes !== (exit 2)
+The model cannot be read.
+  init threw: uiCore.createInitialState is not a function

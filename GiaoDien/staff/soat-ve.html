@@ -9,13 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/ui-core.js" defer></script>
   <script src="../assets/app.js" defer></script>
   <script src="../assets/jsqr.js" defer></script>
   <script src="../assets/staff-check-in.js" defer></script>
   <style>[hidden] { display: none !important; }</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-screen flex">
 
     <!-- Staff Sidebar Shell -->
     <aside class="hidden lg:flex w-64 shrink-0 bg-dark-surface-container-lowest text-dark-on-surface border-r border-dark-outline-variant flex-col justify-between">
@@ -35,7 +36,19 @@
         <nav aria-label="Điều hướng nhân viên" class="flex flex-col gap-1">
           <a href="soat-ve.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
-            <span class="font-label text-label-lg" data-design-text-token="label-lg">Soát vé &amp; Check-in</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Soát vé &amp; Check-in</span>
+          </a>
+          <a href="ban-ve-pos.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">point_of_sale</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Bán vé tại quầy</span>
+          </a>
+          <a href="bap-nuoc.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fastfood</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Quầy bắp nước</span>
+          </a>
+          <a href="ca-truc.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Ca trực &amp; Bàn giao</span>
           </a>
         </nav>
       </div>
@@ -56,9 +69,10 @@
           </span>
         </div>
 
-        <div id="staff-account" hidden>
-          <span id="staff-name"></span>
-          <button id="staff-logout" type="button" class="ml-2 text-light-primary underline">Đăng xuất</button>
+        <div id="staff-account" hidden class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant text-label-sm">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">badge</span>
+          <span id="staff-name" class="font-label font-semibold text-light-on-surface"></span>
+          <button id="staff-logout" type="button" class="ml-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:border-light-primary font-label text-label-sm transition-colors">Đăng xuất</button>
         </div>
       </header>
 
@@ -66,15 +80,23 @@
       <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl max-w-7xl w-full mx-auto">
 
         <p id="staff-notice" role="status"></p>
-        <form id="staff-login" hidden class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg space-y-4">
-          <h2 class="font-headline text-title-md">Đăng nhập nhân viên</h2>
-          <label class="block">Email
-            <input name="email" type="email" required autocomplete="username" class="block w-full rounded border-light-outline-variant">
+        <form id="staff-login" hidden class="w-full max-w-md mx-auto my-auto rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant/60">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-title-lg icon-filled" aria-hidden="true">qr_code_scanner</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-title-lg text-light-on-surface">Đăng nhập nhân viên</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant">Xác thực tài khoản để mở quầy soát vé QR</p>
+            </div>
+          </div>
+          <label class="flex flex-col gap-1.5 font-label text-label-sm text-light-on-surface">Email nhân viên
+            <input name="email" type="email" required autocomplete="username" placeholder="nhanvien@xitrum.vn" class="block w-full rounded border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
           </label>
-          <label class="block">Mật khẩu
-            <input name="password" type="password" required autocomplete="current-password" class="block w-full rounded border-light-outline-variant">
+          <label class="flex flex-col gap-1.5 font-label text-label-sm text-light-on-surface">Mật khẩu
+            <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="block w-full rounded border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
           </label>
-          <button class="rounded bg-light-primary px-4 py-2 text-light-on-primary">Đăng nhập</button>
+          <button class="w-full h-11 rounded bg-light-primary hover:bg-light-primary-container px-4 py-2 font-label text-label-lg text-light-on-primary transition-colors duration-state-change">Đăng nhập vào ca trực</button>
         </form>
 
         <section id="staff-workspace" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
