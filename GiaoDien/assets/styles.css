@@ -44,16 +44,27 @@
 
 /* Curated Cinema Color Themes (persisted via data-xt-theme on <html>) */
 html[data-xt-theme="crimson"] {
-  --xt-primary-rgb: 200 30 30;
-  --xt-primary-hover-rgb: 220 38 38;
-  --xt-secondary-rgb: 154 52 18;
-  --xt-secondary-hover-rgb: 194 65 12;
-  --xt-accent-rgb: 251 191 36;
+  --xt-primary-rgb: 185 28 28;
+  --xt-primary-hover-rgb: 153 27 27;
+  --xt-secondary-rgb: 127 29 29;
+  --xt-secondary-hover-rgb: 153 27 27;
+  --xt-accent-rgb: 245 158 11;
   --xt-surface-variant-rgb: 254 226 226;
   --xt-dark-primary-rgb: 252 165 165;
-  --xt-surface-rgb: 255 250 250;
-  --xt-surface-low-rgb: 254 242 242;
-  --xt-surface-container-rgb: 251 235 235;
+  --xt-surface-rgb: 250 248 248;
+  --xt-surface-low-rgb: 246 242 242;
+  --xt-surface-container-rgb: 241 235 235;
+  --xt-outline-variant-rgb: 224 214 214;
+  --xt-dark-lowest: #120E10;
+  --xt-dark-low: #1B1517;
+  --xt-dark-high: #292023;
+  --xt-dark-outline: #3A2C30;
+}
+
+html[data-xt-theme="crimson"] aside.bg-dark-surface-container-lowest,
+html[data-xt-theme="crimson"] .admin-sidebar {
+  background-color: #120E10 !important;
+  border-color: #2E2225 !important;
 }
 
 html[data-xt-theme="emerald"] {
@@ -1176,6 +1187,25 @@ textarea:focus-visible,
   box-shadow: 0 0 0 3px rgba(var(--xt-accent-rgb), 0.28);
 }
 
+.xt-theme-btn--light {
+  width: 36px;
+  height: 36px;
+  border-color: var(--xt-outline-variant);
+  background: var(--xt-surface-lowest);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.xt-theme-btn--light:hover {
+  border-color: var(--xt-primary);
+  box-shadow: 0 4px 14px rgba(var(--xt-primary-rgb), 0.28);
+}
+
+.xt-theme-btn--light .xt-theme-btn__orb {
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 255, 255, 0.92);
+}
+
 .xt-theme-btn__orb {
   width: 20px;
   height: 20px;
@@ -1706,6 +1736,138 @@ textarea:focus-visible,
   background: #171D28;
   filter: brightness(1.12);
   transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Animated 10-Star Interactive Review Rating Widget (web/chi-tiet-phim.html)
+   ========================================================================== */
+.xt-star-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--xt-outline-variant);
+  background: var(--xt-surface-low);
+}
+
+.xt-star-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xt-star-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--xt-on-surface);
+  font-variant-numeric: tabular-nums;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.xt-star-score.is-bump {
+  animation: xt-score-bump 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.xt-star-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--xt-surface-lowest);
+  border: 1px solid var(--xt-outline-variant);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--xt-on-surface);
+  transition: transform 180ms ease, opacity 160ms ease;
+}
+
+.xt-star-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.xt-star-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #CBD5E1;
+  cursor: pointer;
+  transition:
+    color 180ms ease calc(var(--i, 0) * 16ms),
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 14ms),
+    filter 160ms ease;
+}
+
+.xt-star-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  overflow: visible;
+}
+
+.xt-star-btn.is-active {
+  color: #F59E0B;
+  filter: drop-shadow(0 2px 5px rgba(245, 158, 11, 0.32));
+}
+
+.xt-star-btn.is-preview {
+  color: #FBBF24;
+  transform: translateY(-2px) scale(1.12);
+}
+
+.xt-star-btn.is-hover-tip {
+  transform: translateY(-4px) scale(1.26);
+  filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.48));
+}
+
+.xt-star-btn.is-pop {
+  animation: xt-star-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.xt-star-btn::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  border: 2px solid #F59E0B;
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+}
+
+.xt-star-btn.is-pop::after {
+  animation: xt-star-burst 460ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes xt-star-pop {
+  0% { transform: scale(1); }
+  35% { transform: translateY(-5px) scale(1.36) rotate(-10deg); }
+  68% { transform: translateY(1px) scale(0.92) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes xt-star-burst {
+  0% { opacity: 0.85; transform: scale(0.45); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+@keyframes xt-score-bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
 }
 
 /* Hide all Noel decorations cleanly when toggled off */

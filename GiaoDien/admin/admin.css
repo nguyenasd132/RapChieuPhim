@@ -94,9 +94,9 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  border: 1px solid #cbd9fa;
-  background: #eff4ff;
-  color: #1d3a8a;
+  border: 1px solid rgba(var(--xt-primary-rgb, 0 74 198), 0.28);
+  background: rgba(var(--xt-primary-rgb, 0 74 198), 0.07);
+  color: var(--admin-primary);
   font-size: 0.88rem;
   font-weight: 500;
   line-height: 1.45;
@@ -143,8 +143,8 @@ html, body { max-width: 100%; overflow-x: clip; }
 
 /* Unified Forms */
 .admin-panel-form {
-  background: #f8faff;
-  border: 1px solid #dce4f2;
+  background: var(--xt-surface-low, #f8faff);
+  border: 1px solid var(--admin-border);
   border-radius: 10px;
   padding: 1rem;
   margin: 0 0 1.15rem;
@@ -358,15 +358,15 @@ html, body { max-width: 100%; overflow-x: clip; }
   transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
 }
 .admin-kpi-link:hover {
-  border-color: #8eb0f6;
+  border-color: rgba(var(--xt-primary-rgb, 0 74 198), 0.55);
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(0, 74, 198, 0.1);
+  box-shadow: 0 8px 22px rgba(var(--xt-primary-rgb, 0 74 198), 0.12);
 }
 .admin-kpi-link__icon {
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: #edf3ff;
+  background: rgba(var(--xt-primary-rgb, 0 74 198), 0.1);
   color: var(--admin-primary);
   display: inline-flex;
   align-items: center;
@@ -412,7 +412,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   border-radius: 10px;
   padding: 0.35rem 1rem;
   margin: 0 0 1rem;
-  background: #f8faff;
+  background: var(--xt-surface-low, #f8faff);
 }
 .admin-create:not([open]) {
   width: fit-content;
@@ -820,8 +820,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 .admin-seatmap-row__label:hover {
-  background: #edf3ff;
-  border-color: #93b4f5;
+  background: rgba(var(--xt-primary-rgb, 0 74 198), 0.1);
+  border-color: rgba(var(--xt-primary-rgb, 0 74 198), 0.5);
   color: var(--admin-primary);
 }
 .admin-seatmap-row__seats {
@@ -877,9 +877,9 @@ html, body { max-width: 100%; overflow-x: clip; }
   text-decoration: line-through;
 }
 .admin-seat-btn.is-selected {
-  outline: 2.5px solid #004ac6;
+  outline: 2.5px solid var(--admin-primary);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(0, 74, 198, 0.18);
+  box-shadow: 0 0 0 4px rgba(var(--xt-primary-rgb, 0 74 198), 0.2);
   z-index: 2;
 }
 .admin-seat-btn.is-drag-preview {
@@ -971,8 +971,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0 0 1rem;
   padding: 0.65rem 0.75rem;
   border-radius: 12px;
-  background: #f8faff;
-  border: 1px solid #dce4f2;
+  background: var(--xt-surface-low, #f8faff);
+  border: 1px solid var(--admin-border);
 }
 .admin-sched-days {
   display: flex;
@@ -995,12 +995,12 @@ html, body { max-width: 100%; overflow-x: clip; }
   cursor: pointer;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.admin-sched-day-btn:hover { background: #edf3ff; border-color: #93b4f5; color: var(--admin-primary); }
+.admin-sched-day-btn:hover { background: rgba(var(--xt-primary-rgb, 0 74 198), 0.1); border-color: rgba(var(--xt-primary-rgb, 0 74 198), 0.45); color: var(--admin-primary); }
 .admin-sched-day-btn.is-active {
   background: var(--admin-primary);
   border-color: var(--admin-primary);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 74, 198, 0.2);
+  box-shadow: 0 2px 8px rgba(var(--xt-primary-rgb, 0 74 198), 0.25);
 }
 .admin-sched-day-btn span {
   padding: 0.05rem 0.4rem;
@@ -1062,7 +1062,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   top: 1px;
   bottom: 1px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #004ac6, #3b82f6);
+  background: linear-gradient(90deg, var(--admin-primary), var(--admin-secondary));
   opacity: 0.88;
 }
 .admin-sched-ruler__seg.is-conflict { background: var(--admin-danger); }
@@ -1175,8 +1175,8 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-chart-empty--compact { min-height: 85px; }
 
 .admin-revenue-result .admin-table-controls [hidden] { display: none !important; }
-.admin-revenue-result tfoot { position: sticky; bottom: 0; z-index: 2; background: #eaf0fc; box-shadow: 0 -2px 5px #1b31531c; }
-.admin-revenue-result tfoot td { background: #eaf0fc; }
+.admin-revenue-result tfoot { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--xt-primary-rgb, 0 74 198), 0.1); box-shadow: 0 -2px 5px #1b31531c; }
+.admin-revenue-result tfoot td { background: rgba(var(--xt-primary-rgb, 0 74 198), 0.1); }
 .admin-revenue-form { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)) auto; align-items: end; gap: 0.7rem; }
 .admin-revenue-form label { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; font-size: 0.8rem; font-weight: 600; color: #334155; }
 .admin-revenue-form input,
@@ -1208,10 +1208,10 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-queue-tabs { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
 .admin-queue-tabs button { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.8rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #46546b; font-size: 0.86rem; font-weight: 650; cursor: pointer; }
 .admin-queue-tabs button:hover { background: #f4f6fa; }
-.admin-queue-tabs button.is-active { border-color: #d5e0f5; background: #edf3ff; color: var(--admin-primary); }
+.admin-queue-tabs button.is-active { border-color: rgba(var(--xt-primary-rgb, 0 74 198), 0.3); background: rgba(var(--xt-primary-rgb, 0 74 198), 0.09); color: var(--admin-primary); }
 .admin-queue-tabs span { min-width: 1.35rem; padding: 0.08rem 0.3rem; border-radius: 99px; background: #e7ebf2; color: #344256; font-size: 0.75rem; text-align: center; }
 .admin-queue-search { display: flex; align-items: center; gap: 0.45rem; flex: 1 1 220px; max-width: 340px; min-width: 0; padding: 0 0.7rem; border: 1px solid #cdd6e3; border-radius: 8px; background: #fff; color: #68778b; }
-.admin-queue-search:focus-within { border-color: var(--admin-primary); box-shadow: 0 0 0 3px #3158b51a; }
+.admin-queue-search:focus-within { border-color: var(--admin-primary); box-shadow: 0 0 0 3px rgba(var(--xt-primary-rgb, 0 74 198), 0.15); }
 .admin-queue-search input { width: 100%; min-width: 0; min-height: 44px; padding: 0.52rem 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; font-size: 0.86rem; }
 .admin-queue-result { min-height: 0.5rem; margin: -0.65rem 0 0.5rem; color: #64748b; font-size: 0.8rem; }
 .admin-queue-section { margin: 1.15rem 0; scroll-margin-top: 8rem; }

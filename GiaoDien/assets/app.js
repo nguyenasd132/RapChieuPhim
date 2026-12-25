@@ -484,10 +484,12 @@
 
   // 6. Live Movie Search Modal (wires all "Tìm kiếm phim" buttons on web & mobile)
   var FALLBACK_MOVIES = [
-    { title: 'Dune: Hành Tinh Cát – Phần Hai', genre: 'Viễn tưởng • 166 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat', seatHref: 'chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat' },
+    { title: 'Dune: Hành Tinh Cát – Phần Hai', genre: 'Viễn tưởng, Hành động • 166 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat', seatHref: 'chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat' },
     { title: 'Đào, Phở và Piano', genre: 'Lịch sử, Tâm lý • 100 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mua-dong-ha-noi-1946', seatHref: 'chon-ghe.html?movie=mua-dong-ha-noi-1946' },
     { title: 'Người Dơi: Vạch Trần Sự Thật', genre: 'Hành động, Hình sự • 176 phút', format: '2D Phụ đề', age: 'T16', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mat-ma-dem-mua', seatHref: 'chon-ghe.html?movie=mat-ma-dem-mua' },
-    { title: 'Vùng Đất Linh Hồn', genre: 'Hoạt hình, Gia đình • 125 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' }
+    { title: 'Vùng Đất Linh Hồn', genre: 'Hoạt hình, Gia đình • 125 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' },
+    { title: 'La La Land: Những Kẻ Khờ Mộng Mơ', genre: 'Tâm lý, Âm nhạc • 128 phút', format: '2D Phụ đề', age: 'T13', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=anh-trang-phuong-nam', seatHref: 'chon-ghe.html?movie=anh-trang-phuong-nam' },
+    { title: 'Avatar: Dòng Chảy Của Nước', genre: 'Viễn tưởng, Phiêu lưu • 192 phút', format: 'IMAX 2D', age: 'T13', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=tieng-vong-dai-duong', seatHref: 'chon-ghe.html?movie=tieng-vong-dai-duong' }
   ];
 
   function extractMoviesFromDom() {
@@ -512,7 +514,10 @@
         var ageMatch = rawText.match(/(?:^|[^\p{L}\p{N}])(T18|T16|T13|P|K)(?:$|[^\p{L}\p{N}])/u);
         var ratingMatch = rawText.match(/\b([789]\.\d)\b/);
         var releaseMatch = rawText.match(/Khởi chiếu\s+\d{1,2}\/\d{1,2}/i);
-        var slug = slugify(title);
+        var buyLink = card.querySelector('a[data-movie-buy]');
+        var movieHrefLink = card.querySelector('a[href*="movie="]');
+        var hrefSlugMatch = movieHrefLink ? /[?&]movie=([^&#]+)/.exec(movieHrefLink.getAttribute('href') || '') : null;
+        var slug = (buyLink && buyLink.getAttribute('data-movie-buy')) || (hrefSlugMatch && decodeURIComponent(hrefSlugMatch[1])) || slugify(title);
         items.push({
           title: title,
           genre: metaEl ? metaEl.textContent.trim() : (releaseMatch ? releaseMatch[0] : ''),
@@ -713,6 +718,69 @@
     }
   });
 
+  var CANONICAL_MOVIE_BY_SLUG = {
+    'bien-nien-su-hanh-tinh-cat': {
+      title: 'Dune: Hành Tinh Cát – Phần Hai',
+      originalTitle: 'Dune: Part Two',
+      duration: 166,
+      ratingAge: 'T16',
+      genres: ['Viễn tưởng', 'Hành động'],
+      director: 'Denis Villeneuve',
+      cast: ['Timothée Chalamet', 'Zendaya', 'Rebecca Ferguson', 'Javier Bardem'],
+      description: 'Paul Atreides hợp sức cùng Chani và người Fremen trên sa mạc Arrakis trong siêu phẩm IMAX 4K của đạo diễn Denis Villeneuve.'
+    },
+    'mua-dong-ha-noi-1946': {
+      title: 'Đào, Phở và Piano',
+      originalTitle: 'Peach Blossom, Pho and Piano',
+      duration: 100,
+      ratingAge: 'T13',
+      genres: ['Lịch sử', 'Tâm lý'],
+      director: 'Phi Tiến Sơn',
+      cast: ['Doãn Quốc Đam', 'Cao Thị Thùy Linh', 'NSND Trần Lực', 'NSƯT Nguyệt Hằng'],
+      description: 'Bản hùng ca lãng mạn giữa 60 ngày đêm khói lửa bảo vệ Thủ đô mùa đông 1946 của chàng vệ quốc quân và cô tiểu thư Hà Thành.'
+    },
+    'khu-vuon-den-long': {
+      title: 'Vùng Đất Linh Hồn',
+      originalTitle: 'Spirited Away',
+      duration: 125,
+      ratingAge: 'P',
+      genres: ['Hoạt hình', 'Gia đình'],
+      director: 'Hayao Miyazaki',
+      cast: ['Rumi Hiiragi', 'Miyu Irino', 'Mari Natsuki'],
+      description: 'Kiệt tác hoạt hình của Hayao Miyazaki: cô bé Chihiro lạc vào thế giới linh hồn rực rỡ ánh đèn và hành trình giải cứu cha mẹ.'
+    },
+    'mat-ma-dem-mua': {
+      title: 'Người Dơi: Vạch Trần Sự Thật',
+      originalTitle: 'The Batman',
+      duration: 176,
+      ratingAge: 'T16',
+      genres: ['Hành động', 'Hình sự'],
+      director: 'Matt Reeves',
+      cast: ['Robert Pattinson', 'Zoë Kravitz', 'Paul Dano', 'Colin Farrell'],
+      description: 'Trong màn mưa đêm Gotham, Batman lần theo chuỗi mật mã chết chóc của Riddler để phơi bày sự thật đen tối.'
+    },
+    'anh-trang-phuong-nam': {
+      title: 'La La Land: Những Kẻ Khờ Mộng Mơ',
+      originalTitle: 'La La Land',
+      duration: 128,
+      ratingAge: 'T13',
+      genres: ['Tâm lý', 'Âm nhạc'],
+      director: 'Damien Chazelle',
+      cast: ['Ryan Gosling', 'Emma Stone', 'John Legend'],
+      description: 'Câu chuyện tình yêu lãng mạn đầy giai điệu jazz giữa chàng nghệ sĩ dương cầm và nữ diễn viên trẻ tại Los Angeles.'
+    },
+    'tieng-vong-dai-duong': {
+      title: 'Avatar: Dòng Chảy Của Nước',
+      originalTitle: 'Avatar: The Way of Water',
+      duration: 192,
+      ratingAge: 'T13',
+      genres: ['Viễn tưởng', 'Phiêu lưu'],
+      director: 'James Cameron',
+      cast: ['Sam Worthington', 'Zoe Saldaña', 'Sigourney Weaver', 'Kate Winslet'],
+      description: 'Gia đình Jake Sully rời rừng xanh để tìm nơi trú ẩn cùng bộ tộc đại dương Metkayina giữa biển cả kỳ vĩ của Pandora.'
+    }
+  };
+
   var TRAILER_IMG_BY_SLUG = {
     'bien-nien-su-hanh-tinh-cat': '../assets/images/trailer-bien-nien-su-hanh-tinh-cat.jpg',
     'mua-dong-ha-noi-1946': '../assets/images/trailer-mua-dong-ha-noi-1946.jpg',
@@ -758,11 +826,44 @@
     } catch (_) {
       catalog = null;
     }
-    if (!catalog || !Array.isArray(catalog.movies) || !catalog.movies.length) return;
+    if (!catalog || !Array.isArray(catalog.movies) || !catalog.movies.length) {
+      if (isDetail) {
+        var staticSlug = new URLSearchParams(window.location.search).get('movie') || 'bien-nien-su-hanh-tinh-cat';
+        var fallbackMovie = CANONICAL_MOVIE_BY_SLUG[staticSlug];
+        if (fallbackMovie) {
+          var fallbackImg = TRAILER_IMG_BY_SLUG[staticSlug] || '../assets/images/trailer-bien-nien-su-hanh-tinh-cat.jpg';
+          document.title = fallbackMovie.title + ' — XiTrum Cinemas';
+          document.querySelectorAll('[data-detail-title]').forEach(function (el) { el.textContent = fallbackMovie.title; });
+          document.querySelectorAll('[data-detail-breadcrumb]').forEach(function (el) { el.textContent = fallbackMovie.title; });
+          document.querySelectorAll('[data-detail-age]').forEach(function (el) { el.textContent = fallbackMovie.ratingAge || 'P'; });
+          document.querySelectorAll('[data-detail-duration]').forEach(function (el) { el.textContent = fallbackMovie.duration + ' phút'; });
+          document.querySelectorAll('[data-detail-description]').forEach(function (el) { el.textContent = fallbackMovie.description; });
+          document.querySelectorAll('[data-detail-genres]').forEach(function (el) { el.textContent = fallbackMovie.genres.join(', '); });
+          document.querySelectorAll('[data-detail-director]').forEach(function (el) { el.textContent = fallbackMovie.director; });
+          document.querySelectorAll('[data-detail-cast]').forEach(function (el) { el.textContent = fallbackMovie.cast.join(', '); });
+          document.querySelectorAll('[data-detail-poster],[data-detail-banner],[data-detail-trailer-img],[data-detail-modal-img]').forEach(function (img) {
+            img.setAttribute('src', fallbackImg);
+            img.setAttribute('alt', fallbackMovie.title);
+          });
+          var staticModalTitle = document.getElementById('trailer-modal-title');
+          if (staticModalTitle) staticModalTitle.textContent = 'Trailer: ' + fallbackMovie.title + ' (YouTube HD)';
+          document.querySelectorAll('[data-detail-book-cta]').forEach(function (a) {
+            a.setAttribute('href', 'chon-ghe.html?movie=' + encodeURIComponent(staticSlug));
+          });
+        }
+      }
+      return;
+    }
 
-    var movies = catalog.movies;
+    var movies = catalog.movies.map(function (m) {
+      var canon = CANONICAL_MOVIE_BY_SLUG[m.slug];
+      return canon ? Object.assign({}, m, canon) : m;
+    });
     var cinemas = Array.isArray(catalog.cinemas) ? catalog.cinemas : [];
-    var screenings = Array.isArray(catalog.screenings) ? catalog.screenings : [];
+    var screenings = Array.isArray(catalog.screenings) ? catalog.screenings.map(function (s) {
+      var canon = CANONICAL_MOVIE_BY_SLUG[s.slug];
+      return canon ? Object.assign({}, s, { film: canon.title }) : s;
+    }) : [];
     var bySlug = {};
     movies.forEach(function (m) { bySlug[m.slug] = m; });
 
@@ -1491,24 +1592,35 @@
     }
   }
 
-  // 9.5 Dynamic Cinema Color Theme Switcher (circular button next to Noel & Snow toggle)
-  var THEME_STORAGE_KEY = 'xitrum_theme_palette';
+  // 9.5 Dynamic Cinema Color Theme Switcher (Customer default: Xanh IMAX; Staff/Admin default: Đỏ Rạp Phim)
+  var THEME_STORAGE_KEY_WEB = 'xitrum_theme_palette';
+  var THEME_STORAGE_KEY_OPS = 'xitrum_ops_theme_palette';
   var THEME_PRESETS = [
+    { id: 'crimson', name: 'Đỏ Rạp Phim', swatch: 'conic-gradient(from 135deg, #B91C1C 0deg 180deg, #7F1D1D 180deg 300deg, #F59E0B 300deg 360deg)', snowGlow: '252, 165, 165' },
     { id: 'blue', name: 'Xanh IMAX', swatch: 'conic-gradient(from 135deg, #004AC6 0deg 180deg, #712AE2 180deg 300deg, #FACC15 300deg 360deg)', snowGlow: '148, 185, 235' },
-    { id: 'crimson', name: 'Đỏ Rạp Phim', swatch: 'conic-gradient(from 135deg, #C81E1E 0deg 180deg, #9A3412 180deg 300deg, #FBBF24 300deg 360deg)', snowGlow: '252, 165, 165' },
     { id: 'emerald', name: 'Ngọc Lục Bảo', swatch: 'conic-gradient(from 135deg, #047857 0deg 180deg, #0E7490 180deg 300deg, #FACC15 300deg 360deg)', snowGlow: '110, 231, 183' },
     { id: 'violet', name: 'Tím Dolby', swatch: 'conic-gradient(from 135deg, #6D28D9 0deg 180deg, #BE185D 180deg 300deg, #38BDF8 300deg 360deg)', snowGlow: '196, 181, 253' },
     { id: 'amber', name: 'Cam Hoàng Hôn', swatch: 'conic-gradient(from 135deg, #C2410C 0deg 180deg, #B45309 180deg 300deg, #FDE047 300deg 360deg)', snowGlow: '253, 186, 116' },
     { id: 'midnight', name: 'Tối Rạp Phim', swatch: 'conic-gradient(from 135deg, #0F172A 0deg 180deg, #3B82F6 180deg 300deg, #FACC15 300deg 360deg)', snowGlow: '147, 197, 253' }
   ];
-  var activeThemeId = 'blue';
+  var isOpsSurface = function () {
+    var s = detectSurface().id;
+    return s === 'staff' || s === 'admin';
+  };
+  var currentThemeStorageKey = function () {
+    return isOpsSurface() ? THEME_STORAGE_KEY_OPS : THEME_STORAGE_KEY_WEB;
+  };
+  var defaultThemeForSurface = function () {
+    return isOpsSurface() ? 'crimson' : 'blue';
+  };
+  var activeThemeId = defaultThemeForSurface();
 
   function getThemePreset(id) {
-    return THEME_PRESETS.find(function (t) { return t.id === id; }) || THEME_PRESETS[0];
+    return THEME_PRESETS.find(function (t) { return t.id === id; }) || getThemePreset(defaultThemeForSurface());
   }
 
   function applyTheme(id, opts) {
-    var preset = getThemePreset(id);
+    var preset = THEME_PRESETS.find(function (t) { return t.id === id; }) || THEME_PRESETS.find(function (t) { return t.id === defaultThemeForSurface(); }) || THEME_PRESETS[0];
     activeThemeId = preset.id;
     var root = document.documentElement;
     if (opts && opts.animate && !prefersReducedMotion()) {
@@ -1517,7 +1629,9 @@
     }
     if (preset.id === 'blue') root.removeAttribute('data-xt-theme');
     else root.setAttribute('data-xt-theme', preset.id);
-    try { window.localStorage.setItem(THEME_STORAGE_KEY, preset.id); } catch (_) {}
+    if (!opts || opts.persist !== false) {
+      try { window.localStorage.setItem(currentThemeStorageKey(), preset.id); } catch (_) {}
+    }
 
     document.querySelectorAll('[data-theme-swatch]').forEach(function (btn) {
       var active = btn.getAttribute('data-theme-swatch') === preset.id;
@@ -1535,8 +1649,85 @@
     }
   }
 
+  var openThemePopover = null;
+  var openThemeToggle = null;
+  function closeThemeMenu() {
+    if (openThemePopover) openThemePopover.classList.remove('is-open');
+    if (openThemeToggle) openThemeToggle.setAttribute('aria-expanded', 'false');
+    openThemePopover = null;
+    openThemeToggle = null;
+  }
+
+  function hydrateThemeWrap(wrap) {
+    var toggle = wrap ? wrap.querySelector('[data-theme-toggle]') : null;
+    if (!toggle || wrap.querySelector('.xt-theme-popover')) return;
+
+    var popover = document.createElement('div');
+    popover.className = 'xt-theme-popover';
+    popover.setAttribute('role', 'dialog');
+    popover.setAttribute('aria-label', 'Chọn màu giao diện');
+    popover.innerHTML =
+      '<div class="xt-theme-popover__title">' +
+        '<span>Màu giao diện</span>' +
+        '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">palette</span>' +
+      '</div>' +
+      '<div class="xt-theme-swatches">' +
+        THEME_PRESETS.map(function (t) {
+          var isAct = t.id === activeThemeId;
+          return '<button type="button" class="xt-theme-swatch' + (isAct ? ' is-active' : '') + '" data-theme-swatch="' + t.id + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' +
+            '<span class="xt-theme-swatch__dot" style="background:' + t.swatch + '" aria-hidden="true">' + (isAct ? '✓' : '') + '</span>' +
+            '<span class="xt-theme-swatch__name">' + escapeHtml(t.name) + '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>';
+    wrap.appendChild(popover);
+
+    toggle.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var willOpen = !popover.classList.contains('is-open');
+      closeThemeMenu();
+      if (willOpen) {
+        popover.classList.add('is-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        openThemePopover = popover;
+        openThemeToggle = toggle;
+      }
+    });
+
+    popover.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var swatch = ev.target && ev.target.closest ? ev.target.closest('[data-theme-swatch]') : null;
+      if (!swatch) return;
+      applyTheme(swatch.getAttribute('data-theme-swatch'), { animate: true, notify: true });
+      closeThemeMenu();
+    });
+  }
+
+  function mountThemeButton(container, opts) {
+    if (!container || container.querySelector('[data-theme-wrap]')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'xt-theme-wrap';
+    wrap.setAttribute('data-theme-wrap', 'true');
+    var lightCls = opts && opts.light ? ' xt-theme-btn--light' : '';
+    var preset = getThemePreset(activeThemeId);
+    wrap.innerHTML =
+      '<button type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" ' +
+      'aria-label="Đổi màu giao diện — hiện tại: ' + escapeHtml(preset.name) + '" ' +
+      'title="Đổi màu giao diện (' + escapeHtml(preset.name) + ')" class="xt-theme-btn' + lightCls + '">' +
+        '<span class="xt-theme-btn__orb" aria-hidden="true"></span>' +
+      '</button>';
+    if (opts && opts.prepend && container.firstChild) container.insertBefore(wrap, container.firstChild);
+    else container.appendChild(wrap);
+    hydrateThemeWrap(wrap);
+  }
+
   function ensureTopbarThemeAndSnowControls() {
     var surface = detectSurface();
+    if (surface.id === 'staff') {
+      var staffRight = document.getElementById('staff-header-account')?.parentElement || document.getElementById('staff-account')?.parentElement;
+      if (staffRight) mountThemeButton(staffRight, { light: true, prepend: true });
+      return;
+    }
     if (surface.id !== 'web') return;
     if (document.querySelector('[data-theme-toggle]')) return;
 
@@ -1570,74 +1761,24 @@
   }
 
   function initThemeSwitcher() {
-    var saved = 'blue';
-    try { saved = window.localStorage.getItem(THEME_STORAGE_KEY) || 'blue'; } catch (_) {}
-    applyTheme(saved, { animate: false, notify: false });
+    var saved = '';
+    try { saved = window.localStorage.getItem(currentThemeStorageKey()) || ''; } catch (_) {}
+    applyTheme(saved || defaultThemeForSurface(), { animate: false, notify: false, persist: false });
     ensureTopbarThemeAndSnowControls();
 
-    var openPopover = null;
-    var openToggle = null;
+    document.querySelectorAll('[data-theme-wrap]').forEach(hydrateThemeWrap);
 
-    function closeThemeMenu() {
-      if (openPopover) openPopover.classList.remove('is-open');
-      if (openToggle) openToggle.setAttribute('aria-expanded', 'false');
-      openPopover = null;
-      openToggle = null;
-    }
-
-    document.querySelectorAll('[data-theme-wrap]').forEach(function (wrap) {
-      var toggle = wrap.querySelector('[data-theme-toggle]');
-      if (!toggle || wrap.querySelector('.xt-theme-popover')) return;
-
-      var popover = document.createElement('div');
-      popover.className = 'xt-theme-popover';
-      popover.setAttribute('role', 'dialog');
-      popover.setAttribute('aria-label', 'Chọn màu giao diện');
-      popover.innerHTML =
-        '<div class="xt-theme-popover__title">' +
-          '<span>Màu giao diện</span>' +
-          '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">palette</span>' +
-        '</div>' +
-        '<div class="xt-theme-swatches">' +
-          THEME_PRESETS.map(function (t) {
-            var isAct = t.id === activeThemeId;
-            return '<button type="button" class="xt-theme-swatch' + (isAct ? ' is-active' : '') + '" data-theme-swatch="' + t.id + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' +
-              '<span class="xt-theme-swatch__dot" style="background:' + t.swatch + '" aria-hidden="true">' + (isAct ? '✓' : '') + '</span>' +
-              '<span class="xt-theme-swatch__name">' + escapeHtml(t.name) + '</span>' +
-            '</button>';
-          }).join('') +
-        '</div>';
-      wrap.appendChild(popover);
-
-      toggle.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        var willOpen = !popover.classList.contains('is-open');
-        closeThemeMenu();
-        if (willOpen) {
-          popover.classList.add('is-open');
-          toggle.setAttribute('aria-expanded', 'true');
-          openPopover = popover;
-          openToggle = toggle;
+    if (!window.__xtThemeEventsBound) {
+      window.__xtThemeEventsBound = true;
+      document.addEventListener('click', function () { closeThemeMenu(); });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && openThemePopover) {
+          var backBtn = openThemeToggle;
+          closeThemeMenu();
+          if (backBtn) backBtn.focus();
         }
       });
-
-      popover.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        var swatch = ev.target && ev.target.closest ? ev.target.closest('[data-theme-swatch]') : null;
-        if (!swatch) return;
-        applyTheme(swatch.getAttribute('data-theme-swatch'), { animate: true, notify: true });
-        closeThemeMenu();
-      });
-    });
-
-    document.addEventListener('click', function () { closeThemeMenu(); });
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && openPopover) {
-        var backBtn = openToggle;
-        closeThemeMenu();
-        if (backBtn) backBtn.focus();
-      }
-    });
+    }
   }
 
   // 10. Moveek-inspired Noel Decorations (Fairy Lights + Santa Hat on Header Logo) + Canvas Snowfall
@@ -1895,6 +2036,7 @@
     startProgress: startNavProgress,
     doneProgress: doneNavProgress,
     setTheme: function (id) { applyTheme(id, { animate: true, notify: true }); },
-    getTheme: function () { return activeThemeId; }
+    getTheme: function () { return activeThemeId; },
+    mountThemeButton: mountThemeButton
   };
 })();

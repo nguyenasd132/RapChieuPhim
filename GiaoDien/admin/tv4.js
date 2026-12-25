@@ -1865,6 +1865,7 @@
       if (!s || s.authenticated === false) { showLogin(''); return; }
       if (s.role !== 'QUAN_LY_RAP') throw Error('Đăng nhập bằng tài khoản quản lý rạp để dùng cổng quản trị.');
       shell.querySelector('#topbar-actions').innerHTML = `<span class="admin-user">${esc(s.name)}</span><a class="admin-btn-xs admin-hide-xs" href="../web/trang-chu.html">Trang khách</a><button id="logout" class="admin-btn-xs">Đăng xuất</button>`;
+      window.XiTrumUI?.mountThemeButton?.(shell.querySelector('#topbar-actions'), { light: true, prepend: true });
       root.innerHTML = `<div id="notice" role="status" class="admin-notice"></div><div id="content"></div>`;
       const logoutBtn = shell.querySelector('#logout');
       logoutBtn?.addEventListener('click', async () => {
