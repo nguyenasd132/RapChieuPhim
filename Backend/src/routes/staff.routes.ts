@@ -15,7 +15,7 @@ export class StaffRoutes {
         : await this.service.checkInTicket(actor, user, data.code);
       return json(res, 200, result);
     }
-    if (user.role !== 'NHAN_VIEN_BAN_VE') return json(res,403,{message:'Chỉ nhân viên bán vé được sử dụng chức năng này.'});
+    if (!['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(user.role)) return json(res,403,{message:'Chỉ nhân viên bán vé hoặc quản lý ca được sử dụng chức năng này.'});
     if (route === 'POST /staff/verify-ticket') {
       const data=await input(req);
       await this.ops.verifyTicket(actor,data.code,data.docType);
@@ -23,6 +23,9 @@ export class StaffRoutes {
     }
     if (route === 'GET /staff/shift/current') return json(res,200,await this.ops.currentShift(actor));
     if (route === 'GET /staff/shift/reconcile') return json(res,200,await this.ops.reconcile(actor));
+    if (route === 'GET /staff/shift/all') return json(res,200,await this.ops.listAllShifts(actor));
+    if (route === 'POST /staff/shift/confirm') return json(res,200,await this.ops.confirmShift(actor,await input(req)));
+    if (route === 'GET /staff/schedules') return json(res,200,await this.ops.mySchedules(actor));
     if (route === 'POST /staff/shift/open') return json(res,201,await this.ops.openShift(actor,await input(req)));
     if (route === 'POST /staff/shift/close') return json(res,200,await this.ops.closeShift(actor,await input(req)));
     if (route === 'GET /staff/pos/screenings') return json(res,200,await this.ops.screenings(actor));

@@ -1,6 +1,6 @@
 namespace AdminUI {
   export type AdminStatus = 'MO_BAN' | 'SAP_CHIEU' | 'HOAT_DONG' | 'BI_KHOA' | 'DANG_CHAY' | 'TAM_DUNG' | 'KET_THUC' | 'CLOSED' | 'NHAP' | 'DA_GIAI_QUYET' | 'TU_CHOI' | 'CHO_XU_LY' | 'DANG_XU_LY' | 'REQUESTED' | 'PROCESSING' | 'FAILED' | 'DONE';
-  export type StaffRole = 'NHAN_VIEN_BAN_VE' | 'QUAN_LY_RAP';
+  export type StaffRole = 'NHAN_VIEN_BAN_VE' | 'QUAN_LY_CA' | 'QUAN_LY_RAP';
   export type DiscountType = 'SO_TIEN' | 'PHAN_TRAM' | 'DONG_GIA';
   export type AdminRow = Record<string, unknown> & { id?: number | string; status?: string; active?: boolean };
   export interface ManagerSession { name: string; role: StaffRole; cinema?: string; demo: boolean; policy: { minutes: number; percent: number } }
@@ -13,7 +13,7 @@ namespace AdminUI {
   export const tokens = { primary: '#244db5', success: '#087443', warning: '#9a5700', danger: '#b42318', radius: '0.75rem', space: '0.75rem' } as const;
   export const labels: Record<string, string> = {
     MO_BAN: 'Mở bán', SAP_CHIEU: 'Sắp chiếu', DANG_CHIEU: 'Đang chiếu', NGUNG_CHIEU: 'Ngừng chiếu', HOAT_DONG: 'Đang hoạt động', BI_KHOA: 'Tạm khóa',
-    NHAN_VIEN_BAN_VE: 'Nhân viên bán vé', QUAN_LY_RAP: 'Quản lý rạp', SO_TIEN: 'Giảm số tiền', PHAN_TRAM: 'Giảm phần trăm', DONG_GIA: 'Đồng giá',
+    NHAN_VIEN_BAN_VE: 'Nhân viên bán vé', QUAN_LY_CA: 'Quản lý ca (Trưởng ca)', QUAN_LY_RAP: 'Quản lý rạp', SO_TIEN: 'Giảm số tiền', PHAN_TRAM: 'Giảm phần trăm', DONG_GIA: 'Đồng giá',
     NHAP: 'Bản nháp', CLOSED: 'Đã đóng', DANG_CHAY: 'Đang chạy', TAM_DUNG: 'Tạm dừng', KET_THUC: 'Đã kết thúc', THUONG: 'Thường', VIP: 'VIP', SWEETBOX: 'Sweetbox',
     CHO_DUYET: 'Chờ quản lý duyệt', DA_DUYET: 'Đã duyệt', CHO_XU_LY: 'Chờ xử lý', DANG_XU_LY: 'Đang xử lý', DA_GIAI_QUYET: 'Đã giải quyết', TU_CHOI: 'Từ chối',
     REQUESTED: 'Đang yêu cầu', PROCESSING: 'Đang xử lý', FAILED: 'Thất bại', DONE: 'Đã hoàn tiền'

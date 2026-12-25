@@ -25,7 +25,11 @@ export const adminPolicies: Record<string, AdminPolicy> = {
   },
   staff: {
     permission: 'nhan_vien:quan_ly',
-    sql: `SELECT DISTINCT u.ma_nguoi_dung AS id,u.ho_ten AS name,u.email,u.so_dien_thoai AS phone,u.ma_vai_tro AS role,u.trang_thai AS status,array_agg(a.ma_rap ORDER BY a.ma_rap) AS cinemas FROM nguoi_dung u JOIN phan_cong_nv a USING(ma_nguoi_dung) WHERE fn_thuoc_rap($1,a.ma_rap) AND u.ma_vai_tro='NHAN_VIEN_BAN_VE' GROUP BY u.ma_nguoi_dung ORDER BY u.ho_ten`
+    sql: `SELECT DISTINCT u.ma_nguoi_dung AS id,u.ho_ten AS name,u.email,u.so_dien_thoai AS phone,u.ma_vai_tro AS role,u.trang_thai AS status,array_agg(a.ma_rap ORDER BY a.ma_rap) AS cinemas FROM nguoi_dung u JOIN phan_cong_nv a USING(ma_nguoi_dung) WHERE fn_thuoc_rap($1,a.ma_rap) AND u.ma_vai_tro IN ('NHAN_VIEN_BAN_VE','QUAN_LY_CA') GROUP BY u.ma_nguoi_dung ORDER BY u.ho_ten`
+  },
+  schedules: {
+    permission: 'nhan_vien:quan_ly',
+    sql: `SELECT l.ma_lich_truc AS id,l.ma_rap AS cinema,l.ma_nhan_vien AS staff_id,u.ho_ten AS staff_name,u.ma_vai_tro AS staff_role,l.ngay_truc AS work_date,l.ten_ca AS shift,l.vi_tri AS position,l.ghi_chu AS note FROM lich_truc_nv l JOIN nguoi_dung u ON u.ma_nguoi_dung=l.ma_nhan_vien WHERE fn_thuoc_rap($1,l.ma_rap) ORDER BY l.ngay_truc DESC,l.ten_ca LIMIT 200`
   }
 };
 
@@ -50,8 +54,30 @@ export class AdminRepository {
 
   async updateStaff(actor: string, staffId: string, status: string, role: string) {
     const r = await transaction(actor, db => db.query(
-      `UPDATE nguoi_dung u SET trang_thai=$3,ma_vai_tro=$4 FROM phan_cong_nv a WHERE u.ma_nguoi_dung=$1 AND u.ma_nguoi_dung<>$2 AND a.ma_nguoi_dung=u.ma_nguoi_dung AND fn_thuoc_rap($2,a.ma_rap) AND u.ma_vai_tro='NHAN_VIEN_BAN_VE' RETURNING u.ma_nguoi_dung AS id`,
+      `UPDATE nguoi_dung u SET trang_thai=$3,ma_vai_tro=$4 FROM phan_cong_nv a WHERE u.ma_nguoi_dung=$1 AND u.ma_nguoi_dung<>$2 AND a.ma_nguoi_dung=u.ma_nguoi_dung AND fn_thuoc_rap($2,a.ma_rap) AND u.ma_vai_tro IN ('NHAN_VIEN_BAN_VE','QUAN_LY_CA') RETURNING u.ma_nguoi_dung AS id`,
       [staffId, actor, status, role]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async createSchedule(actor: string, cinema: string, staffId: string, workDate: string, shift: string, position: string, note: string | null) {
+    const r = await transaction(actor, db => db.query(
+      `INSERT INTO lich_truc_nv(ma_rap,ma_nhan_vien,ngay_truc,ten_ca,vi_tri,nguoi_xep_lich,ghi_chu)
+       SELECT $2,$3,$4::date,$5,$6,$1,$7
+       WHERE fn_thuoc_rap($1,$2) AND EXISTS (
+         SELECT 1 FROM phan_cong_nv pc JOIN nguoi_dung u USING(ma_nguoi_dung)
+         WHERE pc.ma_nguoi_dung=$3 AND pc.ma_rap=$2 AND u.ma_vai_tro IN ('NHAN_VIEN_BAN_VE','QUAN_LY_CA')
+       )
+       RETURNING ma_lich_truc AS id`,
+      [actor, cinema, staffId, workDate, shift, position, note || null]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async deleteSchedule(actor: string, scheduleId: string) {
+    const r = await transaction(actor, db => db.query(
+      `DELETE FROM lich_truc_nv WHERE ma_lich_truc=$1 AND fn_thuoc_rap($2,ma_rap) RETURNING ma_lich_truc AS id`,
+      [scheduleId, actor]
     ));
     return r.rowCount ? r.rows[0] : null;
   }

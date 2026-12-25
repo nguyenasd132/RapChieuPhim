@@ -6,8 +6,8 @@ import { StaffRepository } from '../repositories/staff.repo.js';
 export class StaffService {
   constructor(private readonly repo = new StaffRepository()) {}
 
-  private async ensureCanCheckIn(actor: string, user: AuthUser) {
-    if (user.role !== 'NHAN_VIEN_BAN_VE' || !(await this.repo.hasCheckInPermission(actor))) {
+  private async ensureCanCheckIn(actor: string, _user: AuthUser) {
+    if (!(await this.repo.hasCheckInPermission(actor))) {
       throw new ApiError(403, 'Chức năng này cần quyền soát vé.');
     }
   }

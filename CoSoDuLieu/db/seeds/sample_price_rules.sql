@@ -4,7 +4,7 @@ WITH gia_mau(code, days, time_from, time_to, price) AS (
     VALUES ('ADULT',ARRAY[1,2,3,4,5]::smallint[],NULL::time,time '17:00',70000),
            ('ADULT',ARRAY[1,2,3,4,5]::smallint[],time '17:00',NULL::time,85000),
            ('ADULT',ARRAY[6,7]::smallint[],NULL::time,NULL::time,100000),
-           ('U23',NULL,NULL,NULL,60000), ('STUDENT',NULL,NULL,NULL,65000),
+           ('U22',NULL,NULL,NULL,60000), ('STUDENT',NULL,NULL,NULL,65000),
            ('CHILD',NULL,NULL,NULL,55000), ('SENIOR',NULL,NULL,NULL,55000)
 ), gia_can_nap(ticket_type_id,format_id,seat_type_id,days_of_week,time_from,time_to,price,valid_from,priority) AS (
     SELECT t.id,d.ma_dinh_dang,NULL,m.days,m.time_from,m.time_to,m.price,date '2000-01-01',0

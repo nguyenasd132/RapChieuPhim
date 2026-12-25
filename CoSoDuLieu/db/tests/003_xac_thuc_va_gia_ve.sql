@@ -37,8 +37,8 @@ BEGIN
     SELECT ma_nguoi_dung INTO STRICT khach FROM nguoi_dung WHERE email='khach.demo@example.com';
     SELECT ma_nguoi_dung INTO STRICT nv_rap_khac FROM nguoi_dung WHERE email='ngocanh.nv@xitrum.vn';
     SELECT id INTO STRICT loai FROM ticket_types
-    WHERE code='U23' AND name='Dưới 23 tuổi (FanC)' AND min_age=12 AND max_age=22;
-    ASSERT NOT EXISTS(SELECT FROM ticket_types WHERE code='U22' OR (code IN ('CHILD','SENIOR') AND online_allowed));
+    WHERE code='U22' AND name='Thành viên U22 (≤ 22 tuổi)' AND min_age=12 AND max_age=22;
+    ASSERT NOT EXISTS(SELECT FROM ticket_types WHERE code='U23' OR (code IN ('CHILD','SENIOR') AND online_allowed));
     SELECT id INTO STRICT loai_tre FROM ticket_types WHERE code='CHILD';
     SELECT id INTO STRICT loai_nguoi_lon FROM ticket_types WHERE code='ADULT';
     s := pg_temp.suat_mau('Test 003 xác thực', now() + interval '1 hour');
@@ -58,25 +58,25 @@ BEGIN
     PERFORM pg_temp.ky_vong_ma(
         format('SELECT fn_tao_don(%L,%s,ARRAY[%s],%s,p_loai_ve=>ARRAY[%L])','ONLINE',s,ghe_id,khach,'SENIOR'),
         'LOAI_VE_KHONG_HOP_LE');
-    -- Hồ sơ khác loại và hồ sơ U23 hết hạn đều không mở khóa giá U23 online.
+    -- Hồ sơ khác loại và hồ sơ U22 hết hạn đều không mở khóa giá U22 online.
     INSERT INTO customer_verifications(user_id,ticket_type_id,doc_type,status,verified_by,verified_at,expires_at)
     VALUES (khach,loai,'CCCD','VERIFIED',ca.ma_nhan_vien,now()-interval '2 days',now()-interval '1 day'),
            (khach,loai_tre,'BIRTH_CERT','VERIFIED',ca.ma_nhan_vien,now()-interval '1 day',now()+interval '1 day');
     PERFORM pg_temp.ky_vong_ma(
-        format('SELECT fn_tao_don(%L,%s,ARRAY[%s],%s,p_loai_ve=>ARRAY[%L])','ONLINE',s,ghe_id,khach,'U23'),
+        format('SELECT fn_tao_don(%L,%s,ARRAY[%s],%s,p_loai_ve=>ARRAY[%L])','ONLINE',s,ghe_id,khach,'U22'),
         'CAN_XAC_THUC_TRUOC');
 
     UPDATE price_rules SET is_active=false WHERE ticket_type_id=loai;
     INSERT INTO price_rules(price,valid_from,priority) VALUES (1,now()::date,1000);
     PERFORM pg_temp.ky_vong_ma(
-        format('SELECT fn_tao_don(%L,%s,ARRAY[%s],p_ma_ca=>%s,p_loai_ve=>ARRAY[%L])','TAI_QUAY',s,ghe_id,ca.ma_ca,'U23'),
+        format('SELECT fn_tao_don(%L,%s,ARRAY[%s],p_ma_ca=>%s,p_loai_ve=>ARRAY[%L])','TAI_QUAY',s,ghe_id,ca.ma_ca,'U22'),
         'THIEU_LUAT_GIA');
     DELETE FROM price_rules WHERE ticket_type_id IS NULL AND price=1 AND priority=1000;
     UPDATE price_rules SET is_active=true WHERE ticket_type_id=loai;
 
     -- Mua tại quầy không có hồ sơ. Vé cần được nhân viên xác thực trước khi soát.
-    don := fn_tao_don('TAI_QUAY',s,ARRAY[ghe_id],p_ma_ca=>ca.ma_ca,p_loai_ve=>ARRAY['U23']);
-    PERFORM fn_xac_nhan_thanh_toan(don.ma_don,'U23-QUAY','TIEN_MAT','THANH_CONG');
+    don := fn_tao_don('TAI_QUAY',s,ARRAY[ghe_id],p_ma_ca=>ca.ma_ca,p_loai_ve=>ARRAY['U22']);
+    PERFORM fn_xac_nhan_thanh_toan(don.ma_don,'U22-QUAY','TIEN_MAT','THANH_CONG');
     SELECT * INTO STRICT ve FROM ve_dien_tu WHERE ma_don=don.ma_don;
     UPDATE cau_hinh_he_thong SET gia_tri=jsonb_set(gia_tri,'{mo_truoc_phut}','1440') WHERE khoa='soat_ve';
     ket_qua := fn_soat_ve(ve.ma_qr::text,ca.ma_nhan_vien,s);
@@ -103,14 +103,14 @@ BEGIN
     SELECT gs.ma_ghe INTO STRICT ghe_id FROM ghe_theo_suat gs JOIN ghe g USING(ma_ghe)
         WHERE gs.ma_suat=s AND gs.trang_thai='TRONG' AND g.loai_ghe='THUONG'
         ORDER BY gs.ma_ghe LIMIT 1;
-    don := fn_tao_don('ONLINE',s,ARRAY[ghe_id],khach,p_nen_tang=>'MOBILE',p_loai_ve=>ARRAY['U23']);
-    PERFORM fn_xac_nhan_thanh_toan(don.ma_don,'U23-ONLINE','MOMO','THANH_CONG');
+    don := fn_tao_don('ONLINE',s,ARRAY[ghe_id],khach,p_nen_tang=>'MOBILE',p_loai_ve=>ARRAY['U22']);
+    PERFORM fn_xac_nhan_thanh_toan(don.ma_don,'U22-ONLINE','MOMO','THANH_CONG');
     SELECT * INTO STRICT ve FROM ve_dien_tu WHERE ma_don=don.ma_don;
     ASSERT ve.verified_at=ho_so.verified_at AND ve.verified_by=ho_so.verified_by;
     UPDATE ve_dien_tu SET trang_thai='DA_HUY' WHERE ma_ve=ve.ma_ve;
     PERFORM pg_temp.ky_vong_ma(
         format('SELECT fn_xac_thuc_ve(%L,%s,%L)',ve.so_ve,ca.ma_nhan_vien,'CCCD'),'VE_DA_HUY');
-    RAISE NOTICE 'PASS U23 tại quầy và online, kiểm tra quyền, loại vé chỉ bán tại quầy và luật giá';
+    RAISE NOTICE 'PASS U22 tại quầy và online, kiểm tra quyền, loại vé chỉ bán tại quầy và luật giá';
 END $$;
 
 ROLLBACK;

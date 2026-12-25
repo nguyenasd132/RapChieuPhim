@@ -24,8 +24,51 @@ export class StaffOperations {
     const { rows:[u] } = await pool.query(`SELECT n.ma_nguoi_dung, n.ho_ten, n.ma_vai_tro,
       fn_co_quyen(n.ma_nguoi_dung,$2) AS allowed
       FROM nguoi_dung n WHERE n.ma_nguoi_dung=$1 AND n.trang_thai='HOAT_DONG'`, [actor, permission]);
-    if (!u || u.ma_vai_tro !== 'NHAN_VIEN_BAN_VE' || !u.allowed) throw new ApiError(403,'Tài khoản nhân viên không có quyền thực hiện thao tác này.');
+    if (!u || !['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(u.ma_vai_tro) || !u.allowed) {
+      throw new ApiError(403,'Tài khoản nhân viên không có quyền thực hiện thao tác này.');
+    }
     return u;
+  }
+  async listAllShifts(actor: Actor) {
+    await this.assertStaff(actor, 'ca:doi_soat_tat_ca');
+    const { rows } = await pool.query(`SELECT c.ma_ca AS id, c.so_bien_ban AS "reportCode",
+      c.ma_nhan_vien AS "staffId", n.ho_ten AS "staffName", r.ten_rap AS "cinemaName",
+      c.quay AS counter, c.ten_ca AS name, c.gio_bat_dau_ca AS "startedAt",
+      c.gio_ket_thuc_ca AS "endsAt", c.tien_dau_ca AS "openingCash",
+      c.tien_mat_he_thong AS "systemCash", c.tien_mat_kiem_dem AS "countedCash",
+      c.chenh_lech AS variance, c.trang_thai AS status,
+      c.ma_truong_ca_xac_nhan AS "confirmedBy", c.xac_nhan_luc AS "confirmedAt",
+      c.ghi_chu_truong_ca AS "supervisorNote"
+      FROM ca_lam c
+      JOIN nguoi_dung n ON n.ma_nguoi_dung = c.ma_nhan_vien
+      JOIN rap_chieu_phim r USING(ma_rap)
+      WHERE fn_thuoc_rap($1, c.ma_rap)
+      ORDER BY c.ma_ca DESC LIMIT 50`, [actor]);
+    return { shifts: rows };
+  }
+  async confirmShift(actor: Actor, data: Record<string, unknown>) {
+    await this.assertStaff(actor, 'ca:duyet_chot');
+    const shiftId = numericId(data.shiftId, 'Mã ca');
+    const note = text(data.note, 'Ghi chú trưởng ca', 500, true);
+    return transaction(actor, async db => {
+      const { rows: [row] } = await db.query(
+        `SELECT to_jsonb(fn_xac_nhan_chot_ca($1, $2::bigint, $3)) AS shift`,
+        [shiftId, actor, note]
+      );
+      return { shift: row.shift };
+    });
+  }
+  async mySchedules(actor: Actor) {
+    await this.assertStaff(actor, 'ca:mo');
+    const { rows } = await pool.query(`SELECT l.ma_lich_truc AS id, l.ngay_truc AS date,
+      l.ten_ca AS shift, l.vi_tri AS position, l.ghi_chu AS note,
+      r.ten_rap AS "cinemaName", ql.ho_ten AS "scheduledBy"
+      FROM lich_truc_nv l
+      JOIN rap_chieu_phim r USING(ma_rap)
+      JOIN nguoi_dung ql ON ql.ma_nguoi_dung = l.nguoi_xep_lich
+      WHERE l.ma_nhan_vien = $1 AND l.ngay_truc >= current_date - 1
+      ORDER BY l.ngay_truc, l.ten_ca LIMIT 30`, [actor]);
+    return { schedules: rows };
   }
   async currentShift(actor: Actor) {
     await this.assertStaff(actor,'ca:mo');
@@ -146,7 +189,7 @@ export class StaffOperations {
     const seats=data.seats.map(v=>numericId(v,'Ghế'));
     if(new Set(seats).size!==seats.length) throw new ApiError(422,'Danh sách ghế bị trùng.');
     const types=Array.isArray(data.ticketTypes)?data.ticketTypes.map(v=>text(v,'Loại vé',20)!):seats.map(()=> 'ADULT');
-    if(types.length!==seats.length||types.some(v=>!['ADULT','CHILD','SENIOR','U23','U22','STUDENT'].includes(v))) throw new ApiError(422,'Loại vé không hợp lệ.');
+    if(types.length!==seats.length||types.some(v=>!['ADULT','CHILD','SENIOR','U22','STUDENT'].includes(v))) throw new ApiError(422,'Loại vé không hợp lệ.');
     const combos=Array.isArray(data.products)?data.products.map((p:any)=>({ma_san_pham:numericId(p.id,'Sản phẩm'),so_luong:numericId(p.quantity,'Số lượng')})):[];
     if(combos.some(p=>p.so_luong>30)) throw new ApiError(422,'Số lượng combo vượt giới hạn.');
     if(new Set(combos.map(p=>p.ma_san_pham)).size!==combos.length) throw new ApiError(422,'Sản phẩm bị trùng trong đơn.');
@@ -185,6 +228,9 @@ export class StaffOperations {
       const ref='POS-'+randomUUID();
       const {rows:[payment]}=await db.query(`SELECT fn_xac_nhan_thanh_toan($1,$2,$3,'THANH_CONG','{}'::jsonb,NULL,NULL,$4) AS result`,
         [orderId,ref,method,method==='TIEN_MAT'?given:null]);
+      if(payment?.result?.ket_qua!=='THANH_CONG'){
+        throw new ApiError(409, payment?.result?.ket_qua==='HET_GIO_GIU_GHE' ? 'Đơn đã hết hạn giữ ghế, vui lòng tạo đơn mới.' : 'Thanh toán chưa hoàn tất, vui lòng kiểm tra lại.');
+      }
       const {rows:tickets}=await db.query(`SELECT so_ve AS "ticketCode",g.ten_ghe AS seat,v.gia_ve AS price
         FROM ve_dien_tu v JOIN ghe g USING(ma_ghe) WHERE v.ma_don=$1 ORDER BY g.hang_ghe,g.so_ghe`,[orderId]);
       return {payment:payment.result,orderId,amount:Number(order.tong_tien),change:method==='TIEN_MAT'?given-Number(order.tong_tien):0,tickets};

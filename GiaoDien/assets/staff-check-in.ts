@@ -194,7 +194,7 @@
   async function start() {
     try {
       const session = await api<StaffCheckIn.Session>('/session');
-      if (session.role !== 'NHAN_VIEN_BAN_VE') {
+      if (!['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(session.role)) {
         signedOut('Dùng tài khoản nhân viên bán vé để soát vé.');
         return;
       }

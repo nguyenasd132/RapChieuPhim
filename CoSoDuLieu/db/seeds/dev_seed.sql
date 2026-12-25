@@ -38,6 +38,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO vai_tro (ma_vai_tro, ten_vai_tro, quyen) VALUES
 ('KHACH_HANG', 'Khách hàng', '["phim:xem","lich_chieu:xem","ve:dat_online","thanh_toan:tao","ve:xem_cua_toi","ve:yeu_cau_huy","khieu_nai:gui","tai_khoan:sua"]'),
 ('NHAN_VIEN_BAN_VE', 'Nhân viên bán vé', '["phim:xem","lich_chieu:xem","ca:mo","ca:chot","ve:ban_tai_quay","ve:tra_cuu","ve:in","ve:kiem_tra","ve:xac_thuc"]'),
+('QUAN_LY_CA', 'Quản lý ca (Trưởng ca)', '["phim:xem","lich_chieu:xem","ca:mo","ca:chot","ca:doi_soat_tat_ca","ca:duyet_chot","su_co:ghi_nhan","ve:ban_tai_quay","ve:tra_cuu","ve:in","ve:kiem_tra","ve:xac_thuc"]'),
 ('QUAN_LY_RAP', 'Quản lý rạp', '["phim:xem","lich_chieu:xem","phim:quan_ly","phong:quan_ly","lich_chieu:quan_ly","khuyen_mai:quan_ly","doanh_thu:xem","khieu_nai:duyet","hoan_ve:duyet","nhan_vien:quan_ly","ve:tra_cuu"]');
 
 -- ---------------------------------------------------------------------
@@ -47,7 +48,7 @@ INSERT INTO membership_tiers(name,min_spending,earn_rate,sort_order) VALUES
     ('Standard',0,5,1),('Silver',1000000,5,2),('Gold',3000000,5,3),('Platinum',5000000,5,4);
 INSERT INTO ticket_types(code,name,requires_verification,online_allowed,min_age,max_age,sort_order) VALUES
     ('ADULT','Người lớn',false,true,NULL,NULL,1),
-    ('U23','Dưới 23 tuổi (FanC)',true,true,12,22,2),
+    ('U22','Thành viên U22 (≤ 22 tuổi)',true,true,12,22,2),
     ('STUDENT','Học sinh, sinh viên',true,true,NULL,NULL,3),
     ('CHILD','Trẻ em',true,false,NULL,NULL,4),
     ('SENIOR','Người cao tuổi',true,false,NULL,NULL,5);
@@ -210,6 +211,7 @@ SELECT x.vai_tro, x.ho_ten, x.email, x.sdt, crypt('XiTrum@12345', gen_salt('bf',
 FROM (VALUES
   ('QUAN_LY_RAP',      'Dương Trung Nguyên', 'quanly.q1@xitrum.vn',  '0901000001', 'Q1', NULL, '1990-04-12'),
   ('QUAN_LY_RAP',      'Phạm Minh Thư',      'quanly.q7@xitrum.vn',  '0901000002', 'Q7', NULL, '1988-09-30'),
+  ('QUAN_LY_CA',       'Nguyễn Hoàng Minh',  'truongca.q1@xitrum.vn','0901500001', 'Q1', NULL, '1996-06-15'),
   ('NHAN_VIEN_BAN_VE', 'Lê Thu Hà',          'thuha.nv@xitrum.vn',   '0902000001', 'Q1', NULL, '2002-02-14'),
   ('NHAN_VIEN_BAN_VE', 'Trần Quốc Việt',     'quocviet.nv@xitrum.vn','0902000002', 'Q1', NULL, '2001-07-08'),
   ('NHAN_VIEN_BAN_VE', 'Võ Ngọc Ánh',        'ngocanh.nv@xitrum.vn', '0902000003', 'Q7', NULL, '2003-11-21'),
@@ -233,7 +235,7 @@ SELECT ma_nguoi_dung, 1100, 'DIEU_CHINH', now() - interval '30 days' FROM nguoi_
 INSERT INTO phan_cong_nv (ma_nguoi_dung, ma_rap, ngay_phan_cong)
 SELECT n.ma_nguoi_dung, r.ma_rap, now()::date - 60
 FROM nguoi_dung n JOIN rap_chieu_phim r ON
-   (n.email IN ('quanly.q1@xitrum.vn','thuha.nv@xitrum.vn','quocviet.nv@xitrum.vn') AND r.ma_code = 'Q1')
+   (n.email IN ('quanly.q1@xitrum.vn','truongca.q1@xitrum.vn','thuha.nv@xitrum.vn','quocviet.nv@xitrum.vn') AND r.ma_code = 'Q1')
 OR (n.email = 'quanly.q7@xitrum.vn' AND r.ma_code IN ('Q7','TD'))
 OR (n.email = 'ngocanh.nv@xitrum.vn' AND r.ma_code = 'Q7');
 

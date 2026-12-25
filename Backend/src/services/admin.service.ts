@@ -30,12 +30,31 @@ export class AdminService {
     if (entity === 'staff' && method === 'PATCH') {
       const status = field(data.status, 10);
       const role = field(data.role, 20);
-      if (!['HOAT_DONG', 'BI_KHOA'].includes(status) || !['NHAN_VIEN_BAN_VE', 'QUAN_LY_RAP'].includes(role)) {
+      if (!['HOAT_DONG', 'BI_KHOA'].includes(status) || !['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA', 'QUAN_LY_RAP'].includes(role)) {
         throw new ApiError(422, 'Trạng thái hoặc vai trò nhân viên không hợp lệ.');
       }
       const updated = await this.repo.updateStaff(actor, id(data.id), status, role);
       if (!updated) throw new ApiError(404, 'Không tìm thấy nhân viên thuộc rạp.');
       return { status: 200, body: updated };
+    }
+    if (entity === 'schedules' && method === 'POST') {
+      const cinema = id(data.cinema);
+      const staffId = id(data.staff_id);
+      const workDate = field(data.work_date, 10);
+      const shift = field(data.shift, 10);
+      const position = field(data.position, 20);
+      const note = typeof data.note === 'string' ? data.note.trim().slice(0, 300) : null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(workDate) || !['SANG', 'CHIEU', 'TOI'].includes(shift) || !['QUAY_VE', 'BAP_NUOC', 'SOAT_VE', 'TRUONG_CA'].includes(position)) {
+        throw new ApiError(422, 'Ngày trực, ca trực hoặc vị trí trực không hợp lệ.');
+      }
+      const created = await this.repo.createSchedule(actor, cinema, staffId, workDate, shift, position, note);
+      if (!created) throw new ApiError(403, 'Nhân viên hoặc rạp nằm ngoài phạm vi quản lý.');
+      return { status: 201, body: created };
+    }
+    if (entity === 'schedules' && method === 'DELETE') {
+      const deleted = await this.repo.deleteSchedule(actor, id(data.id));
+      if (!deleted) throw new ApiError(404, 'Không tìm thấy lịch trực thuộc rạp.');
+      return { status: 200, body: deleted };
     }
     if (method === 'PATCH' && entity === 'seats') {
       if (typeof data.active !== 'boolean') throw new ApiError(422, 'Trạng thái ghế không hợp lệ.');
