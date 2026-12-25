@@ -60,7 +60,7 @@ export class StaffOperations {
   }
   async mySchedules(actor: Actor) {
     await this.assertStaff(actor, 'ca:mo');
-    const { rows } = await pool.query(`SELECT l.ma_lich_truc AS id, l.ngay_truc AS date,
+    const { rows } = await pool.query(`SELECT l.ma_lich_truc AS id, to_char(l.ngay_truc, 'YYYY-MM-DD') AS date,
       l.ten_ca AS shift, l.vi_tri AS position, l.ghi_chu AS note,
       r.ten_rap AS "cinemaName", ql.ho_ten AS "scheduledBy"
       FROM lich_truc_nv l
@@ -103,7 +103,7 @@ export class StaffOperations {
       if(existing) throw new ApiError(409,'Bạn đang có ca chưa chốt.');
       const {rows:[shift]}=await db.query(`INSERT INTO ca_lam
         (so_bien_ban,ma_nhan_vien,ma_rap,quay,ten_ca,gio_bat_dau_ca,gio_ket_thuc_ca,tien_dau_ca)
-        VALUES ('CA-'||to_char(clock_timestamp(),'YYMMDDHH24MISS')||'-'||$1,$1,$2,$3,$4,$5::timestamptz,$6::timestamptz,$7)
+        VALUES ('CA-'||to_char(clock_timestamp(),'YYMMDDHH24MISS')||'-'||$1::text,$1::bigint,$2::smallint,$3,$4,$5::timestamptz,$6::timestamptz,$7::int)
         RETURNING ma_ca AS id,so_bien_ban AS "reportCode",ma_rap AS "cinemaId",quay,ten_ca AS name,
         gio_bat_dau_ca AS "startedAt",gio_ket_thuc_ca AS "endsAt",tien_dau_ca AS "openingCash",trang_thai AS status`,
         [actor,cinemaId,counter,name,start,end,openingCash]);
@@ -115,7 +115,7 @@ export class StaffOperations {
     const {rows:[shift]}=await pool.query(`SELECT ma_ca AS id FROM ca_lam WHERE ma_nhan_vien=$1 AND trang_thai='DANG_MO' AND fn_thuoc_rap($1,ma_rap) ORDER BY ma_ca DESC LIMIT 1`,[actor]);
     if(!shift) return {shift:null,totals:null,methods:[]};
     const {rows:[totals]}=await pool.query(`SELECT v.*,c.tien_dau_ca AS "openingCash",
-      c.tien_mat_he_thong AS "systemCash",
+      coalesce(c.tien_mat_he_thong, v.tien_mat_trong_ket) AS "systemCash",
       (SELECT coalesce(sum(g.so_tien),0) FROM giao_dich_thanh_toan g
         JOIN don_dat_ve d2 USING(ma_don) WHERE d2.ma_ca=c.ma_ca
         AND g.loai_giao_dich='THANH_TOAN' AND g.trang_thai='THANH_CONG' AND g.phuong_thuc<>'TIEN_MAT') AS "nonCash"
@@ -149,7 +149,7 @@ export class StaffOperations {
     const {rows:[shift]}=await pool.query(`SELECT ma_rap FROM ca_lam WHERE ma_nhan_vien=$1 AND trang_thai='DANG_MO' AND fn_thuoc_rap($1,ma_rap) ORDER BY ma_ca DESC LIMIT 1`,[actor]);
     if (!shift) return [];
     const {rows}=await pool.query(`SELECT l.ma_suat AS id,l.ten_phim AS movie,l.gio_bat_dau AS starts,
-      l.ten_phong AS room,l.ky_hieu AS format,l.ma_rap AS "cinemaId",l.ten_rap AS cinema,
+      l.ten_phong AS room,l.dinh_dang AS format,l.ma_rap AS "cinemaId",l.ten_rap AS cinema,
       l.tong_ghe AS "seatCount",l.ghe_trong AS "availableSeats"
       FROM fn_lich_chieu((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,
         ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+7),$1::smallint) l
@@ -240,6 +240,8 @@ export class StaffOperations {
     await this.assertStaff(actor,'ve:ban_tai_quay');
     const filter=query.get('status')||'pending';
     if(!['pending','claimed','all'].includes(filter)) throw new ApiError(422,'Bộ lọc trạng thái không hợp lệ.');
+    const scope=query.get('scope')||'all';
+    if(!['active','all'].includes(scope)) throw new ApiError(422,'Phạm vi lọc đơn bắp nước không hợp lệ.');
     const search=(query.get('q')||'').trim().slice(0,60);
     const {rows}=await pool.query(`SELECT d.ma_don AS "orderId",d.ma_dat_cho AS "bookingCode",d.so_don AS "orderCode",
       d.ngay_dat AS "createdAt",p.ten_phim AS movie,s.gio_bat_dau AS starts,pc.ten_phong AS room,
@@ -252,11 +254,12 @@ export class StaffOperations {
       JOIN rap_chieu_phim r USING(ma_rap) LEFT JOIN nguoi_dung n USING(ma_nguoi_dung)
       LEFT JOIN ve_dien_tu v USING(ma_don) LEFT JOIN ghe g USING(ma_ghe)
       WHERE d.trang_thai='DA_THANH_TOAN' AND fn_thuoc_rap($1,r.ma_rap)
+        AND ($4='all' OR $2<>'' OR s.gio_bat_dau >= (date_trunc('day', now() AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh'))
         AND ($2='' OR d.ma_dat_cho ILIKE '%'||$2||'%' OR EXISTS(
           SELECT 1 FROM ve_dien_tu vx WHERE vx.ma_don=d.ma_don AND vx.so_ve ILIKE '%'||$2||'%'))
       GROUP BY d.ma_don,p.ten_phim,s.gio_bat_dau,pc.ten_phong,n.ho_ten
       HAVING ($3='all' OR ($3='pending' AND bool_or(ct.claimed_at IS NULL)) OR ($3='claimed' AND bool_and(ct.claimed_at IS NOT NULL)))
-      ORDER BY d.ngay_dat DESC LIMIT 200`,[actor,search,filter]);
+      ORDER BY CASE WHEN $4='active' THEN s.gio_bat_dau END ASC NULLS LAST, d.ngay_dat DESC LIMIT 200`,[actor,search,filter,scope]);
     return rows;
   }
   async verifyTicket(actor: Actor, rawCode: unknown, rawDocType: unknown) {
@@ -265,6 +268,21 @@ export class StaffOperations {
     const docType=text(rawDocType,'Loại giấy tờ',20)!;
     if(!['CCCD','VNEID','BIRTH_CERT','STUDENT_CARD'].includes(docType)) throw new ApiError(422,'Loại giấy tờ không hợp lệ.');
     return transaction(actor,async db=>{
+      const {rows:orderTickets}=await db.query(
+        `SELECT v.so_ve FROM ve_dien_tu v JOIN don_dat_ve d USING(ma_don)
+         JOIN suat_chieu s ON s.ma_suat=v.ma_suat JOIN phong_chieu p USING(ma_phong)
+         WHERE d.ma_dat_cho=upper($1) AND fn_thuoc_rap($2,p.ma_rap)
+           AND v.requires_verification AND (v.verified_at IS NULL OR v.verified_by IS NULL)
+         ORDER BY v.ma_ve`, [code, actor]
+      );
+      if (orderTickets.length) {
+        let last: unknown = null;
+        for (const t of orderTickets) {
+          const {rows:[row]}=await db.query(`SELECT to_jsonb(fn_xac_thuc_ve($1,$2,$3)) AS ticket`,[t.so_ve,actor,docType]);
+          last = row.ticket;
+        }
+        return {ticket:last};
+      }
       const {rows:[ticket]}=await db.query(`SELECT to_jsonb(fn_xac_thuc_ve($1,$2,$3)) AS ticket`,[code,actor,docType]);
       return {ticket:ticket.ticket};
     });

@@ -1,3 +1,4 @@
+-- migrate:up
 -- =============================================================================
 -- V009: Bổ sung vai trò Quản lý ca (Trưởng ca) và Lịch trực nhân viên
 --   - Quản lý ca (QUAN_LY_CA) kế thừa toàn bộ quyền của Nhân viên bán vé,
@@ -6,6 +7,11 @@
 -- =============================================================================
 
 -- 1. Thêm vai trò QUAN_LY_CA (Trưởng ca — một nhân viên làm trưởng ca)
+ALTER TABLE public.vai_tro DROP CONSTRAINT IF EXISTS ck_vai_tro_ma_vai_tro;
+ALTER TABLE public.vai_tro
+  ADD CONSTRAINT ck_vai_tro_ma_vai_tro
+  CHECK (ma_vai_tro::text = ANY (ARRAY['KHACH_HANG'::text, 'NHAN_VIEN_BAN_VE'::text, 'QUAN_LY_CA'::text, 'QUAN_LY_RAP'::text, 'ADMIN'::text]));
+
 INSERT INTO public.vai_tro (ma_vai_tro, ten_vai_tro, quyen)
 VALUES (
   'QUAN_LY_CA',
@@ -69,7 +75,7 @@ BEGIN
 
     SELECT * INTO v_ca FROM public.ca_lam WHERE ma_ca = p_ma_ca FOR UPDATE;
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'Không tìm thấy ca làm #%s', p_ma_ca USING ERRCODE = 'P0002';
+        RAISE EXCEPTION 'Không tìm thấy ca làm #%', p_ma_ca USING ERRCODE = 'P0002';
     END IF;
     IF NOT public.fn_thuoc_rap(p_ma_truong_ca, v_ca.ma_rap) THEN
         RAISE EXCEPTION 'Ca làm không thuộc rạp Quản lý ca phụ trách' USING ERRCODE = '42501';
@@ -105,3 +111,6 @@ CREATE TABLE IF NOT EXISTS public.lich_truc_nv (
 
 CREATE INDEX IF NOT EXISTS idx_lich_truc_nv_rap_ngay
     ON public.lich_truc_nv (ma_rap, ngay_truc, ten_ca);
+
+-- migrate:down
+DO $$ BEGIN RAISE EXCEPTION 'V009 requires restoring a pre-migration backup'; END $$;

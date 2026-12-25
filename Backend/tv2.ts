@@ -1,5 +1,5 @@
 import { createServer, IncomingMessage, ServerResponse } from 'node:http';
-import { failures, port, sessions } from './src/common/config.js';
+import { failures, pool, port, sessions } from './src/common/config.js';
 import { ApiError, input, json, staticFile } from './src/common/http.js';
 import { DbErrorLike } from './src/models/index.js';
 import { AdminRoutes } from './src/routes/admin.routes.js';
@@ -7,11 +7,13 @@ import { AuthRoutes } from './src/routes/auth.routes.js';
 import { CustomerRoutes } from './src/routes/customer.routes.js';
 import { ManagerRoutes } from './src/routes/manager.routes.js';
 import { OtpRoutes } from './src/routes/otp.routes.js';
-import { readSmtpConfigFromEnv } from './src/services/otp.service.js';
+import { AuthService } from './src/services/auth.service.js';
+import { OtpService, PostgresOtpStore, readSmtpConfigFromEnv } from './src/services/otp.service.js';
 import { StaffRoutes } from './src/routes/staff.routes.js';
 
-const authRoutes = new AuthRoutes();
-const otpRoutes = new OtpRoutes();
+const otpService = new OtpService({ store: new PostgresOtpStore(pool) });
+const authRoutes = new AuthRoutes(new AuthService(undefined, otpService));
+const otpRoutes = new OtpRoutes(otpService);
 const staffRoutes = new StaffRoutes();
 const adminRoutes = new AdminRoutes();
 const customerRoutes = new CustomerRoutes();
@@ -20,6 +22,9 @@ const managerRoutes = new ManagerRoutes();
 async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   const route = req.method + ' ' + url.pathname.slice('/api/tv2'.length);
   if (await otpRoutes.handle(req, res, route)) return;
+  if (route === 'POST /auth/register') return authRoutes.register(req, res);
+  if (route === 'POST /auth/reset-password') return authRoutes.resetPassword(req, res);
+  if (route === 'GET /public/catalog') return json(res, 200, await customerRoutes.publicCatalog());
   if (route === 'POST /login') return authRoutes.login(req, res);
 
   const { token, actor, user } = await authRoutes.requireSession(req);
@@ -37,7 +42,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   const data = ['POST', 'PATCH', 'DELETE'].includes(req.method || '') ? await input(req) : {};
   if (url.pathname.startsWith('/api/tv2/manager/admin/')) {
     const entity = url.pathname.slice('/api/tv2/manager/admin/'.length);
-    return adminRoutes.handle(req, res, entity, actor, data);
+    return adminRoutes.handle(req, res, entity, actor, data, url.searchParams);
   }
 
   const handled = isManager
@@ -52,22 +57,40 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://localhost');
     if (url.pathname.startsWith('/api/tv2/')) await api(req, res, url);
-    else if (req.method === 'GET') await staticFile(res, url);
+    else if (req.method === 'GET') await staticFile(res, url, req);
     else throw new ApiError(405, 'Phương thức không hỗ trợ.');
   } catch (error) {
     if (res.headersSent) return res.end();
     if (error instanceof ApiError) return json(res, error.status, { message: error.message });
     const err = error as DbErrorLike;
-    if (err.code === 'P0001' && err.detail) {
-      const dbError = await authRoutes.findErrorByCode(err.detail);
-      if (dbError) {
-        return json(res, dbError.http_status, {
-          code: err.detail,
-          message: err.message?.slice(err.detail.length + 2) || dbError.mo_ta
-        });
+    if (err.code === 'P0001') {
+      if (err.detail) {
+        const dbError = await authRoutes.findErrorByCode(err.detail);
+        if (dbError) {
+          return json(res, dbError.http_status, {
+            code: err.detail,
+            message: err.message?.slice(err.detail.length + 2) || dbError.mo_ta
+          });
+        }
       }
+      if (err.message) return json(res, 409, { message: err.message });
+    }
+    if (err.code === '42501') {
+      return json(res, 403, { message: err.message || 'Tài khoản không có quyền thực hiện thao tác này.' });
+    }
+    if (err.code === 'P0002') {
+      return json(res, 404, { message: err.message || 'Không tìm thấy dữ liệu yêu cầu.' });
+    }
+    if (err.code === '23514') {
+      return json(res, 422, { message: 'Dữ liệu vi phạm ràng buộc hợp lệ của hệ thống. Vui lòng kiểm tra lại giá trị nhập.' });
     }
     if (err.code === '23505') return json(res, 409, { message: 'Yêu cầu đã được ghi nhận hoặc dữ liệu vừa thay đổi.' });
+    if (err.code === '23503') return json(res, 409, { message: 'Dữ liệu liên kết không tồn tại hoặc đang được sử dụng.' });
+    if (err.code === '23514') return json(res, 422, { message: 'Giá trị nhập vi phạm quy tắc nghiệp vụ của hệ thống.' });
+    if (err.code === '23502') return json(res, 422, { message: 'Thiếu trường thông tin bắt buộc.' });
+    if (err.code === '22P02' || err.code === '22007' || err.code === '22008') {
+      return json(res, 422, { message: 'Định dạng dữ liệu hoặc ngày giờ không hợp lệ.' });
+    }
     if (err.code === '23P01') {
       return json(res, 409, {
         code: 'PHONG_TRUNG_LICH',
