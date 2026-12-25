@@ -132,8 +132,8 @@
    * Validates whether closing a shift is allowed given cash variance, non-cash variance, and note.
    */
   function canCloseShift(cashVariance, expectedOther, actualOther, note) {
-    const expO = Number(expectedOther || 0);
-    const actO = Number(actualOther || 0);
+    const expO = Number(expectedOther ?? 0);
+    const actO = Number(actualOther ?? 0);
     if (!Number.isFinite(expO) || !Number.isFinite(actO) || actO < 0) {
       return { ok: false, reason: 'Số tiền phương thức khác không hợp lệ.' };
     }

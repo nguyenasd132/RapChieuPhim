@@ -13,3 +13,16 @@ ts	id	event	commit	hash	note	result
 2026-12-25T12:27:31Z	waived-giaodien-assets-tv2-js	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
 2026-12-25T14:38:09Z	waived-backend-src-common-http-ts	waive	372a3cb		HTTP static router redirect / -> /web/trang-chu.html verified by tsc build and Playwright E2E	waived
 2026-12-25T14:40:49Z	waived-backend-otp-dev-server-ts	waive	ea39bef		Dev OTP server static redirect and in-memory dev auth endpoints verified via tsc build and Playwright E2E	waived
+2026-12-25T19:04:24Z	ui-shell-state	run	ac9da44	6874929782307362	exit 0, 0.1 s	holds
+2026-12-25T19:04:24Z	ui-shell-state	sync	ac9da44	6874929782307362	Verified GiaoDien/assets/ui-core.js behavior unchanged; 34/34 exhaustive checks pass	holds
+2026-12-25T19:04:24Z	shift-ops-state	add	ac9da44	72baf69b8f4dc704	Shift lifecycle follows NONE->DANG_MO->DA_CHOT->CONFIRMED with RBAC guards, exact variance = countedCash - systemCash, reconciliation badge MATCHED iff variance === 0, VND denomination round-trip, POS change accuracy, and liveness to CONFIRMED	unchecked
+2026-12-25T19:04:24Z	shift-ops-state	run	ac9da44	72baf69b8f4dc704	exit 0, 0.1 s	holds
+2026-12-25T19:04:31Z	shift-ops-state	mutate	ac9da44	72baf69b8f4dc704	killed 26, survived 24, invalid 0. 50 planted of 462 possible, seed 1. Report in verify/mutation/shift-ops-state.txt	killed 26 of 50
+2026-12-25T19:04:51Z	shift-ops-state	run	ac9da44	72baf69b8f4dc704	exit 1, 0.1 s	broken
+2026-12-25T19:05:20Z	shift-ops-state	run	ac9da44	5e1736ed03b6b1a1	exit 0, 0.2 s	holds
+2026-12-25T19:05:20Z	shift-ops-state	sync	ac9da44	5e1736ed03b6b1a1	Fixed NaN falsy coercion bug in canCloseShift caught by mutation analysis	holds
+2026-12-25T19:05:26Z	shift-ops-state	mutate	ac9da44	5e1736ed03b6b1a1	killed 43, survived 7, invalid 0. 50 planted of 460 possible, seed 1. Report in verify/mutation/shift-ops-state.txt	killed 43 of 50
+2026-12-25T19:05:43Z	waived-backend-tv2-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
+2026-12-25T19:05:43Z	waived-backend-src-services-admin-service-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
+2026-12-25T19:05:43Z	waived-backend-src-repositories-admin-repo-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
+2026-12-25T19:05:43Z	waived-backend-src-services-staff-operations-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
