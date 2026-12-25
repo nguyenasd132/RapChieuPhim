@@ -32,3 +32,20 @@
 /* Keep screening rows focused on names while preserving IDs as cell titles. */
 .admin-screenings-table{min-width:0!important;width:100%;table-layout:auto}.admin-screenings-table th,.admin-screenings-table td{vertical-align:middle}.admin-screenings-table .screening-start-column{white-space:nowrap;min-width:10.5rem;font-variant-numeric:tabular-nums}.admin-screening-actions{display:flex;align-items:center;gap:.35rem;white-space:nowrap}.admin-screening-actions button,.admin-screening-actions select{min-height:1.85rem;padding:.25rem .45rem!important;font-size:.75rem}.admin-screenings-table-wrap .sticky-action{right:0;min-width:9.5rem}.admin-screening-cinema{margin:.1rem 0 .7rem;color:#53627a;font-size:.82rem}.admin-screening-cinema strong{color:#1e293b}
 .admin-timeline{min-width:0;max-width:100%;overflow:hidden}.admin-timeline section{min-width:0;max-width:100%;overflow:hidden}.admin-timeline section>div{width:100%;max-width:100%;min-width:0;overscroll-behavior-x:contain;scrollbar-width:thin}
+
+/* Admin Edit & Confirm Modals (replaces window.prompt / window.confirm) */
+.admin-modal-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,14,20,.56)}
+.admin-modal{width:min(100%,520px);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;background:#fff;border:1px solid var(--admin-border);box-shadow:0 24px 56px rgba(11,14,20,.28);overflow:hidden}
+.admin-modal__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--admin-border);background:#f8f9ff}
+.admin-modal__head h3{margin:0;font-size:17px;font-weight:700;color:#181c21}
+.admin-modal__close{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--admin-border);background:#fff;color:#434655;cursor:pointer}
+.admin-modal__close:hover{border-color:var(--admin-primary);color:var(--admin-primary)}
+.admin-modal__body{padding:18px 20px;overflow-y:auto;display:grid;gap:12px}
+.admin-modal__body label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#181c21}
+.admin-modal__body input,.admin-modal__body select{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--admin-border);border-radius:8px;background:#f8f9ff;font-size:14px}
+.admin-modal__body p{margin:0;font-size:14px;line-height:1.5;color:#434655}
+.admin-modal__foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--admin-border);background:#f8f9ff}
+.admin-btn-primary,.admin-btn-danger,.admin-btn-ghost{min-height:42px;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.admin-btn-primary{border:0;background:#004ac6;color:#fff}.admin-btn-primary:hover{background:#2563eb}
+.admin-btn-danger{border:0;background:#ba1a1a;color:#fff}.admin-btn-danger:hover{background:#93000a}
+.admin-btn-ghost{border:1px solid var(--admin-border);background:#fff;color:#181c21}.admin-btn-ghost:hover{background:#f1f3fb}

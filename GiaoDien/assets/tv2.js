@@ -537,6 +537,40 @@ var TV2Client;
         if (order.payment_method === 'ZALOPAY')
             method.value = 'ZALOPAY';
         const methodLabel = () => method.value === 'ZALOPAY' ? 'Ví ZaloPay' : 'Ví MoMo';
+        // UX-04: 1-tap Wallet Cards synced bidirectionally with <select data-method>
+        const methodHost = method.closest('label') || method;
+        let walletGrid = ctx.root.querySelector('.xt-wallet-grid');
+        if (!walletGrid && methodHost.parentElement) {
+            walletGrid = document.createElement('div');
+            walletGrid.className = 'xt-wallet-grid';
+            walletGrid.setAttribute('role', 'group');
+            walletGrid.setAttribute('aria-label', 'Chọn nhanh ví thanh toán');
+            walletGrid.innerHTML = [
+                { id: 'MOMO', name: 'Ví MoMo', sub: 'Số dư mô phỏng: 1.000.000đ', icon: 'account_balance_wallet' },
+                { id: 'ZALOPAY', name: 'Ví ZaloPay', sub: 'Số dư mô phỏng: 30.000đ', icon: 'qr_code_2' }
+            ].map(w => `<button type="button" class="xt-wallet-card" data-wallet-pick="${w.id}">
+        <span class="material-symbols-outlined" aria-hidden="true">${w.icon}</span>
+        <span><strong>${w.name}</strong><small>${w.sub}</small></span>
+      </button>`).join('');
+            methodHost.insertAdjacentElement('afterend', walletGrid);
+        }
+        const syncWalletCards = () => {
+            walletGrid === null || walletGrid === void 0 ? void 0 : walletGrid.querySelectorAll('[data-wallet-pick]').forEach(btn => {
+                const active = btn.dataset.walletPick === method.value;
+                btn.classList.toggle('is-selected', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        };
+        walletGrid === null || walletGrid === void 0 ? void 0 : walletGrid.querySelectorAll('[data-wallet-pick]').forEach(btn => {
+            btn.onclick = () => {
+                if (method.disabled)
+                    return;
+                method.value = btn.dataset.walletPick || 'MOMO';
+                method.dispatchEvent(new Event('change'));
+                syncWalletCards();
+            };
+        });
+        syncWalletCards();
         const buttons = [...document.querySelectorAll('[data-payment-confirm]')];
         const waiting = ctx.root.querySelector('[data-payment-waiting]');
         const hold = document.getElementById('hold-chip');

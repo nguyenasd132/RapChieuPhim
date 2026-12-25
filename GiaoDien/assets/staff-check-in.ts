@@ -161,6 +161,15 @@
     invalidate();
     report('Bấm Kiểm tra để tra mã vừa nhập.');
   });
+  // UX-10: Esc clears ticket input quickly for high-speed check-in counter
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && input.value) {
+      event.preventDefault();
+      input.value = '';
+      invalidate();
+      report('Nhập mã hoặc quét QR để tra vé.');
+    }
+  });
 
   confirm.addEventListener('click', async () => {
     if (!candidate || confirming) return;
@@ -178,6 +187,7 @@
         return;
       }
       report('Đã xác nhận vào rạp · Vé đã sử dụng', 'success');
+      (window as any).XiTrumUI?.toast?.('Đã xác nhận vé ' + ticket.code + ' vào rạp.', 'success');
       const item = document.createElement('li');
       item.textContent = ticket.code + ' · ' + ticket.film + ' · Ghế ' + ticket.seat + ' · ' + (ticket.checkedAt ? date.format(new Date(ticket.checkedAt)) : 'Đã soát');
       el('staff-history').prepend(item);
@@ -188,6 +198,8 @@
       confirming = false;
       input.disabled = scan.disabled = camera.disabled = file.disabled = false;
       confirm.disabled = !candidate;
+      input.focus();
+      input.select();
     }
   });
 
@@ -203,6 +215,7 @@
       account.hidden = workspace.hidden = false;
       el('staff-name').textContent = session.name;
       report('Nhập mã hoặc quét QR để tra vé.');
+      input.focus();
     } catch (error) {
       signedOut(error instanceof RequestError && error.status === 401 ? '' : (error as Error).message);
     }

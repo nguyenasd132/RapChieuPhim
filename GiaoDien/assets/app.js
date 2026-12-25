@@ -534,6 +534,65 @@
     }
   }
 
+  // 8. UX-09: Friendly inline validation hints & textarea live character counters
+  function initFriendlyFormEnhancements() {
+    var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var phoneRe = /^(?:0|\+?84)[35789][0-9]{8}$/;
+
+    function showFieldHint(input, msg) {
+      var id = input.id ? input.id + '-xt-hint' : '';
+      var hint = (id && document.getElementById(id)) || input.parentElement.querySelector('.xt-field-error');
+      if (!msg) {
+        if (hint) hint.remove();
+        input.removeAttribute('aria-invalid');
+        return;
+      }
+      if (!hint) {
+        hint = document.createElement('p');
+        if (id) hint.id = id;
+        hint.className = 'xt-field-error';
+        hint.setAttribute('role', 'alert');
+        input.insertAdjacentElement('afterend', hint);
+      }
+      hint.textContent = msg;
+      input.setAttribute('aria-invalid', 'true');
+    }
+
+    document.querySelectorAll('input[type="email"], input[type="tel"]').forEach(function (input) {
+      if (input.closest('[data-otp-flow]')) return; // otp-flow.js handles its own inline feedback
+      input.addEventListener('blur', function () {
+        var val = (input.value || '').trim();
+        if (!val) { showFieldHint(input, ''); return; }
+        if (input.type === 'email' && !emailRe.test(val)) {
+          showFieldHint(input, 'Email chưa đúng định dạng (ví dụ: ten@email.com).');
+        } else if (input.type === 'tel' && !phoneRe.test(val.replace(/[\s().-]/g, ''))) {
+          showFieldHint(input, 'Số điện thoại cần đủ 10 số di động Việt Nam (VD: 0901234567).');
+        } else {
+          showFieldHint(input, '');
+        }
+      });
+      input.addEventListener('input', function () {
+        if (input.getAttribute('aria-invalid') === 'true') showFieldHint(input, '');
+      });
+    });
+
+    document.querySelectorAll('textarea[maxlength]').forEach(function (ta) {
+      var max = Number(ta.getAttribute('maxlength') || 0);
+      if (!max || ta.parentElement.querySelector('.xt-char-counter')) return;
+      var counter = document.createElement('span');
+      counter.className = 'xt-char-counter';
+      counter.setAttribute('aria-live', 'polite');
+      function update() {
+        var len = (ta.value || '').length;
+        counter.textContent = len + ' / ' + max + ' ký tự';
+        counter.classList.toggle('is-near-limit', len >= max * 0.9);
+      }
+      ta.addEventListener('input', update);
+      ta.insertAdjacentElement('afterend', counter);
+      update();
+    });
+  }
+
   function mountShell() {
     ensureFavicon();
     ensureSkipLink();
@@ -544,6 +603,7 @@
   initMovieSearch();
   initPortalFilter();
   initMovieQueryHydration();
+  initFriendlyFormEnhancements();
 
   window.XiTrumUI = {
     getState: function () { return Object.assign({}, uiState); },

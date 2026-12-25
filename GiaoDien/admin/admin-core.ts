@@ -72,7 +72,14 @@ namespace AdminUI {
       if (table.dataset.enhanced) return;
       table.dataset.enhanced = 'true';
       const body = table.querySelector<HTMLTableSectionElement>('tbody');
-      const controls = table.querySelector<HTMLElement>('[data-table-controls]');
+      const wrap = table.closest('.admin-table-wrap');
+      const siblingControls = wrap?.previousElementSibling?.matches('[data-table-controls]')
+        ? (wrap.previousElementSibling as HTMLElement)
+        : null;
+      const controls =
+        table.querySelector<HTMLElement>('[data-table-controls]') ||
+        siblingControls ||
+        scope.querySelector<HTMLElement>('[data-table-controls]');
       const query = controls?.querySelector<HTMLInputElement>('[data-table-search]');
       const filter = controls?.querySelector<HTMLSelectElement>('[data-table-filter]');
       const status = controls?.querySelector<HTMLSelectElement>('[data-table-status]');
@@ -88,10 +95,13 @@ namespace AdminUI {
         const term = query?.value.trim().toLocaleLowerCase('vi') || '';
         const selected = status?.value || '';
         let visible = records.filter(row => row.dataset.search?.includes(term) && (!selected || row.dataset.status === selected));
-        if (sortColumn >= 0) visible.sort((a, b) => {
-          const left = a.cells[sortColumn]?.textContent?.trim() || '', right = b.cells[sortColumn]?.textContent?.trim() || '';
-          return left.localeCompare(right, 'vi', { numeric: true }) * (descending ? -1 : 1);
-        });
+        if (sortColumn >= 0) {
+          visible.sort((a, b) => {
+            const left = a.cells[sortColumn]?.textContent?.trim() || '', right = b.cells[sortColumn]?.textContent?.trim() || '';
+            return left.localeCompare(right, 'vi', { numeric: true }) * (descending ? -1 : 1);
+          });
+          visible.forEach(row => body.appendChild(row));
+        }
         const pages = Math.max(1, Math.ceil(visible.length / size));
         page = Math.min(page, pages - 1);
         records.forEach(row => { row.hidden = true; });

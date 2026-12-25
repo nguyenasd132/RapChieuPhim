@@ -43,22 +43,27 @@
     <!-- Main 12-Column Workspace -->
     <main id="tv2" class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
 
-      <!-- Booking Step Progress Bar -->
-      <nav aria-label="Tiến trình đặt vé" class="lg:col-span-12 w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
-        <a href="chon-ghe.html" class="flex items-center gap-gutter-sm group">
+      <!-- Booking Step Progress Bar (4 bước) -->
+      <nav aria-label="Tiến trình đặt vé" class="lg:col-span-12 w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-sm sm:gap-gutter-md overflow-x-auto">
+        <a href="chon-ghe.html" class="flex items-center gap-gutter-sm group shrink-0">
           <span class="w-7 h-7 rounded-full bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">check</span>
           </span>
           <span class="font-label text-label-lg text-light-on-surface group-hover:text-light-primary whitespace-nowrap transition-colors" data-design-text-token="label-lg">Chọn ghế</span>
         </a>
-        <div class="flex-1 h-0.5 bg-light-primary"></div>
-        <div class="flex items-center gap-gutter-sm">
+        <div class="flex-1 min-w-[20px] h-0.5 bg-light-primary"></div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
           <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">2</span>
           <span class="font-label text-label-lg text-light-primary whitespace-nowrap" data-design-text-token="label-lg">Combo &amp; Ưu đãi</span>
         </div>
-        <div class="flex-1 h-0.5 bg-light-outline-variant"></div>
-        <div class="flex items-center gap-gutter-sm">
+        <div class="flex-1 min-w-[20px] h-0.5 bg-light-outline-variant"></div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
           <span class="w-7 h-7 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">3</span>
+          <span class="font-label text-label-lg text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-lg">Thanh toán</span>
+        </div>
+        <div class="flex-1 min-w-[20px] h-0.5 bg-light-outline-variant"></div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-7 h-7 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-mono text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">4</span>
           <span class="font-label text-label-lg text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-lg">Vé của tôi</span>
         </div>
       </nav>

@@ -32,12 +32,21 @@ if (!fs.existsSync(indexPath)) {
   if (cardCount !== 34) errors.push(`index.html expected 34 portal cards, found ${cardCount}`);
 }
 
-// 2. Verify tv4.js guards non-JSON responses and remounts shell
+// 2. Verify tv4.js guards non-JSON responses, remounts shell, and replaces prompt/confirm with modals
 const tv4Path = path.join(root, 'admin', 'tv4.js');
 if (fs.existsSync(tv4Path)) {
   const tv4 = fs.readFileSync(tv4Path, 'utf8');
   if (!tv4.includes('application/json')) errors.push('admin/tv4.js must check content-type before r.json()');
   if (!tv4.includes('mountShell')) errors.push('admin/tv4.js must re-mount XiTrumUI shell after replaceChildren');
+  if (/\bprompt\(/.test(tv4)) errors.push('admin/tv4.js still uses blocking window.prompt()');
+  if (/\bconfirm\(/.test(tv4)) errors.push('admin/tv4.js still uses blocking window.confirm()');
+}
+const adminCorePath = path.join(root, 'admin', 'admin-core.ts');
+if (fs.existsSync(adminCorePath)) {
+  const coreTs = fs.readFileSync(adminCorePath, 'utf8');
+  if (!coreTs.includes('previousElementSibling')) {
+    errors.push('admin/admin-core.ts attachDataTable must resolve sibling [data-table-controls]');
+  }
 }
 
 // 3. Verify all 34 HTML pages across 4 surfaces

@@ -530,6 +530,82 @@ textarea:focus-visible,
   font-weight: 600;
 }
 
+/* 1-tap Wallet Cards on Checkout (UX-04) */
+.xt-wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.xt-wallet-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--xt-outline-variant);
+  background: var(--xt-surface-lowest);
+  color: var(--xt-on-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--xt-ease-state), background-color var(--xt-ease-state);
+}
+
+.xt-wallet-card:hover {
+  border-color: var(--xt-primary);
+  background: var(--xt-surface-low);
+}
+
+.xt-wallet-card.is-selected {
+  border-color: var(--xt-primary);
+  background: #EEF2FF;
+  box-shadow: 0 0 0 2px rgba(0, 74, 198, 0.14);
+}
+
+.xt-wallet-card .material-symbols-outlined {
+  color: var(--xt-primary);
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.xt-wallet-card strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.xt-wallet-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--xt-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline field validation & textarea character counter (UX-09) */
+.xt-field-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xt-error);
+}
+
+.xt-char-counter {
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--xt-on-surface-variant);
+}
+
+.xt-char-counter.is-near-limit {
+  color: var(--xt-warning);
+  font-weight: 700;
+}
+
 /* Respect user reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   [hidden] {
