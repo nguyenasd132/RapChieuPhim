@@ -11,3 +11,4 @@ ts	id	event	commit	hash	note	result
 2026-12-25T12:27:31Z	waived-giaodien-assets-staff-operations-ts	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
 2026-12-25T12:27:31Z	waived-giaodien-assets-tv2-checkout-ts	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
 2026-12-25T12:27:31Z	waived-giaodien-assets-tv2-js	waive	703165c		DOM rendering, API fetch glue, and compiled TypeScript outputs verified via tsc build and verify/ui-contract.mjs	waived
+2026-12-25T14:38:09Z	waived-backend-src-common-http-ts	waive	372a3cb		HTTP static router redirect / -> /web/trang-chu.html verified by tsc build and Playwright E2E	waived
