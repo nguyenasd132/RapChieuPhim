@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="960" viewBox="0 0 1760 960">
+  <defs>
+    <marker id="agg" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="16" markerHeight="12" orient="auto">
+      <polygon points="1,6 9,1 17,6 9,11" fill="#FFFFFF" stroke="#0D436D" stroke-width="2"/>
+    </marker>
+    <style>
+      .t-lbl { font: 700 22px 'Segoe UI', Arial, sans-serif; text-anchor: start; }
+      .t-sub { font: 600 16px 'Segoe UI', Arial, sans-serif; fill: #475569; text-anchor: start; }
+      .meth { font: 600 14.5px 'Segoe UI', Arial, sans-serif; fill: #334155; text-anchor: middle; }
+      .ln { stroke: #0D436D; stroke-width: 2.5; marker-start: url(#agg); fill: none; }
+      .assoc { stroke: #0B7A63; stroke-width: 2.2; fill: none; }
+      .mul { font: 700 15px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1760" height="960" fill="#FFFFFF"/>
+
+  <!-- 3 Horizontal Tier Bands (Ch.7.2 Slide 20) -->
+  <rect x="18" y="16" width="1724" height="292" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+  <rect x="18" y="334" width="1724" height="292" rx="12" fill="#ECFDF5" stroke="#0B7A63" stroke-width="2.2"/>
+  <rect x="18" y="652" width="1724" height="292" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="2.2"/>
+
+  <!-- Right-side Layer Titles (matching Ch.7.2 Slide 20!) -->
+  <text x="1450" y="128" class="t-lbl" fill="#1D4ED8">TẦNG GIAO DIỆN</text>
+  <text x="1450" y="156" class="t-sub">Stereotype: «boundary»</text>
+  <text x="1450" y="182" class="t-sub">(Web / Mobile / POS)</text>
+
+  <text x="1450" y="446" class="t-lbl" fill="#0B7A63">TẦNG NGHIỆP VỤ</text>
+  <text x="1450" y="474" class="t-sub">Stereotype: «control»</text>
+  <text x="1450" y="500" class="t-sub">(BUS / Service · Kiểm tra</text>
+  <text x="1450" y="522" class="t-sub">quy tắc &amp; điều phối)</text>
+
+  <text x="1450" y="764" class="t-lbl" fill="#B45309">TẦNG TRUY CẬP</text>
+  <text x="1450" y="792" class="t-lbl" fill="#B45309">DỮ LIỆU</text>
+  <text x="1450" y="820" class="t-sub">Stereotype: «entity» (DAO)</text>
+  <text x="1450" y="846" class="t-sub">(PostgreSQL 16 · SQL)</text>
+
+  <!-- Aggregation lines: Boundary ◇── Control (Ch.7.1 Slide 13 & Ch.7.2 Slide 20!) -->
+  <line x1="215" y1="210" x2="215" y2="412" class="ln"/>
+  <line x1="560" y1="210" x2="560" y2="412" class="ln"/>
+  <line x1="905" y1="210" x2="905" y2="412" class="ln"/>
+  <line x1="1250" y1="210" x2="1250" y2="412" class="ln"/>
+  <!-- Cross aggregation: GDChonGheThanhToan ◇── ThanhToanVaVeBUS -->
+  <polyline points="598,210 598,320 868,320 868,412" class="ln"/>
+
+  <!-- Control-to-Control association -->
+  <line x1="598" y1="452" x2="866" y2="452" class="assoc"/>
+  <text x="615" y="444" class="mul">1</text>
+  <text x="842" y="444" class="mul">1</text>
+
+  <!-- Aggregation lines: Control ◇── Entity/DAO -->
+  <line x1="215" y1="538" x2="215" y2="730" class="ln"/>
+  <line x1="560" y1="538" x2="560" y2="730" class="ln"/>
+  <line x1="905" y1="538" x2="905" y2="730" class="ln"/>
+  <line x1="1250" y1="538" x2="1250" y2="730" class="ln"/>
+
+  <!-- TIER 1: BOUNDARY (⊢○) -->
+  
+    <g transform="translate(215,118)">
+      <line x1="-56" y1="-27.0" x2="-56" y2="27.0" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-56" y1="0" x2="-36" y2="0" stroke="#0D436D" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#0D436D" stroke-width="3.0"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">GDTrangChuLichChieu</text>
+    </g>
+  <text x="215" y="208" class="meth">+hienThiLichChieu() · +chonSuat()</text>
+
+  
+    <g transform="translate(560,118)">
+      <line x1="-56" y1="-27.0" x2="-56" y2="27.0" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-56" y1="0" x2="-36" y2="0" stroke="#0D436D" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#0D436D" stroke-width="3.0"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">GDChonGheThanhToan</text>
+    </g>
+  <text x="560" y="208" class="meth">+chonGhe() · +apDungKM() · +thanhToan()</text>
+
+  
+    <g transform="translate(905,118)">
+      <line x1="-56" y1="-27.0" x2="-56" y2="27.0" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-56" y1="0" x2="-36" y2="0" stroke="#0D436D" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#0D436D" stroke-width="3.0"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">GDVeCuaToi &amp; SoatQR</text>
+    </g>
+  <text x="905" y="208" class="meth">+xemVeQR() · +guiHuy() · +quetQR()</text>
+
+  
+    <g transform="translate(1250,118)">
+      <line x1="-56" y1="-27.0" x2="-56" y2="27.0" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-56" y1="0" x2="-36" y2="0" stroke="#0D436D" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#0D436D" stroke-width="3.0"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">GDQuanTriRap</text>
+    </g>
+  <text x="1250" y="208" class="meth">+taoSuat() · +xepLichNV() · +xemDT()</text>
+
+  <!-- TIER 2: CONTROL / BUS (↺○) -->
+  
+    <g transform="translate(215,452)">
+      <circle cx="0" cy="0" r="36" fill="#D1FAE5" stroke="#0B7A63" stroke-width="3.0"/>
+      <polyline points="8,-45 -4,-36 8,-27" fill="none" stroke="#0B7A63" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">PhimVaLichChieuBUS</text>
+    </g>
+  <text x="215" y="534" class="meth">+locSuatChieu() · +dangKyTV()</text>
+
+  
+    <g transform="translate(560,452)">
+      <circle cx="0" cy="0" r="36" fill="#D1FAE5" stroke="#0B7A63" stroke-width="3.0"/>
+      <polyline points="8,-45 -4,-36 8,-27" fill="none" stroke="#0B7A63" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">GiuGheVaDatVeBUS</text>
+    </g>
+  <text x="560" y="534" class="meth">+giuGhe5Phut() · +apDungMaKM()</text>
+
+  
+    <g transform="translate(905,452)">
+      <circle cx="0" cy="0" r="36" fill="#D1FAE5" stroke="#0B7A63" stroke-width="3.0"/>
+      <polyline points="8,-45 -4,-36 8,-27" fill="none" stroke="#0B7A63" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">ThanhToanVaVeQRBUS</text>
+    </g>
+  <text x="905" y="534" class="meth">+xacNhanTT() · +soatVeQR() · +xuLyHuy()</text>
+
+  
+    <g transform="translate(1250,452)">
+      <circle cx="0" cy="0" r="36" fill="#D1FAE5" stroke="#0B7A63" stroke-width="3.0"/>
+      <polyline points="8,-45 -4,-36 8,-27" fill="none" stroke="#0B7A63" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">QuanTriRapVaBaoCaoBUS</text>
+    </g>
+  <text x="1250" y="534" class="meth">+ktTrungLich() · +xepLichTruc() · +DT()</text>
+
+  <!-- TIER 3: ENTITY / DAO (○_) -->
+  
+    <g transform="translate(215,768)">
+      <circle cx="0" cy="0" r="36" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <line x1="-46" y1="38" x2="46" y2="38" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">PhimSuatChieuDAO</text>
+    </g>
+  <text x="215" y="852" class="meth">+docSuatTheoNgay() · +ktTrungPhong()</text>
+
+  
+    <g transform="translate(560,768)">
+      <circle cx="0" cy="0" r="36" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <line x1="-46" y1="38" x2="46" y2="38" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">GheVaKhuyenMaiDAO</text>
+    </g>
+  <text x="560" y="852" class="meth">+khoaGheForUpdate() · +docMaKM()</text>
+
+  
+    <g transform="translate(905,768)">
+      <circle cx="0" cy="0" r="36" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <line x1="-46" y1="38" x2="46" y2="38" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">ThanhToanVaVeDAO</text>
+    </g>
+  <text x="905" y="852" class="meth">+luuGiaoDichCapQR() · +capNhatDaSoat()</text>
+
+  
+    <g transform="translate(1250,768)">
+      <circle cx="0" cy="0" r="36" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <line x1="-46" y1="38" x2="46" y2="38" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="63" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">DonDatVeVaBaoCaoDAO</text>
+    </g>
+  <text x="1250" y="852" class="meth">+luuLichTruc() · +duyetHoan() · +DT()</text>
+</svg>

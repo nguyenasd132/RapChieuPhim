@@ -1,0 +1,24 @@
+@startuml
+title Hinh 2.2: So do Use Case nghiep vu tong quat Rap chieu phim CGV
+left to right direction
+actor "Khach hang" <<business actor>> as KH
+actor "Cong thanh toan" <<business actor>> as CTT
+
+rectangle "He thong nghiep vu Rap chieu phim CGV" {
+  usecase "Dang ky thanh vien" as UC1
+  usecase "Ban bap nuoc" as UC2
+  usecase "Ban ve va dat cho qua dien thoai" as UC3
+  usecase "Soat ve tai rap" as UC4
+  usecase "Thanh toan va giao ve tai quay" as UC5
+  usecase "Doi, huy ve tai quay" as UC6
+  usecase "Lap va mo ban suat chieu" as UC7
+}
+KH -- UC1
+KH -- UC2
+KH -- UC3
+KH -- UC4
+KH -- UC5
+KH -- UC6
+UC5 -- CTT
+note right of UC7 : Khoi tao noi bo: Quan ly rap
+@enduml

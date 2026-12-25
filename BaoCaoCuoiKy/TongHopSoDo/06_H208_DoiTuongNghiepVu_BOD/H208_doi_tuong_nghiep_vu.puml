@@ -1,0 +1,32 @@
+@startuml
+title Hinh 2.8: So do doi tuong nghiep vu (Business Object Diagram)
+left to right direction
+actor "Cong thanh toan" <<business actor>> as CTT
+actor "Khach hang" <<business actor>> as KH
+control "NV quay ve" <<business worker>> as NVQ
+control "NV soat ve" <<business worker>> as NVS
+control "Quan ly rap" <<business worker>> as QLR
+control "Giam sat ca" <<business worker>> as GSC
+entity "Phim & Phong chieu" as PHIM
+entity "Suat chieu & So do ghe" as SUAT
+entity "Phieu dat cho (dien thoai)" as PDC
+entity "Don ve & Hoa don" as DON
+entity "Ve xem phim" as VE
+entity "Phieu doi / huy ve" as PDH
+
+CTT "1" -- "0..*" NVQ : xac nhan TT
+KH "0..*" -- "1" NVQ : mua / goi giu ve
+KH "0..*" -- "1" NVS : vao rap
+NVQ "1" -- "0..*" SUAT : tra & giu ghe
+PHIM -- "0..*" SUAT
+PHIM "0..*" -- "1" QLR : quan ly danh muc
+SUAT "0..*" -- "1" QLR : lap lich chieu
+NVQ "1" -- "0..*" PDC : ghi nhan dien thoai
+NVQ -- "0..*" DON : lap don ve
+PDC "0..1" -- "1" DON : chuyen thanh toan
+DON "0..*" -- "1" GSC : doi chieu ket ca
+DON -- "1..*" VE : phat hanh ve
+NVS "1" -- "0..*" VE : soat ve
+VE "1" -- "0..1" PDH : doi / huy
+PDH "0..*" -- "1" GSC : duyet xu ly
+@enduml

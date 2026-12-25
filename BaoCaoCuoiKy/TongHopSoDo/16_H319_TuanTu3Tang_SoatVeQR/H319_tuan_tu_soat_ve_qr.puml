@@ -1,0 +1,30 @@
+@startuml
+title Hinh 3.19: Tuan tu 3 tang - Soat ve dien tu QR tai rap
+autonumber
+actor "Nhan vien ban ve" as NV
+boundary ":GDTraCuuSoatVe" as GD
+control ":SoatVeQRBUS" as BUS
+entity ":SoatVeDAO" as DAO
+
+activate NV
+NV -> GD : quetMaQR(maQR)
+activate GD
+GD -> BUS : xacNhanSoatVeVaoRap(maQR, maNV)
+deactivate GD
+activate BUS
+BUS -> DAO : timVeKemSuatVaRap(maQR)
+activate DAO
+DAO --> BUS : thongTinVe
+deactivate DAO
+alt Ve hop le, dung suat & chua su dung
+  BUS -> DAO : capNhatTrangThaiDaSoat(maVe)
+  activate DAO
+  DAO --> BUS : ketQuaThanhCong (DA_SOAT)
+  deactivate DAO
+  BUS --> GD : xacNhanChoVaoRap()
+else else (Ve da soat / sai suat / suat da huy)
+  BUS --> GD : baoLoiVeKhongHopLe()
+end
+deactivate BUS
+deactivate NV
+@enduml

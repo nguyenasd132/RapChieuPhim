@@ -1,0 +1,36 @@
+@startuml
+title Hinh 2.10: Xac dinh pham vi tu dong hoa cua he thong
+left to right direction
+actor "Khach hang" <<business actor>> as KH
+actor "Cong thanh toan" <<business actor>> as CTT
+
+rectangle "He thong nghiep vu Rap chieu phim CGV" {
+  rectangle "Pham vi tu dong hoa (He thong phan mem)" #EFF6FF {
+    usecase "Quan ly phim, phong & lich chieu" as S1
+    usecase "Thong ke doanh thu & luong ve" as S2
+    usecase "Tra cuu & dat ve truc tuyen" as S3
+    usecase "Thanh toan & phat hanh ve QR" as S4
+    usecase "Tiep nhan & duyet huy / doi suat" as S5
+    usecase "Tra cuu & soat ve QR tai rap" as S6
+    usecase "Ban ve tai quay" as S7
+    usecase "Ket ca" as S8
+  }
+  control "Quan ly rap" <<business worker>> as QL
+  control "Nhan vien ban ve" <<business worker>> as NV
+  control "Bo phan ky thuat" <<business worker>> as KT
+  usecase "Phuc vu bap nuoc" as M1
+  usecase "Van hanh may & don phong" as M2
+}
+KH -- S3
+KH -- S4
+KH -- S5
+S4 -- CTT
+QL -- S1
+QL -- S2
+QL -- S5
+NV -- S6
+NV -- S7
+NV -- S8
+NV -- M1
+KT -- M2
+@enduml

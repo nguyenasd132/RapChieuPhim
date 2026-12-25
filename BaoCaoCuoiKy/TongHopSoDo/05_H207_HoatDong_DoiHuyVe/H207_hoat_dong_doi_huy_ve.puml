@@ -1,0 +1,25 @@
+@startuml
+title Hinh 2.7: So do hoat dong - Doi, huy ve tai quay
+|Khach hang|
+start
+:Mang ve, hoa don den quay, neu yeu cau;
+|NV quay ve|
+if (Du dieu kien doi?
+(chua soat, truoc >= 60p)) then ([du])
+  :Chon ghe suat moi tren may, thu chenh lech neu co;
+  :Huy ve cu tren may (ghe ve Trong), in ve moi;
+  |Khach hang|
+  :Nhan ve moi;
+  stop
+else ([khong du])
+  |Giam sat ca|
+  if (Do su co suat chieu?) then ([co])
+    :Doi suat, tang voucher hoac hoan tien; ghi so su co;
+    stop
+  else ([khong])
+    |Khach hang|
+    :Nhan thong bao khong the doi, huy;
+    stop
+  endif
+endif
+@enduml

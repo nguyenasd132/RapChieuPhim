@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="960" viewBox="0 0 1760 960">
+  <defs>
+    <marker id="arrSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 0 1 L 9.5 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="#334155" stroke-width="2.2"/>
+    </marker>
+    <style>
+      .msg { font: 700 16.5px 'Segoe UI', Arial, sans-serif; fill: #0F172A; paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round; }
+      .ret { font: 600 16px 'Segoe UI', Arial, sans-serif; fill: #334155; paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round; }
+      .grd { font: 700 17px 'Segoe UI', Arial, sans-serif; paint-order: stroke; stroke: #FFFFFF; stroke-width: 10px; stroke-linejoin: round; }
+      .life { stroke: #64748B; stroke-width: 2.0; stroke-dasharray: 8,7; }
+      .actb { fill: #93C5FD; stroke: #0D436D; stroke-width: 1.8; }
+      .call { stroke: #0F172A; stroke-width: 2.2; marker-end: url(#arrSolid); }
+      .back { stroke: #334155; stroke-width: 2.0; stroke-dasharray: 8,6; marker-end: url(#arrOpen); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1760" height="960" fill="#FFFFFF"/>
+
+  <!-- Lifelines -->
+  <line x1="90" y1="142" x2="90" y2="942" class="life"/>
+  <line x1="395" y1="142" x2="395" y2="942" class="life"/>
+  <line x1="715" y1="142" x2="715" y2="942" class="life"/>
+  <line x1="1030" y1="142" x2="1030" y2="942" class="life"/>
+  <line x1="1335" y1="142" x2="1335" y2="942" class="life"/>
+  <line x1="1620" y1="142" x2="1620" y2="942" class="life"/>
+
+  <!-- Headers: Actor | Boundary (⊢○) | Control (↺○) | Entity/DAO (○_) -->
+  
+    <g transform="translate(90,68) scale(0.76)">
+      <circle cx="0" cy="-42" r="19" fill="#FEF3C7" stroke="#0D436D" stroke-width="3"/>
+      <line x1="0" y1="-23" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="76" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Khách hàng</text>
+    </g>
+  
+    <g transform="translate(395,62)">
+      <line x1="-50" y1="-22.5" x2="-50" y2="22.5" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-50" y1="0" x2="-30" y2="0" stroke="#0D436D" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="30" fill="#DBEAFE" stroke="#0D436D" stroke-width="3.0"/>
+      <text x="0" y="57" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">:GDChonGheTT</text>
+    </g>
+  
+    <g transform="translate(715,62)">
+      <circle cx="0" cy="0" r="30" fill="#D1FAE5" stroke="#0B7A63" stroke-width="3.0"/>
+      <polyline points="8,-39 -4,-30 8,-21" fill="none" stroke="#0B7A63" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="57" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">:GiuGheDatVeBUS</text>
+    </g>
+  
+    <g transform="translate(1030,62)">
+      <circle cx="0" cy="0" r="30" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <line x1="-40" y1="32" x2="40" y2="32" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="57" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">:GheTheoSuatDAO</text>
+    </g>
+  
+    <g transform="translate(1335,62)">
+      <circle cx="0" cy="0" r="30" fill="#D1FAE5" stroke="#0B7A63" stroke-width="3.0"/>
+      <polyline points="8,-39 -4,-30 8,-21" fill="none" stroke="#0B7A63" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="57" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">:KhuyenMaiBUS</text>
+    </g>
+  
+    <g transform="translate(1620,62)">
+      <circle cx="0" cy="0" r="30" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <line x1="-40" y1="32" x2="40" y2="32" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="57" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">:KhuyenMaiDAO</text>
+    </g>
+
+  <!-- Layer 2: VP-style OPAQUE WHITE alt & opt frames (completely hides dashed lifelines behind them!) -->
+  <rect x="245" y="344" width="1465" height="572" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.0"/>
+  <polygon points="245,344 328,344 328,368 314,380 245,380" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.0"/>
+  <text x="284" y="368" font-family="Segoe UI, Arial" font-size="17.5" font-weight="700" fill="#0F172A" text-anchor="middle">alt</text>
+  <text x="742" y="372" class="grd" fill="#0B7A63">[Tất cả ghế hợp lệ &amp; giữ chỗ 5 phút thành công]</text>
+  <line x1="245" y1="818" x2="1710" y2="818" stroke="#1E293B" stroke-width="1.8" stroke-dasharray="7,5"/>
+  <text x="742" y="846" class="grd" fill="#BE2A37">[else (Ghế đã bị giữ / hết hạn giữ chỗ)]</text>
+
+  <rect x="290" y="486" width="1395" height="248" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.9"/>
+  <polygon points="290,486 368,486 368,508 354,520 290,520" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.9"/>
+  <text x="326" y="509" font-family="Segoe UI, Arial" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">opt</text>
+  <text x="742" y="512" class="grd" fill="#0F172A">[Khách nhập mã khuyến mãi]</text>
+
+  <!-- Layer 3: Activation bars ON TOP of alt/opt frames (exact VP Z-order!) -->
+  <rect x="82" y="168" width="16" height="752" class="actb"/>
+  <rect x="387" y="182" width="16" height="72" class="actb"/>
+  <rect x="707" y="218" width="16" height="670" class="actb"/>
+  <rect x="1022" y="266" width="16" height="58" class="actb"/>
+  <rect x="1022" y="408" width="16" height="58" class="actb"/>
+  <rect x="387" y="538" width="16" height="44" class="actb"/>
+  <rect x="1327" y="566" width="16" height="148" class="actb"/>
+  <rect x="1612" y="608" width="16" height="58" class="actb"/>
+  <rect x="387" y="748" width="16" height="46" class="actb"/>
+  <rect x="387" y="862" width="16" height="42" class="actb"/>
+
+  <!-- Messages -->
+  <line x1="98" y1="192" x2="385" y2="192" class="call"/>
+  <text x="108" y="182" class="msg">1: chonGhe(maSuat, dsMaGhe)</text>
+
+  <line x1="403" y1="226" x2="705" y2="226" class="call"/>
+  <text x="416" y="216" class="msg">2: giuGheTamThoi(maSuat, dsMaGhe, maTV)</text>
+
+  <line x1="723" y1="274" x2="1020" y2="274" class="call"/>
+  <text x="736" y="264" class="msg">3: ktTrangThaiGheForUpdate(maSuat, ds)</text>
+
+  <line x1="1020" y1="316" x2="725" y2="316" class="back"/>
+  <text x="736" y="306" class="ret">4: ketQuaKiemTraGhe</text>
+
+  <!-- Inside alt [valid] -->
+  <line x1="723" y1="416" x2="1020" y2="416" class="call"/>
+  <text x="736" y="406" class="msg">5: capNhatGiuGhe5Phut(maSuat, ds, han5p)</text>
+
+  <line x1="1020" y1="458" x2="725" y2="458" class="back"/>
+  <text x="736" y="448" class="ret">6: donChoThanhToan (hanGiuGhe = +5p)</text>
+
+  <!-- Inside opt [KM] -->
+  <line x1="98" y1="548" x2="385" y2="548" class="call"/>
+  <text x="108" y="538" class="msg">7: nhapMaKM(maDon, code)</text>
+
+  <line x1="403" y1="576" x2="1325" y2="576" class="call"/>
+  <text x="416" y="566" class="msg">8: kiemTraVaApDungMa(maDon, code)</text>
+
+  <line x1="1343" y1="616" x2="1610" y2="616" class="call"/>
+  <text x="1356" y="606" class="msg">9: timKMHopLe(code)</text>
+
+  <line x1="1610" y1="658" x2="1345" y2="658" class="back"/>
+  <text x="1356" y="648" class="ret">10: thongTinKM</text>
+
+  <line x1="1325" y1="704" x2="725" y2="704" class="back"/>
+  <text x="740" y="694" class="ret">11: capNhatTienGiamVaTongTien(soTienGiam)</text>
+
+  <!-- Return to UI [valid] -->
+  <line x1="705" y1="774" x2="405" y2="774" class="back"/>
+  <text x="416" y="764" class="ret">12: hienThiDonVaDemNguoc5Phut()</text>
+
+  <!-- Return to UI [else] -->
+  <line x1="705" y1="884" x2="405" y2="884" class="back"/>
+  <text x="416" y="874" class="ret">13: baoLoiGheKhongHopLe()</text>
+</svg>

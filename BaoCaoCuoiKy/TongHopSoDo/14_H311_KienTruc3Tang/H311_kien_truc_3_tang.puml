@@ -1,0 +1,31 @@
+@startuml
+title Hinh 3.11: So do lop chi tiet 3 tang (Chuan Chuong 7.2)
+package "TANG GIAO DIEN (<<boundary>>)" #EFF6FF {
+  boundary GDTrangChuLichChieu
+  boundary GDChonGheThanhToan
+  boundary GDVeCuaToiSoatQR
+  boundary GDQuanTriRap
+}
+package "TANG NGHIEP VU (<<control>> / BUS)" #ECFDF5 {
+  control PhimVaLichChieuBUS
+  control GiuGheVaDatVeBUS
+  control ThanhToanVaVeQRBUS
+  control QuanTriRapVaBaoCaoBUS
+}
+package "TANG TRUY CAP DU LIEU (<<entity>> / DAO)" #FFFBEB {
+  entity PhimSuatChieuDAO
+  entity GheVaKhuyenMaiDAO
+  entity ThanhToanVaVeDAO
+  entity DonDatVeVaBaoCaoDAO
+}
+GDTrangChuLichChieu o-- PhimVaLichChieuBUS
+GDChonGheThanhToan o-- GiuGheVaDatVeBUS
+GDChonGheThanhToan o-- ThanhToanVaVeQRBUS
+GDVeCuaToiSoatQR o-- ThanhToanVaVeQRBUS
+GDQuanTriRap o-- QuanTriRapVaBaoCaoBUS
+GiuGheVaDatVeBUS "1" -- "1" ThanhToanVaVeQRBUS
+PhimVaLichChieuBUS o-- PhimSuatChieuDAO
+GiuGheVaDatVeBUS o-- GheVaKhuyenMaiDAO
+ThanhToanVaVeQRBUS o-- ThanhToanVaVeDAO
+QuanTriRapVaBaoCaoBUS o-- DonDatVeVaBaoCaoDAO
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  FontSize 12
+}
+skinparam actor {
+  BorderColor #1E3A8A
+  BackgroundColor #EFF6FF
+}
+
+title Sơ đồ Use Case tổng quát — Hệ thống Quản lý và Đặt vé Rạp chiếu phim XiTrum
+
+actor "Khách hàng\nthành viên" as KH
+actor "Nhân viên bán vé\nvà soát vé" as NV
+actor "Quản lý rạp\nchiếu phim" as QL
+actor "Quản trị viên\nhệ thống" as AD
+actor "Cổng thanh toán\nđiện tử" as PG
+
+rectangle "Hệ thống Quản lý và Đặt vé Rạp chiếu phim XiTrum (XiTrum Cinemas)" {
+  usecase "UC-01\nTra cứu phim, rạp và lịch chiếu" as UC01
+  usecase "UC-02\nĐặt vé xem phim và thanh toán trực tuyến" as UC02
+  usecase "UC-03\nChọn thêm bắp nước và combo" as UC03
+  usecase "UC-04\nÁp dụng khuyến mãi và tích điểm thưởng" as UC04
+  usecase "UC-05\nQuản lý vé đã đặt, QR và yêu cầu hủy/đổi suất" as UC05
+  usecase "UC-06\nGửi và theo dõi khiếu nại dịch vụ" as UC06
+
+  usecase "UC-07\nTra cứu và soát vé điện tử (QR) tại cổng rạp" as UC07
+  usecase "UC-08\nBán vé tại quầy (POS) và xử lý sự cố/giao combo" as UC08
+
+  usecase "UC-09\nQuản lý phòng chiếu, sơ đồ ghế và lịch chiếu (kèm hủy suất)" as UC09
+  usecase "UC-10\nDuyệt yêu cầu hủy/đổi suất, hoàn tiền và xử lý khiếu nại" as UC10
+  usecase "UC-11\nThống kê doanh thu thuần và tỷ lệ lấp đầy phòng chiếu" as UC11
+  usecase "UC-12\nQuản lý danh mục phim, khuyến mãi và nhân sự rạp" as UC12
+}
+
+KH -- UC01
+KH -- UC02
+KH -- UC05
+KH -- UC06
+
+UC02 ..> UC01 : <<include>>
+UC03 ..> UC02 : <<extend>>
+UC04 ..> UC02 : <<extend>>
+UC02 -- PG
+
+NV -- UC07
+NV -- UC08
+
+QL -- UC09
+QL -- UC10
+QL -- UC11
+QL -- UC12
+
+AD -- UC11
+AD -- UC12
+
+note bottom
+  Chức năng xác thực phiên (Đăng nhập/Đăng xuất) được xử lý ở tầng bảo mật nền tảng,
+  không đưa vào Sơ đồ Use Case nghiệp vụ chính.
+end note
+@enduml

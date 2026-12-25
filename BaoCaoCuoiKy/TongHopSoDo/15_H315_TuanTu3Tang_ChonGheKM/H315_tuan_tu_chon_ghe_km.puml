@@ -1,0 +1,45 @@
+@startuml
+title Hinh 3.15: Tuan tu 3 tang - Chon ghe, giu cho 5 phut & ap ma khuyen mai
+autonumber
+actor "Khach hang" as KH
+boundary ":GDChonGheTT" as GD
+control ":GiuGheDatVeBUS" as BUS
+entity ":GheTheoSuatDAO" as GDAO
+control ":KhuyenMaiBUS" as KMBUS
+entity ":KhuyenMaiDAO" as KMDAO
+
+activate KH
+KH -> GD : chonGhe(maSuat, dsMaGhe)
+activate GD
+GD -> BUS : giuGheTamThoi(maSuat, dsMaGhe, maTV)
+deactivate GD
+activate BUS
+BUS -> GDAO : ktTrangThaiGheForUpdate(maSuat, ds)
+activate GDAO
+GDAO --> BUS : ketQuaKiemTraGhe
+deactivate GDAO
+alt Tat ca ghe hop le & giu cho 5 phut thanh cong
+  BUS -> GDAO : capNhatGiuGhe5Phut(maSuat, ds, han5p)
+  activate GDAO
+  GDAO --> BUS : donChoThanhToan (hanGiuGhe = +5p)
+  deactivate GDAO
+  opt Khach nhap ma khuyen mai
+    KH -> GD : nhapMaKM(maDon, code)
+    activate GD
+    GD -> KMBUS : kiemTraVaApDungMa(maDon, code)
+    deactivate GD
+    activate KMBUS
+    KMBUS -> KMDAO : timKMHopLe(code)
+    activate KMDAO
+    KMDAO --> KMBUS : thongTinKM
+    deactivate KMDAO
+    KMBUS --> BUS : capNhatTienGiamVaTongTien(soTienGiam)
+    deactivate KMBUS
+  end
+  BUS --> GD : hienThiDonVaDemNguoc5Phut()
+else else (Ghe da bi giu / het han giu cho)
+  BUS --> GD : baoLoiGheKhongHopLe()
+end
+deactivate BUS
+deactivate KH
+@enduml

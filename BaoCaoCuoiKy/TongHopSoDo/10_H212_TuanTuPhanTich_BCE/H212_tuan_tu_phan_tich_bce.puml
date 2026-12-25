@@ -1,0 +1,33 @@
+@startuml
+title Hinh 2.12: Tuan tu phan tich (BCE) - Dat ve & Thanh toan
+autonumber
+actor "Khach hang" as KH
+boundary ":GD Dat ve & TT" as GD
+control ":Bo DK Dat ve" as DK
+entity ":DS Ghe theo suat" as GHE
+entity ":Don & Ve QR" as DON
+
+activate KH
+KH -> GD : [IN] Chon suat & ghe()
+activate GD
+GD -> DK : Kiem tra & giu ghe()
+activate DK
+DK -> GHE : Cap nhat dang giu()
+GHE --> DK : ket qua giu ghe
+DK -> DON : Lap don cho TT()
+GD --> KH : [OUT] Hien don & han giu
+KH -> GD : [IN] Xac nhan thanh toan()
+GD -> DK : Xu ly thanh toan()
+DK -> DON : Kiem tra han & xac thuc GD()
+DON --> DK : ket qua xac thuc
+alt Con han & GD hop le
+  DK -> GHE : Danh dau ghe da ban()
+  DK -> DON : Xac nhan don & cap QR()
+  GD --> KH : [OUT] Hien thi ma ve QR
+else else (Het han / GD loi)
+  GD --> KH : [OUT] Bao loi / cho doi soat
+end
+deactivate DK
+deactivate GD
+deactivate KH
+@enduml

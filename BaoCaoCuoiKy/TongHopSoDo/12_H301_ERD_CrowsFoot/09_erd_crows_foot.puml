@@ -1,0 +1,182 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+title Sơ đồ Thực thể kết hợp (ERD – Crow's Foot) — CSDL PostgreSQL 16 XiTrum
+
+entity "vai_tro" as vai_tro {
+  * ma_vai_tro : VARCHAR(20) <<PK>>
+  --
+  ten_vai_tro : VARCHAR(60)
+  quyen : TEXT[]
+}
+
+entity "membership_tiers" as membership_tiers {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(40)
+  min_spending : NUMERIC(12,0)
+  earn_rate : NUMERIC(5,2)
+}
+
+entity "nguoi_dung" as nguoi_dung {
+  * ma_nguoi_dung : BIGINT <<PK>>
+  --
+  * ma_vai_tro : VARCHAR(20) <<FK>>
+  * membership_tier_id : BIGINT <<FK>>
+  ho_ten : VARCHAR(100)
+  email : VARCHAR(150)
+  so_dien_thoai : VARCHAR(15)
+  diem_tich_luy : INT
+  trang_thai : VARCHAR(15)
+}
+
+entity "phim" as phim {
+  * ma_phim : INT <<PK>>
+  --
+  ten_phim : VARCHAR(200)
+  slug : VARCHAR(200)
+  thoi_luong : INT
+  phan_loai_tuoi : VARCHAR(3)
+  ngay_khoi_chieu : DATE
+  trang_thai : VARCHAR(20)
+}
+
+entity "rap_chieu_phim" as rap_chieu_phim {
+  * ma_rap : SMALLINT <<PK>>
+  --
+  ma_code : VARCHAR(20)
+  ten_rap : VARCHAR(150)
+  dia_chi : VARCHAR(255)
+  thanh_pho : VARCHAR(80)
+  trang_thai : VARCHAR(15)
+}
+
+entity "phong_chieu" as phong_chieu {
+  * ma_phong : INT <<PK>>
+  --
+  * ma_rap : SMALLINT <<FK>>
+  ten_phong : VARCHAR(30)
+  loai_phong : VARCHAR(20)
+  suc_chua : INT
+  cleaning_minutes : INT
+}
+
+entity "ghe" as ghe {
+  * ma_ghe : INT <<PK>>
+  --
+  * ma_phong : INT <<FK>>
+  pair_seat_id : INT <<FK>>
+  hang_ghe : VARCHAR(2)
+  so_ghe : INT
+  loai_ghe : VARCHAR(15)
+  dang_hoat_dong : BOOLEAN
+}
+
+entity "suat_chieu" as suat_chieu {
+  * ma_suat : BIGINT <<PK>>
+  --
+  * ma_phim : INT <<FK>>
+  * ma_phong : INT <<FK>>
+  * ma_dinh_dang : SMALLINT <<FK>>
+  gio_bat_dau : TIMESTAMPTZ
+  gio_ket_thuc : TIMESTAMPTZ
+  gio_don_xong : TIMESTAMPTZ
+  trang_thai : VARCHAR(15)
+}
+
+entity "ghe_theo_suat" as ghe_theo_suat {
+  * ma_suat : BIGINT <<PK,FK>>
+  * ma_ghe : INT <<PK,FK>>
+  --
+  ma_don_giu : BIGINT <<FK>>
+  gia_ban : INT
+  trang_thai : VARCHAR(15)
+  han_giu_ghe : TIMESTAMPTZ
+}
+
+entity "khuyen_mai" as khuyen_mai {
+  * ma_km : INT <<PK>>
+  --
+  ma_code : VARCHAR(30)
+  loai_giam : VARCHAR(15)
+  gia_tri_giam : INT
+  gioi_han_luot : INT
+  trang_thai : VARCHAR(15)
+}
+
+entity "don_dat_ve" as don_dat_ve {
+  * ma_don : BIGINT <<PK>>
+  --
+  * ma_nguoi_dung : BIGINT <<FK>>
+  * ma_suat : BIGINT <<FK>>
+  ma_km : INT <<FK>>
+  ma_dat_cho : CHAR(8)
+  kenh_ban : VARCHAR(15)
+  tien_ve : INT
+  tien_combo : INT
+  tong_tien : INT
+  han_thanh_toan : TIMESTAMPTZ
+  trang_thai : VARCHAR(20)
+}
+
+entity "ve_dien_tu" as ve_dien_tu {
+  * ma_ve : BIGINT <<PK>>
+  --
+  * ma_don : BIGINT <<FK>>
+  * ma_suat : BIGINT <<FK>>
+  * ma_ghe : INT <<FK>>
+  * ticket_type_id : BIGINT <<FK>>
+  so_ve : VARCHAR(30)
+  ma_qr : UUID
+  gia_ve : INT
+  trang_thai : VARCHAR(20)
+  thoi_gian_soat : TIMESTAMPTZ
+}
+
+entity "giao_dich_thanh_toan" as giao_dich_thanh_toan {
+  * ma_giao_dich : BIGINT <<PK>>
+  --
+  * ma_don : BIGINT <<FK>>
+  ma_tham_chieu : VARCHAR(64)
+  phuong_thuc : VARCHAR(20)
+  so_tien : INT
+  trang_thai : VARCHAR(20)
+}
+
+entity "refunds" as refunds {
+  * id : BIGINT <<PK>>
+  --
+  * booking_id : BIGINT <<FK>>
+  * payment_id : BIGINT <<FK>>
+  reason_code : VARCHAR(30)
+  amount : INT
+  status : VARCHAR(15)
+}
+
+entity "yeu_cau_huy_ve" as yeu_cau_huy_ve {
+  * ma_yeu_cau : BIGINT <<PK>>
+  --
+  * ma_don : BIGINT <<FK>>
+  loai_yeu_cau : VARCHAR(15)
+  ly_do : VARCHAR(255)
+  tien_hoan : INT
+  trang_thai : VARCHAR(15)
+}
+
+vai_tro ||--o{ nguoi_dung
+membership_tiers ||--o{ nguoi_dung
+nguoi_dung ||--o{ don_dat_ve
+khuyen_mai |o--o{ don_dat_ve
+suat_chieu ||--o{ don_dat_ve
+phim ||--o{ suat_chieu
+rap_chieu_phim ||--|{ phong_chieu
+phong_chieu ||--o{ suat_chieu
+phong_chieu ||--|{ ghe
+suat_chieu ||--|{ ghe_theo_suat
+ghe ||--o{ ghe_theo_suat
+don_dat_ve ||--|{ ve_dien_tu
+don_dat_ve ||--o{ giao_dich_thanh_toan
+don_dat_ve ||--o{ refunds
+don_dat_ve ||--o| yeu_cau_huy_ve
+@enduml

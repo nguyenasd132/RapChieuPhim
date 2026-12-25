@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="980" viewBox="0 0 1780 980">
+  <defs>
+    <marker id="openDep" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="#334155" stroke-width="2.2"/>
+    </marker>
+    <marker id="genArr" viewBox="0 0 16 14" refX="14" refY="7" markerWidth="15" markerHeight="13" orient="auto">
+      <polygon points="1,1 14,7 1,13" fill="#FFFFFF" stroke="#0D436D" stroke-width="2.2"/>
+    </marker>
+    <style>
+      .dep { fill: none; stroke: #334155; stroke-width: 2.2; stroke-dasharray: 8,6; marker-end: url(#openDep); }
+      .dlbl { font: 700 16px 'Segoe UI', Arial, sans-serif; fill: #0D436D; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1780" height="980" fill="#FFFFFF"/>
+
+  <rect x="275" y="16" width="1215" height="948" rx="12" fill="#F8FAFC" stroke="#0D436D" stroke-width="2.8"/>
+  <text x="882" y="54" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#0D436D" text-anchor="middle">Hệ thống Quản lý Rạp chiếu phim CGV</text>
+
+  <!-- 5 System Actors (ALL stick figures per Ch.4 Slide 8!) -->
+  <!-- Left: Khách hàng, Nhân viên bán vé, Quản lý ca (Trưởng ca) inheriting from Nhân viên bán vé -->
+  
+    <g transform="translate(128,260) scale(1.04)">
+      <circle cx="0" cy="-42" r="19" fill="#FEF3C7" stroke="#0D436D" stroke-width="3"/>
+      <line x1="0" y1="-23" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="76" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Khách hàng</text>
+    </g>
+  
+    <g transform="translate(128,608) scale(0.98)">
+      <circle cx="0" cy="-42" r="19" fill="#FEF3C7" stroke="#0D436D" stroke-width="3"/>
+      <line x1="0" y1="-23" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="76" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Nhân viên</text><text x="0" y="100" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">bán vé</text>
+    </g>
+  
+    <g transform="translate(128,868) scale(0.96)">
+      <circle cx="0" cy="-42" r="19" fill="#FEF3C7" stroke="#0D436D" stroke-width="3"/>
+      <line x1="0" y1="-23" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="76" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Quản lý ca</text><text x="0" y="100" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">(Trưởng ca)</text>
+    </g>
+
+  <!-- Generalization: Quản lý ca ──▷ Nhân viên bán vé -->
+  <line x1="128" y1="816" x2="128" y2="742" stroke="#0D436D" stroke-width="2.6" marker-end="url(#genArr)"/>
+
+  <!-- Right: Cổng thanh toán & Quản lý rạp -->
+  
+    <g transform="translate(1635,285) scale(1.02)">
+      <circle cx="0" cy="-42" r="19" fill="#FEF3C7" stroke="#0D436D" stroke-width="3"/>
+      <line x1="0" y1="-23" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="72" font-family="Segoe UI, Arial" font-size="15.5" font-weight="600" fill="#475569" text-anchor="middle">«tác nhân phụ»</text>
+      <text x="0" y="94" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Cổng</text><text x="0" y="118" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">thanh toán</text>
+    </g>
+  
+    <g transform="translate(1635,730) scale(1.04)">
+      <circle cx="0" cy="-42" r="19" fill="#FEF3C7" stroke="#0D436D" stroke-width="3"/>
+      <line x1="0" y1="-23" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="76" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Quản lý rạp</text>
+    </g>
+
+  <!-- Association lines: Khách hàng -->
+  <line x1="180" y1="222" x2="395" y2="142" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="180" y1="250" x2="390" y2="262" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="180" y1="280" x2="375" y2="392" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="180" y1="308" x2="376" y2="512" stroke="#1E293B" stroke-width="2.3"/>
+
+  <!-- Association lines: Nhân viên bán vé -->
+  <line x1="180" y1="622" x2="390" y2="628" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="180" y1="652" x2="425" y2="732" stroke="#1E293B" stroke-width="2.3"/>
+
+  <!-- Association lines: Quản lý ca (Trưởng ca) -->
+  <line x1="180" y1="865" x2="380" y2="856" stroke="#0B7A63" stroke-width="2.5"/>
+
+  <!-- Association lines: Cổng thanh toán -->
+  <line x1="1580" y1="285" x2="1430" y2="285" stroke="#1E293B" stroke-width="2.3"/>
+
+  <!-- Association lines: Quản lý rạp -->
+  <line x1="1580" y1="686" x2="1432" y2="522" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="1580" y1="712" x2="1432" y2="636" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="1580" y1="740" x2="1432" y2="754" stroke="#1E293B" stroke-width="2.3"/>
+  <line x1="1580" y1="768" x2="1432" y2="872" stroke="#1E293B" stroke-width="2.3"/>
+
+  <!-- Include / Extend -->
+  <line x1="738" y1="244" x2="995" y2="148" class="dep"/>
+  <text x="870" y="176" class="dlbl">«include»</text>
+  <line x1="752" y1="266" x2="995" y2="282" class="dep"/>
+  <text x="872" y="260" class="dlbl">«include»</text>
+  <line x1="995" y1="402" x2="738" y2="288" class="dep"/>
+  <text x="866" y="368" class="dlbl">«extend»</text>
+
+  <!-- Left Column Use Cases -->
+  
+    <g>
+      <ellipse cx="570" cy="142" rx="178" ry="36" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+      <text x="570" y="149" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Xem phim & lịch chiếu</text>
+    </g>
+  
+    <g>
+      <ellipse cx="570" cy="262" rx="182" ry="38" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+      <text x="570" y="269" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Đặt vé trực tuyến</text>
+    </g>
+  
+    <g>
+      <ellipse cx="570" cy="392" rx="196" ry="38" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+      <text x="570" y="399" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Xem vé QR & điểm thành viên</text>
+    </g>
+  
+    <g>
+      <ellipse cx="570" cy="512" rx="196" ry="38" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+      <text x="570" y="519" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Gửi yêu cầu hủy / đổi suất</text>
+    </g>
+
+  
+    <g>
+      <ellipse cx="570" cy="628" rx="182" ry="36" fill="#D1FAE5" stroke="#0B7A63" stroke-width="2.5"/>
+      <text x="570" y="635" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Tra cứu & soát vé QR</text>
+    </g>
+  
+    <g>
+      <ellipse cx="570" cy="732" rx="148" ry="35" fill="#D1FAE5" stroke="#0B7A63" stroke-width="2.5"/>
+      <text x="570" y="739" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Bán vé tại quầy</text>
+    </g>
+  
+    <g>
+      <ellipse cx="570" cy="856" rx="200" ry="42" fill="#CCFBF1" stroke="#0F766E" stroke-width="2.5"/>
+      <text x="570" y="851" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Đối chiếu kết ca &</text><text x="570" y="874" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">xử lý sự cố ca</text>
+    </g>
+
+  <!-- Right Column Use Cases -->
+  
+    <g>
+      <ellipse cx="1215" cy="142" rx="212" ry="38" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.5"/>
+      <text x="1215" y="149" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Chọn và giữ ghế (5 phút)</text>
+    </g>
+  
+    <g>
+      <ellipse cx="1215" cy="285" rx="218" ry="40" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.5"/>
+      <text x="1215" y="292" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Thanh toán & phát hành vé QR</text>
+    </g>
+  
+    <g>
+      <ellipse cx="1215" cy="404" rx="212" ry="38" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.5"/>
+      <text x="1215" y="411" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Chọn combo & mã giảm giá</text>
+    </g>
+
+  
+    <g>
+      <ellipse cx="1215" cy="522" rx="218" ry="38" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+      <text x="1215" y="529" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Duyệt yêu cầu hủy / hoàn tiền</text>
+    </g>
+  
+    <g>
+      <ellipse cx="1215" cy="636" rx="220" ry="42" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+      <text x="1215" y="627" font-family="Segoe UI, Arial" font-size="15.5" font-weight="600" fill="#475569" text-anchor="middle">«CRUD»</text><text x="1215" y="651" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Quản lý phim, phòng & suất chiếu</text>
+    </g>
+  
+    <g>
+      <ellipse cx="1215" cy="754" rx="220" ry="42" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+      <text x="1215" y="745" font-family="Segoe UI, Arial" font-size="15.5" font-weight="600" fill="#475569" text-anchor="middle">«CRUD»</text><text x="1215" y="769" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Quản lý NV & xếp lịch trực ca</text>
+    </g>
+  
+    <g>
+      <ellipse cx="1215" cy="872" rx="220" ry="42" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
+      <text x="1215" y="863" font-family="Segoe UI, Arial" font-size="15.5" font-weight="600" fill="#475569" text-anchor="middle">«Report»</text><text x="1215" y="887" font-family="Segoe UI, Arial" font-size="18.5" font-weight="700" fill="#0F172A" text-anchor="middle">Thống kê doanh thu & lượng vé</text>
+    </g>
+</svg>

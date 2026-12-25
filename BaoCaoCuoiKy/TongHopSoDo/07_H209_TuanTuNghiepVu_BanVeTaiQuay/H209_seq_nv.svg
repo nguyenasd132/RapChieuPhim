@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900">
+  <defs>
+    <marker id="arrSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 0 1 L 9.5 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+    <marker id="arrOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="#334155" stroke-width="2.2"/>
+    </marker>
+    <style>
+      .msg { font: 700 17.5px 'Segoe UI', Arial, sans-serif; fill: #0F172A; paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round; }
+      .ret { font: 600 17px 'Segoe UI', Arial, sans-serif; fill: #334155; paint-order: stroke; stroke: #FFFFFF; stroke-width: 8px; stroke-linejoin: round; }
+      .grd { font: 700 17.5px 'Segoe UI', Arial, sans-serif; paint-order: stroke; stroke: #FFFFFF; stroke-width: 10px; stroke-linejoin: round; }
+      .life { stroke: #64748B; stroke-width: 2.0; stroke-dasharray: 8,7; }
+      .actb { fill: #93C5FD; stroke: #0D436D; stroke-width: 1.8; }
+      .call { stroke: #0F172A; stroke-width: 2.2; marker-end: url(#arrSolid); }
+      .back { stroke: #334155; stroke-width: 2.0; stroke-dasharray: 8,6; marker-end: url(#arrOpen); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1680" height="900" fill="#FFFFFF"/>
+
+  <line x1="96" y1="158" x2="96" y2="878" class="life"/>
+  <line x1="455" y1="158" x2="455" y2="878" class="life"/>
+  <line x1="765" y1="158" x2="765" y2="878" class="life"/>
+  <line x1="1045" y1="158" x2="1045" y2="878" class="life"/>
+  <line x1="1325" y1="158" x2="1325" y2="878" class="life"/>
+  <line x1="1565" y1="158" x2="1565" y2="878" class="life"/>
+
+  <!-- Top Lifeline Headers: Cổng thanh toán = stick figure giống Khách hàng! -->
+  
+    <g transform="translate(96,74) scale(0.82)">
+      <circle cx="0" cy="-42" r="20" fill="#BAE6FD" stroke="#0D436D" stroke-width="3"/>
+      <line x1="-14" y1="-28" x2="14" y2="-56" stroke="#0D436D" stroke-width="2.6"/>
+      <line x1="0" y1="-22" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="78" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Khách hàng</text>
+    </g>
+  
+    <g transform="translate(455,68)">
+      <circle cx="0" cy="0" r="38" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <path d="M -32.7 18.2 Q 0 44.1 32.7 18.2" fill="none" stroke="#B45309" stroke-width="2.8"/>
+      <circle cx="0" cy="-13.7" r="9.1" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+      <line x1="0" y1="-4.6" x2="0" y2="11.4" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-14.4" y1="1.9" x2="14.4" y2="1.9" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="0" y1="11.4" x2="-10.6" y2="24.3" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="0" y1="11.4" x2="10.6" y2="24.3" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="0" y="66" font-family="Segoe UI, Arial" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">NV quầy vé</text>
+    </g>
+  
+    <g transform="translate(765,68)">
+      <circle cx="0" cy="0" r="34" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="8.5" y1="31.3" x2="31.3" y2="8.5" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-46" y1="36" x2="46" y2="36" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="60" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Sơ đồ ghế suất</text>
+    </g>
+  
+    <g transform="translate(1045,68)">
+      <circle cx="0" cy="0" r="34" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="8.5" y1="31.3" x2="31.3" y2="8.5" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-46" y1="36" x2="46" y2="36" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="60" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Đơn vé & Hóa đơn</text>
+    </g>
+  
+    <g transform="translate(1325,74) scale(0.82)">
+      <circle cx="0" cy="-42" r="20" fill="#BAE6FD" stroke="#0D436D" stroke-width="3"/>
+      <line x1="-14" y1="-28" x2="14" y2="-56" stroke="#0D436D" stroke-width="2.6"/>
+      <line x1="0" y1="-22" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      
+      <text x="0" y="78" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Cổng thanh toán</text>
+    </g>
+  
+    <g transform="translate(1565,68)">
+      <circle cx="0" cy="0" r="34" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="8.5" y1="31.3" x2="31.3" y2="8.5" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-46" y1="36" x2="46" y2="36" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="60" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Vé xem phim</text>
+    </g>
+
+  <!-- Layer 2: VP-style OPAQUE WHITE opt frame (hides dashed lifelines behind it!) -->
+  <rect x="330" y="458" width="1080" height="154" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.0"/>
+  <polygon points="330,458 412,458 412,482 398,494 330,494" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.0"/>
+  <text x="368" y="482" font-family="Segoe UI, Arial" font-size="17.5" font-weight="700" fill="#0F172A" text-anchor="middle">opt</text>
+  <text x="480" y="486" class="grd" fill="#0F172A">[Trả thẻ / QR]</text>
+
+  <!-- Layer 3: Activation bars ON TOP of opt frame (exact VP Z-order!) -->
+  <rect x="88" y="190" width="16" height="664" class="actb"/>
+  <rect x="447" y="198" width="16" height="642" class="actb"/>
+  <rect x="757" y="256" width="16" height="72" class="actb"/>
+  <rect x="1037" y="362" width="16" height="72" class="actb"/>
+  <rect x="1317" y="518" width="16" height="72" class="actb"/>
+  <rect x="757" y="654" width="16" height="36" class="actb"/>
+  <rect x="1557" y="718" width="16" height="72" class="actb"/>
+
+  <line x1="104" y1="208" x2="445" y2="208" class="call"/>
+  <text x="116" y="198" class="msg">1: Yêu cầu mua vé (phim, suất, ghế)</text>
+  <line x1="463" y1="264" x2="755" y2="264" class="call"/>
+  <text x="478" y="254" class="msg">2: Kiểm tra ghế trống &amp; giữ tạm()</text>
+  <line x1="755" y1="322" x2="465" y2="322" class="back"/>
+  <text x="478" y="312" class="ret">3: Xác nhận ghế còn trống</text>
+  <line x1="463" y1="370" x2="1035" y2="370" class="call"/>
+  <text x="478" y="360" class="msg">4: Lập đơn vé &amp; tính tổng tiền (kèm combo, ưu đãi)</text>
+  <line x1="1035" y1="428" x2="465" y2="428" class="back"/>
+  <text x="478" y="418" class="ret">5: Trả về số tiền cần thanh toán</text>
+  <line x1="463" y1="526" x2="1315" y2="526" class="call"/>
+  <text x="478" y="516" class="msg">6: Gửi yêu cầu thanh toán thẻ / quét QR</text>
+  <line x1="1315" y1="584" x2="465" y2="584" class="back"/>
+  <text x="478" y="574" class="ret">7: Xác nhận giao dịch thành công</text>
+  <line x1="463" y1="664" x2="755" y2="664" class="call"/>
+  <text x="478" y="654" class="msg">8: Đánh dấu ghế Đã bán()</text>
+  <line x1="463" y1="726" x2="1555" y2="726" class="call"/>
+  <text x="478" y="716" class="msg">9: In vé xem phim &amp; hóa đơn()</text>
+  <line x1="1555" y1="784" x2="465" y2="784" class="back"/>
+  <text x="478" y="774" class="ret">10: Vé đã phát hành</text>
+  <line x1="445" y1="836" x2="106" y2="836" class="back"/>
+  <text x="116" y="826" class="ret">11: Giao vé, hóa đơn &amp; nhắc giờ chiếu</text>
+</svg>

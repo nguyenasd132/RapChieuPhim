@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="#B45309" stroke-width="2"/>
+    </marker>
+    <style>
+      .hdr { font: 700 22px 'Segoe UI', Arial, sans-serif; fill: #0D436D; text-anchor: middle; }
+      .act { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #0F172A; text-anchor: middle; }
+      .lbl { font: 700 16px 'Segoe UI', Arial, sans-serif; fill: #1E293B; }
+      .grd { font: 700 16px 'Segoe UI', Arial, sans-serif; fill: #BE2A37; }
+      .box { fill: #DBEAFE; stroke: #1D4ED8; stroke-width: 2.2; rx: 14; ry: 14; }
+      .dia { fill: #FFFFFF; stroke: #0F172A; stroke-width: 2.3; }
+      .flow { fill: none; stroke: #1E293B; stroke-width: 2.3; marker-end: url(#arr); }
+      .dflow { fill: none; stroke: #B45309; stroke-width: 2.0; stroke-dasharray: 6,4; marker-end: url(#openArr); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="920" fill="#FFFFFF"/>
+
+  <rect x="16" y="16" width="1568" height="888" fill="none" stroke="#0D436D" stroke-width="2.6"/>
+  <rect x="16" y="16" width="1568" height="60" fill="#EFF6FF" stroke="#0D436D" stroke-width="2.6"/>
+  <line x1="510" y1="16" x2="510" y2="904" stroke="#0D436D" stroke-width="2.6"/>
+  <line x1="1062" y1="16" x2="1062" y2="904" stroke="#0D436D" stroke-width="2.6"/>
+  <text x="263" y="54" class="hdr">Khách hàng</text>
+  <text x="786" y="54" class="hdr">NV quầy vé</text>
+  <text x="1323" y="54" class="hdr">Quản lý ca (Trưởng ca)</text>
+
+  <circle cx="195" cy="124" r="16" fill="#0F172A"/>
+  <line x1="195" y1="140" x2="195" y2="194" class="flow"/>
+
+  <rect x="44" y="196" width="302" height="74" class="box"/>
+  <text x="195" y="228" class="act">Mang vé, hóa đơn đến</text>
+  <text x="195" y="254" class="act">quầy, nêu yêu cầu</text>
+
+  <polyline points="195,270 195,302 700,302 700,322" class="flow"/>
+  <polygon points="700,324 730,354 700,384 670,354" class="dia"/>
+  <text x="738" y="292" class="lbl">Đủ điều kiện đổi?</text>
+  <text x="738" y="314" class="lbl">(chưa soát, trước giờ</text>
+  <text x="738" y="336" class="lbl">chiếu ≥ 60 phút)</text>
+  <text x="742" y="380" class="grd">[không đủ]</text>
+  <text x="652" y="406" class="grd">[đủ]</text>
+
+  <polyline points="730,354 1226,354 1226,432" class="flow"/>
+  <polygon points="1226,434 1256,464 1226,494 1196,464" class="dia"/>
+  <text x="1264" y="444" class="lbl">Do sự cố suất chiếu?</text>
+  <text x="1116" y="452" class="grd">[không]</text>
+  <text x="1180" y="518" class="grd">[có]</text>
+
+  <line x1="1196" y1="464" x2="348" y2="464" class="flow"/>
+  <rect x="44" y="428" width="302" height="72" class="box"/>
+  <text x="195" y="459" class="act">Nhận thông báo không thể</text>
+  <text x="195" y="484" class="act">đổi, hủy</text>
+  <line x1="195" y1="500" x2="195" y2="562" class="flow"/>
+  <circle cx="195" cy="582" r="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <circle cx="195" cy="582" r="10" fill="#0F172A"/>
+
+  <line x1="1226" y1="494" x2="1226" y2="614" class="flow"/>
+  <rect x="1084" y="616" width="286" height="76" class="box"/>
+  <text x="1227" y="648" class="act">Đổi suất, tặng voucher hoặc</text>
+  <text x="1227" y="674" class="act">hoàn tiền; ghi sổ sự cố</text>
+  <line x1="1370" y1="654" x2="1434" y2="654" class="dflow"/>
+  
+    <g transform="translate(1476,646)">
+      <circle cx="0" cy="0" r="24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="6.0" y1="22.1" x2="22.1" y2="6.0" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-32" y1="26" x2="32" y2="26" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="44" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Sổ sự cố ca</text>
+    </g>
+  <line x1="1226" y1="692" x2="1226" y2="756" class="flow"/>
+  <circle cx="1226" cy="776" r="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <circle cx="1226" cy="776" r="10" fill="#0F172A"/>
+
+  <line x1="700" y1="384" x2="700" y2="530" class="flow"/>
+  <rect x="546" y="532" width="308" height="74" class="box"/>
+  <text x="700" y="564" class="act">Chọn ghế suất mới trên</text>
+  <text x="700" y="590" class="act">máy, thu chênh lệch nếu có</text>
+  <line x1="854" y1="569" x2="914" y2="569" class="dflow"/>
+  
+    <g transform="translate(956,560)">
+      <circle cx="0" cy="0" r="23" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="5.8" y1="21.2" x2="21.2" y2="5.8" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-31" y1="25" x2="31" y2="25" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="43" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Sơ đồ ghế</text><text x="0" y="62" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">suất mới</text>
+    </g>
+
+  <line x1="700" y1="606" x2="700" y2="648" class="flow"/>
+  <rect x="546" y="650" width="308" height="74" class="box"/>
+  <text x="700" y="682" class="act">Hủy vé cũ trên máy (ghế về</text>
+  <text x="700" y="708" class="act">Trống), in vé mới</text>
+  <line x1="854" y1="687" x2="914" y2="687" class="dflow"/>
+  
+    <g transform="translate(956,682)">
+      <circle cx="0" cy="0" r="23" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="5.8" y1="21.2" x2="21.2" y2="5.8" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-31" y1="25" x2="31" y2="25" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="43" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Phiếu đổi vé</text>
+    </g>
+
+  <polyline points="700,724 700,754 195,754 195,772" class="flow"/>
+  <rect x="44" y="774" width="302" height="58" class="box"/>
+  <text x="195" y="810" class="act">Nhận vé mới</text>
+  <line x1="195" y1="832" x2="195" y2="854" class="flow"/>
+  <circle cx="195" cy="872" r="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+  <circle cx="195" cy="872" r="9" fill="#0F172A"/>
+</svg>

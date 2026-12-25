@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Sơ đồ Trạng thái vòng đời đối tượng cốt lõi — Hệ thống Rạp chiếu phim XiTrum
+
+state "1. Đơn đặt vé (don_dat_ve.trang_thai)" as S_DON {
+  [*] --> CHO_THANH_TOAN : fn_tao_don()
+  CHO_THANH_TOAN --> DA_THANH_TOAN : Thanh toán hợp lệ trong hạn
+  CHO_THANH_TOAN --> HET_HAN : Quá 5 phút / callback muộn
+  CHO_THANH_TOAN --> DA_HUY : Hủy đơn chờ / tạo đơn mới
+  DA_THANH_TOAN --> DA_HOAN_TIEN : Duyệt hủy & refunds = DONE
+  DA_HOAN_TIEN --> [*]
+  HET_HAN --> [*] : Nhả ghế / hoàn LATE_CALLBACK xong
+}
+
+state "2. Ghế theo suất (ghe_theo_suat.trang_thai)" as S_GHE {
+  [*] --> TRONG : Tạo suất chiếu
+  TRONG --> DANG_GIU : Giữ ghế (5 phút)
+  DANG_GIU --> TRONG : Hết hạn / hủy đơn chờ
+  DANG_GIU --> DA_BAN : Thanh toán CONFIRMED
+  DA_BAN --> TRONG : Duyệt hủy vé (suất còn mở)
+  TRONG --> BAO_TRI : Ngưng ghế / bảo trì
+  BAO_TRI --> TRONG : Kích hoạt trở lại
+}
+
+state "3. Vé điện tử (ve_dien_tu.trang_thai)" as S_VE {
+  [*] --> CHUA_SU_DUNG : Phát hành vé QR
+  CHUA_SU_DUNG --> DA_SOAT : fn_soat_ve() hợp lệ tại cổng
+  CHUA_SU_DUNG --> DA_HUY : Duyệt hủy vé hoặc hủy suất
+  DA_SOAT --> [*] : Lưu lịch sử soát (kể cả khi hủy suất)
+  DA_HUY --> [*]
+}
+@enduml

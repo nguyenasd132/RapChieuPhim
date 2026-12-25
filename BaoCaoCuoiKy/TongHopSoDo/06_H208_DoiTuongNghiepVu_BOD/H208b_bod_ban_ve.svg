@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="820" viewBox="0 0 1660 820">
+  <defs>
+    <style>
+      .rel { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #0D436D; text-anchor: middle; }
+      .mul { font: 700 16px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .ln { fill: none; stroke: #334155; stroke-width: 2.6; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1660" height="820" fill="#FFFFFF"/>
+
+  <rect x="430" y="14" width="800" height="46" rx="10" fill="#EFF6FF" stroke="#0D436D" stroke-width="2"/>
+  <text x="830" y="44" font-family="Segoe UI, Arial" font-size="21" font-weight="700" fill="#0D436D" text-anchor="middle">BOD 2: Nghiệp vụ Bán vé, Đặt chỗ &amp; Thanh toán</text>
+
+  <!-- Khách hàng (135, 340) -> NV quầy vé (510, 400) -->
+  <line x1="188" y1="360" x2="464" y2="395" class="ln"/>
+  <text x="328" y="362" class="rel">mua / gọi giữ vé</text>
+  <text x="198" y="392" class="mul">0..*</text>
+  <text x="438" y="418" class="mul">1</text>
+
+  <!-- Cổng thanh toán (135, 650) -> NV quầy vé (510, 400) -->
+  <polyline points="188,650 375,650 375,436 468,436" class="ln"/>
+  <text x="282" y="636" class="rel">xác nhận thanh toán</text>
+  <text x="198" y="672" class="mul">1</text>
+  <text x="430" y="458" class="mul">0..*</text>
+
+  <!-- NV quầy vé -> Suất chiếu (940, 155) -->
+  <polyline points="545,358 660,155 896,155" class="ln"/>
+  <text x="775" y="142" class="rel">tra lịch chiếu</text>
+  <text x="854" y="178" class="mul">0..*</text>
+
+  <!-- NV quầy vé -> Sơ đồ ghế (940, 365) -->
+  <line x1="556" y1="398" x2="896" y2="368" class="ln"/>
+  <text x="735" y="370" class="rel">xem &amp; giữ ghế</text>
+  <text x="854" y="394" class="mul">0..*</text>
+
+  <!-- NV quầy vé -> Phiếu đặt chỗ (940, 565) -->
+  <polyline points="545,442 660,565 896,565" class="ln"/>
+  <text x="775" y="553" class="rel">lập khi gọi điện</text>
+  <text x="854" y="590" class="mul">0..*</text>
+
+  <!-- NV quầy vé -> Đơn đặt vé (940, 735) -->
+  <polyline points="510,478 510,735 896,735" class="ln"/>
+  <text x="705" y="723" class="rel">lập đơn &amp; thu tiền</text>
+  <text x="854" y="758" class="mul">0..*</text>
+
+  <!-- Suất chiếu (1) -- (1) Sơ đồ ghế -->
+  <line x1="940" y1="215" x2="940" y2="325" class="ln"/>
+  <text x="954" y="236" class="mul">1</text>
+  <text x="954" y="316" class="mul">1</text>
+  <text x="1032" y="274" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#0B7A63">(mỗi suất có 1 sơ đồ)</text>
+
+  <!-- Phiếu đặt chỗ -> Đơn đặt vé -->
+  <line x1="940" y1="625" x2="940" y2="695" class="ln"/>
+  <text x="954" y="666" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#475569">chuyển thành</text>
+
+  <!-- Sơ đồ ghế -> Vé xem phim (1440, 550) -->
+  <polyline points="984,365 1440,365 1440,510" class="ln"/>
+  <text x="1225" y="353" class="rel">gắn vị trí ghế</text>
+  <text x="998" y="388" class="mul">1</text>
+  <text x="1454" y="498" class="mul">0..*</text>
+
+  <!-- Đơn đặt vé -> Vé xem phim (1440, 550) -->
+  <polyline points="984,735 1440,735 1440,612" class="ln"/>
+  <text x="1225" y="723" class="rel">phát hành</text>
+  <text x="998" y="758" class="mul">1</text>
+  <text x="1454" y="644" class="mul">1..*</text>
+
+  <!-- Icons -->
+  
+    <g transform="translate(135,320) scale(1.06)">
+      <circle cx="0" cy="-42" r="20" fill="#BAE6FD" stroke="#0D436D" stroke-width="3"/>
+      <line x1="-14" y1="-28" x2="14" y2="-56" stroke="#0D436D" stroke-width="2.6"/>
+      <line x1="0" y1="-22" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="74" font-family="Segoe UI, Arial" font-size="16" font-weight="600" fill="#475569" text-anchor="middle">«business actor»</text>
+      <text x="0" y="98" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Khách hàng</text>
+    </g>
+  
+    <g transform="translate(135,640) scale(1.02)">
+      <circle cx="0" cy="-42" r="20" fill="#BAE6FD" stroke="#0D436D" stroke-width="3"/>
+      <line x1="-14" y1="-28" x2="14" y2="-56" stroke="#0D436D" stroke-width="2.6"/>
+      <line x1="0" y1="-22" x2="0" y2="24" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="-26" y1="-6" x2="26" y2="-6" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="-22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="22" y2="54" stroke="#0D436D" stroke-width="3.2" stroke-linecap="round"/>
+      <text x="0" y="74" font-family="Segoe UI, Arial" font-size="16" font-weight="600" fill="#475569" text-anchor="middle">«business actor»</text>
+      <text x="0" y="98" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">Cổng</text><text x="0" y="122" font-family="Segoe UI, Arial" font-size="20" font-weight="700" fill="#0F172A" text-anchor="middle">thanh toán</text>
+    </g>
+  
+    <g transform="translate(510,400)">
+      <circle cx="0" cy="0" r="44" fill="#FEF3C7" stroke="#B45309" stroke-width="3.0"/>
+      <path d="M -37.8 21.1 Q 0 51.0 37.8 21.1" fill="none" stroke="#B45309" stroke-width="2.8"/>
+      <circle cx="0" cy="-15.8" r="10.6" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+      <line x1="0" y1="-5.3" x2="0" y2="13.2" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-16.7" y1="2.2" x2="16.7" y2="2.2" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="0" y1="13.2" x2="-12.3" y2="28.2" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="0" y1="13.2" x2="12.3" y2="28.2" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="0" y="72" font-family="Segoe UI, Arial" font-size="19" font-weight="700" fill="#0F172A" text-anchor="middle">NV quầy vé</text>
+    </g>
+
+  
+    <g transform="translate(940,155)">
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="9.0" y1="33.1" x2="33.1" y2="9.0" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-48" y1="38" x2="48" y2="38" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="62" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Suất chiếu</text>
+    </g>
+  
+    <g transform="translate(940,365)">
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="9.0" y1="33.1" x2="33.1" y2="9.0" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-48" y1="38" x2="48" y2="38" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="62" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Sơ đồ ghế</text>
+    </g>
+  
+    <g transform="translate(940,565)">
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="9.0" y1="33.1" x2="33.1" y2="9.0" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-48" y1="38" x2="48" y2="38" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="62" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Phiếu đặt chỗ (điện thoại)</text>
+    </g>
+  
+    <g transform="translate(940,735)">
+      <circle cx="0" cy="0" r="36" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="9.0" y1="33.1" x2="33.1" y2="9.0" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-48" y1="38" x2="48" y2="38" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="62" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Đơn đặt vé</text>
+    </g>
+  
+    <g transform="translate(1440,550)">
+      <circle cx="0" cy="0" r="38" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+      <line x1="9.5" y1="35.0" x2="35.0" y2="9.5" stroke="#1D4ED8" stroke-width="2.2"/>
+      <line x1="-50" y1="40" x2="50" y2="40" stroke="#1D4ED8" stroke-width="3.0" stroke-linecap="round"/>
+      <text x="0" y="64" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Vé xem phim</text>
+    </g>
+</svg>

@@ -1,0 +1,186 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+title Sơ đồ Lớp phân tích — Hệ thống Quản lý và Đặt vé Rạp chiếu phim XiTrum
+
+class VaiTro <<entity>> {
+  - maVaiTro: String
+  - tenVaiTro: String
+  - danhSachQuyen: List<String>
+  + kiemTraQuyen(quyen: String): Boolean
+}
+
+class NguoiDung <<entity>> {
+  - maNguoiDung: Long
+  - hoTen: String
+  - email: String
+  - soDienThoai: String
+  - ngaySinh: Date
+  - diemTichLuy: Int
+  - trangThai: String
+  + xacThucMatKhau(mk: String): Boolean
+  + capNhatDiem(soDiem: Int): void
+  + kiemTraDuTuoi(nhanPhim: String): Boolean
+}
+
+class HangThanhVien <<entity>> {
+  - maHang: Long
+  - tenHang: String
+  - chiTieuToiThieu12T: Long
+  - tyLeTichDiem: Decimal
+  + tinhDiemThuong(tongTien: Long): Int
+  + xacDinhHang(chiTieu: Long): HangThanhVien
+}
+
+class Phim <<entity>> {
+  - maPhim: Int
+  - tenPhim: String
+  - thoiLuongPhut: Int
+  - phanLoaiTuoi: String
+  - ngayKhoiChieu: Date
+  - trangThai: String
+  + kiemTraDangChieu(): Boolean
+  + layDinhDangHoTro(): List
+}
+
+class RapChieuPhim <<entity>> {
+  - maRap: Short
+  - maCode: String
+  - tenRap: String
+  - diaChi: String
+  - thanhPho: String
+  - trangThai: String
+  + layDanhSachPhong(): List
+  + kiemTraHoatDong(): Boolean
+}
+
+class PhongChieu <<entity>> {
+  - maPhong: Int
+  - tenPhong: String
+  - loaiPhong: String
+  - sucChua: Int
+  - thoiGianDonPhut: Int
+  - dangHoatDong: Boolean
+  + laySoDoGhe(): List<Ghe>
+  + kiemTraSucChua(): Boolean
+}
+
+class Ghe <<entity>> {
+  - maGhe: Int
+  - hangGhe: String
+  - soGhe: Int
+  - loaiGhe: String
+  - dangHoatDong: Boolean
+  + laGheDoi(): Boolean
+}
+
+class SuatChieu <<entity>> {
+  - maSuat: Long
+  - gioBatDau: DateTime
+  - gioKetThuc: DateTime
+  - gioDonXong: DateTime
+  - dinhDang: String
+  - ngonNgu: String
+  - trangThai: String
+  + kiemTraTrungLich(suatKhac: SuatChieu): Boolean
+  + tinhGiaVe(ghe: Ghe, loaiVe: String): Long
+  + huySuatChieu(lyDo: String): void
+}
+
+class GheTheoSuat <<entity>> {
+  - giaBan: Long
+  - trangThai: String
+  - hanGiuGhe: DateTime
+  + giuGhe(don: DonDatVe, phut: Int): void
+  + nhaGhe(): void
+}
+
+class KhuyenMai <<entity>> {
+  - maKM: Int
+  - maCode: String
+  - tenChuongTrinh: String
+  - loaiGiam: String
+  - giaTriGiam: Long
+  - gioiHanLuot: Int
+  - trangThai: String
+  + kiemTraHieuLuc(): Boolean
+  + tinhSoTienGiam(tongTien: Long): Long
+}
+
+class DonDatVe <<entity>> {
+  - maDon: Long
+  - maDatCho: String
+  - kenhBan: String
+  - tienVe: Long
+  - tienCombo: Long
+  - soTienGiam: Long
+  - tongTien: Long
+  - hanThanhToan: DateTime
+  - trangThai: String
+  + tinhTongThanhToan(): Long
+  + kiemTraHetHanGiu(): Boolean
+  + xacNhanThanhToan(): void
+  + huyDon(): void
+}
+
+class VeDienTu <<entity>> {
+  - maVe: Long
+  - soVe: String
+  - maQR: UUID
+  - giaVe: Long
+  - trangThai: String
+  - thoiGianSoat: DateTime
+  + taoMaQR(): String
+  + xacThucUuDai(nv: NguoiDung): void
+  + soatVeVaoRap(nv: NguoiDung): Boolean
+}
+
+class GiaoDichThanhToan <<entity>> {
+  - maGiaoDich: Long
+  - maThamChieu: String
+  - phuongThuc: String
+  - soTien: Long
+  - trangThai: String
+  - ngayTao: DateTime
+  + xuLyCallback(ketQua: String): String
+  + kiemTraTrungLap(): Boolean
+}
+
+class HoanTien <<entity>> {
+  - maHoan: Long
+  - lyDoHoan: String
+  - soTienHoan: Long
+  - maThamChieuHoan: String
+  - trangThai: String
+  + chuyenTrangThai(ttMoi: String): void
+  + xacNhanHoanTat(maTC: String): void
+}
+
+class YeuCauHuyVe <<entity>> {
+  - maYeuCau: Long
+  - loaiYeuCau: String
+  - lyDo: String
+  - tienHoan: Long
+  - trangThai: String
+  - ghiChuDuyet: String
+  + kiemTraDieuKien24h(): Boolean
+  + duyetYeuCau(dongY: Boolean): void
+}
+
+VaiTro "1" -- "0..*" NguoiDung : phân quyền
+NguoiDung "0..*" -- "1" HangThanhVien : đạt hạng
+NguoiDung "1" -- "0..*" DonDatVe : đặt
+KhuyenMai "0..1" -- "0..*" DonDatVe : áp dụng
+DonDatVe "0..*" -- "1" SuatChieu : thuộc
+Phim "1" -- "0..*" SuatChieu : được chiếu
+RapChieuPhim "1" *-- "1..*" PhongChieu : gồm có
+PhongChieu "1" -- "0..*" SuatChieu : tổ chức
+PhongChieu "1" *-- "1..*" Ghe : chứa
+SuatChieu "1" *-- "1..*" GheTheoSuat : khởi tạo
+GheTheoSuat "0..*" -- "1" Ghe
+DonDatVe "1" *-- "1..*" VeDienTu : phát hành
+DonDatVe "1" -- "0..*" GiaoDichThanhToan : thanh toán
+DonDatVe "1" -- "0..*" HoanTien : hoàn tiền
+DonDatVe "1" -- "0..1" YeuCauHuyVe : yêu cầu hủy
+@enduml

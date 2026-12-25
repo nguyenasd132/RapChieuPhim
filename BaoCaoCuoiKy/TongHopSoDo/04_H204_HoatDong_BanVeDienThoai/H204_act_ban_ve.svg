@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="#B45309" stroke-width="2"/>
+    </marker>
+    <style>
+      .hdr { font: 700 24px 'Segoe UI', Arial, sans-serif; fill: #0D436D; text-anchor: middle; }
+      .act { font: 700 18.5px 'Segoe UI', Arial, sans-serif; fill: #0F172A; text-anchor: middle; }
+      .lbl { font: 700 17px 'Segoe UI', Arial, sans-serif; fill: #1E293B; }
+      .grd { font: 700 16.5px 'Segoe UI', Arial, sans-serif; fill: #BE2A37; }
+      .box { fill: #DBEAFE; stroke: #1D4ED8; stroke-width: 2.3; rx: 14; ry: 14; }
+      .box-phone { fill: #E0F2FE; stroke: #0369A1; stroke-width: 2.3; rx: 14; ry: 14; }
+      .dia { fill: #FFFFFF; stroke: #0F172A; stroke-width: 2.4; }
+      .flow { fill: none; stroke: #1E293B; stroke-width: 2.4; marker-end: url(#arr); }
+      .dflow { fill: none; stroke: #B45309; stroke-width: 2.0; stroke-dasharray: 6,4; marker-end: url(#openArr); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="980" fill="#FFFFFF"/>
+
+  <rect x="18" y="16" width="1564" height="948" fill="none" stroke="#0D436D" stroke-width="2.8"/>
+  <rect x="18" y="16" width="1564" height="62" fill="#EFF6FF" stroke="#0D436D" stroke-width="2.8"/>
+  <line x1="510" y1="16" x2="510" y2="964" stroke="#0D436D" stroke-width="2.8"/>
+  <text x="264" y="56" class="hdr">Khách hàng</text>
+  <text x="1046" y="56" class="hdr">NV quầy vé</text>
+
+  <!-- Start -->
+  <circle cx="264" cy="112" r="15" fill="#0F172A"/>
+  <line x1="264" y1="127" x2="264" y2="162" class="flow"/>
+
+  <rect x="54" y="164" width="420" height="74" class="box"/>
+  <text x="264" y="196" class="act">Đến quầy hoặc gọi điện trực tiếp</text>
+  <text x="264" y="222" class="act">tới quầy, nêu phim &amp; suất muốn xem</text>
+  <line x1="264" y1="238" x2="264" y2="274" class="flow"/>
+
+  <polygon points="264,276 296,308 264,340 232,308" class="dia"/>
+  <text x="308" y="286" class="lbl">Gọi điện đặt trước?</text>
+  <text x="308" y="330" class="grd">[có — gọi trực tiếp]</text>
+  <text x="106" y="358" class="grd">[không — tại quầy]</text>
+
+  <!-- RIGHT BRANCH [có]: NV nghe máy trực tiếp -->
+  <polyline points="296,308 1315,308 1315,368" class="flow"/>
+  <rect x="1142" y="370" width="346" height="78" class="box-phone"/>
+  <text x="1315" y="403" class="act">Nghe máy, kiểm tra sơ đồ</text>
+  <text x="1315" y="429" class="act">ghế trống theo suất khách hỏi</text>
+  <line x1="1315" y1="448" x2="1315" y2="492" class="flow"/>
+
+  <polygon points="1315,494 1347,526 1315,558 1283,526" class="dia"/>
+  <text x="1356" y="502" class="lbl">Còn đủ ghế?</text>
+  <text x="1186" y="516" class="grd">[không]</text>
+  <text x="1264" y="582" class="grd">[có]</text>
+  <polyline points="1283,526 1114,526 1114,409 1140,409" class="flow"/>
+
+  <line x1="1315" y1="558" x2="1315" y2="606" class="flow"/>
+  <rect x="1142" y="608" width="346" height="82" class="box-phone"/>
+  <text x="1315" y="641" class="act">Giữ ghế theo SĐT/tên khách,</text>
+  <text x="1315" y="667" class="act">đọc mã &amp; hạn lấy vé (trước 30p)</text>
+  <line x1="1315" y1="690" x2="1315" y2="736" class="dflow"/>
+  
+    <g transform="translate(1315,764)">
+      <circle cx="0" cy="0" r="24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="6.0" y1="22.1" x2="22.1" y2="6.0" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-32" y1="26" x2="32" y2="26" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="44" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Phiếu đặt chỗ [đang giữ]</text>
+    </g>
+  <line x1="1315" y1="818" x2="1315" y2="876" class="flow"/>
+  <circle cx="1315" cy="896" r="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.6"/>
+  <circle cx="1315" cy="896" r="10" fill="#0F172A"/>
+
+  <!-- LEFT BRANCH [không — tại quầy] -->
+  <polyline points="264,340 264,364 720,364 720,370" class="flow"/>
+  <rect x="546" y="372" width="348" height="76" class="box"/>
+  <text x="720" y="405" class="act">Mở sơ đồ ghế trên máy bán</text>
+  <text x="720" y="431" class="act">hàng, báo ghế trống và giá</text>
+  <line x1="894" y1="410" x2="964" y2="410" class="dflow"/>
+  
+    <g transform="translate(1002,404)">
+      <circle cx="0" cy="0" r="24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="6.0" y1="22.1" x2="22.1" y2="6.0" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-32" y1="26" x2="32" y2="26" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="44" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Sơ đồ ghế suất</text>
+    </g>
+
+  <polyline points="720,448 720,472 264,472 264,488" class="flow"/>
+  <rect x="112" y="490" width="304" height="62" class="box"/>
+  <text x="264" y="528" class="act">Chọn ghế trên sơ đồ</text>
+
+  <polyline points="264,552 264,578 720,578 720,594" class="flow"/>
+  <polygon points="720,596 752,628 720,660 688,628" class="dia"/>
+  <text x="762" y="606" class="lbl">Ghế còn trống?</text>
+  <text x="584" y="618" class="grd">[không]</text>
+  <text x="666" y="680" class="grd">[có]</text>
+  <polyline points="688,628 336,628 336,554" class="flow"/>
+
+  <line x1="720" y1="660" x2="720" y2="704" class="flow"/>
+  <rect x="546" y="706" width="348" height="64" class="box"/>
+  <text x="720" y="745" class="act">Giữ ghế tạm trên máy POS</text>
+  <line x1="894" y1="738" x2="964" y2="738" class="dflow"/>
+  
+    <g transform="translate(1002,732)">
+      <circle cx="0" cy="0" r="24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="6.0" y1="22.1" x2="22.1" y2="6.0" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-32" y1="26" x2="32" y2="26" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="44" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Ghế [đang giữ]</text>
+    </g>
+
+  <polyline points="720,770 720,792 264,792 264,806" class="flow"/>
+  <rect x="64" y="808" width="400" height="72" class="box"/>
+  <text x="264" y="839" class="act">Chọn combo, xuất trình thẻ TV</text>
+  <text x="264" y="865" class="act">hoặc giấy tờ ưu đãi / độ tuổi</text>
+
+  <polyline points="464,844 544,844" class="flow"/>
+  <rect x="546" y="808" width="348" height="72" class="box"/>
+  <text x="720" y="839" class="act">Kiểm tra giấy tờ, lập đơn vé</text>
+  <text x="720" y="865" class="act">trên máy POS, báo tổng tiền</text>
+  <line x1="894" y1="844" x2="964" y2="844" class="dflow"/>
+  
+    <g transform="translate(1002,838)">
+      <circle cx="0" cy="0" r="24" fill="#FEF3C7" stroke="#B45309" stroke-width="2.4"/>
+      <line x1="6.0" y1="22.1" x2="22.1" y2="6.0" stroke="#B45309" stroke-width="2.0"/>
+      <line x1="-32" y1="26" x2="32" y2="26" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="0" y="44" font-family="Segoe UI, Arial" font-size="15.5" font-weight="700" fill="#78350F" text-anchor="middle">Đơn vé [chờ TT]</text>
+    </g>
+
+  <line x1="720" y1="880" x2="720" y2="914" class="flow"/>
+  <circle cx="720" cy="934" r="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.6"/>
+  <circle cx="720" cy="934" r="9" fill="#0F172A"/>
+</svg>

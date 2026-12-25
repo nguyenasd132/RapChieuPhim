@@ -1,0 +1,19 @@
+@startuml
+title Hinh 1.1: Co cau to chuc 01 rap chieu phim CGV
+skinparam rectangle {
+  BackgroundColor #EFF6FF
+  BorderColor #0D436D
+  FontStyle bold
+}
+rectangle "Quan ly rap (Theater Manager)" as QL
+rectangle "Giam sat ca (Floor Supervisor)" as GS
+rectangle "NV quay ve (Box Office)" as BV
+rectangle "NV bap nuoc (Concession)" as BN
+rectangle "NV soat ve (Usher)" as SV
+rectangle "NV ky thuat chieu (Projectionist)" as KT
+QL --> GS
+GS --> BV
+GS --> BN
+GS --> SV
+QL --> KT
+@enduml

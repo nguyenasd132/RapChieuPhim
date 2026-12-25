@@ -1,0 +1,27 @@
+@startuml
+title Hinh 3.20: Tuan tu 3 tang - Tiep nhan yeu cau huy ve (cho duyet)
+autonumber
+actor "Khach hang" as KH
+boundary ":GDVeCuaToi" as GD
+control ":HuyDoiVeBUS" as BUS
+entity ":HuyDoiVeDAO" as DAO
+
+activate KH
+KH -> GD : chonYeuCauHuyVe(maDon, lyDo)
+activate GD
+GD -> BUS : tiepNhanYeuCauHuyVe(maDon, maTV, lyDo)
+deactivate GD
+activate BUS
+BUS -> BUS : kiemTraHan24hVaChuaSoat(maDon)
+alt Truoc gio chieu >= 24 gio & ve chua soat
+  BUS -> DAO : luuYeuCauHuyChoDuyet(maDon, lyDo)
+  activate DAO
+  DAO --> BUS : yeuCauHuy (CHO_DUYET - chua nha ghe)
+  deactivate DAO
+  BUS --> GD : thongBaoChoQuanLyDuyet()
+else else (Qua han < 24 gio / ve da soat)
+  BUS --> GD : baoLoiQuaHanHoacDaSoat()
+end
+deactivate BUS
+deactivate KH
+@enduml

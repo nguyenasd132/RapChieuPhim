@@ -1,0 +1,34 @@
+@startuml
+title Hinh 2.1: So do ranh gioi pham vi nghiep vu Rap chieu phim CGV
+left to right direction
+actor "Khach hang" <<business actor>> as KH
+actor "Cong thanh toan" <<business actor>> as CTT
+
+rectangle "TO CHUC: RAP CHIEU PHIM CGV" {
+  rectangle "Ngoai pham vi he thong nghiep vu dang xet" #FEF2F2 {
+    entity "NV ky thuat may chieu" <<business worker>>
+    entity "NV bep & kho bap nuoc" <<business worker>>
+    entity "Ke toan thue & luong" <<business worker>>
+  }
+  rectangle "He thong nghiep vu thuoc pham vi" #EFF6FF {
+    usecase "Dang ky thanh vien" as UC1
+    usecase "Ban bap nuoc" as UC2
+    usecase "Ban ve va dat cho qua dien thoai" as UC3
+    usecase "Soat ve tai rap" as UC4
+    usecase "Doi, huy ve tai quay" as UC5
+    usecase "Lap va mo ban suat chieu" as UC6
+    usecase "Thanh toan va giao ve tai quay" as UC7
+    entity "NV quay ve" <<business worker>>
+    entity "NV soat ve" <<business worker>>
+    entity "Giam sat ca" <<business worker>>
+    entity "Quan ly rap" <<business worker>>
+  }
+}
+KH -- UC1
+KH -- UC2
+KH -- UC3
+KH -- UC4
+KH -- UC5
+KH -- UC7
+UC7 -- CTT
+@enduml

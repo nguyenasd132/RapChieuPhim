@@ -1,0 +1,111 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+title Sơ đồ Lớp thiết kế (Kiến trúc 3 tầng) — Hệ thống Rạp chiếu phim XiTrum
+
+package "Tầng Giao diện (Boundary Layer)" #EFF6FF {
+  class ManHinhDatVeVaThanhToan <<boundary>> {
+    - suatChieuHienTai: Long
+    - gheDaChon: Int[]
+    - comboDaChon: ComboItem[]
+    + taiSoDoGhe(maSuat: Long): void
+    + guiTaoDon(): Promise
+    + thanhToanTrucTuyen(): Promise
+  }
+  class ManHinhSoatVeQR <<boundary>> {
+    - cameraScanner: JsQR
+    - maVeTraCuu: String
+    + quetMaQR(frame: ImageData): String
+    + traCuuVe(ma: String): Promise
+    + xacNhanChoVaoRap(ma: String): Promise
+  }
+  class ManHinhQuanLyYeuCauVaDoanhThu <<boundary>> {
+    - boLocNgay: DateRange
+    - hangDoiChoDuyet: List
+    + taiHangDoiDuyet(): Promise
+    + duyetHuyVaHoanTien(): Promise
+    + veBieuDoDoanhThu(): void
+  }
+  class ManHinhQuanTriLichChieuPhim <<boundary>> {
+    - danhMucDangChon: String
+    - formDuLieu: Object
+    + taoSuaSuatChieu(): Promise
+    + quanLyPhimVaKhuyenMai(): Promise
+    + quanLyPhongVaNhanSu(): Promise
+  }
+}
+
+package "Tầng Nghiệp vụ (Control / Service Layer)" #ECFDF5 {
+  class CustomerService <<control>> {
+    - repo: CustomerRepository
+    + listScreenings(actor: String, ex: String): Promise
+    + listSeats(screeningId: String, map: String): Promise
+    + createOrder(actor: String, data: Object): Promise
+    + payDemoOrder(actor: String, data: Object): Promise
+    + createRequest(actor: String, data: Object): Promise
+    + generateQrSvg(ticketId: String, actor: String): Promise
+  }
+  class StaffService <<control>> {
+    - repo: StaffRepository
+    - ensureCanCheckIn(actor: String, user: AuthUser): Promise
+    + lookupTicket(actor: String, user: AuthUser, code: String): Promise
+    + checkInTicket(actor: String, user: AuthUser, code: String): Promise
+  }
+  class ManagerService <<control>> {
+    - repo: ManagerRepository
+    + getQueue(actor: String): Promise
+    + getRevenueReport(actor: String, params: URLSearchParams): Promise
+    + reviewRequest(actor: String, data: Object): Promise
+    + completeDemoRefund(actor: String, data: Object): Promise
+    + resolveComplaint(actor: String, data: Object): Promise
+  }
+  class AdminService <<control>> {
+    - repo: AdminRepository
+    + execute(method: String, entity: String, actor: String, data: Object): Promise
+  }
+}
+
+package "Tầng Truy cập Dữ liệu (DAO / Repository Layer)" #FFFBEB {
+  class CustomerRepository <<dao>> {
+    - pool: PgPool
+    + listSeats(screeningId: String, fullMap: Boolean): Promise
+    + createOrder(actor: String, sc: String, seats: Int[], combo: List): Promise
+    + payDemoOrder(actor: String, orderId: String, method: String): Promise
+    + createRequest(actor: String, order: String, type: String): Promise
+    + findQrTicket(ticketId: String, actor: String): Promise
+  }
+  class StaffRepository <<dao>> {
+    - pool: PgPool
+    + hasCheckInPermission(actor: String): Promise
+    + findTicket(db: PgPool, actor: String, code: String): Promise
+    + checkIn(actor: String, code: String): Promise
+  }
+  class ManagerRepository <<dao>> {
+    - pool: PgPool
+    + getQueue(actor: String): Promise
+    + resolveRevenueCinema(actor: String, cinema: String): Promise
+    + getRevenueReport(from: String, to: String, cinema: Int): Promise
+    + reviewRequest(actor: String, reqId: String, approve: Boolean): Promise
+    + completeDemoRefund(actor: String, refId: String): Promise
+  }
+  class AdminRepository <<dao>> {
+    - pool: PgPool
+    - adminPolicies: Map<String, AdminPolicy>
+    + hasPermission(actor: String, perm: String): Promise
+    + createScreening(...): Promise
+    + updateSeatStatus(actor: String, id: String, active: Boolean): Promise
+    + createMovie(...): Promise
+  }
+}
+
+ManHinhDatVeVaThanhToan ..> CustomerService : <<call API>>
+ManHinhSoatVeQR ..> StaffService : <<call API>>
+ManHinhQuanLyYeuCauVaDoanhThu ..> ManagerService : <<call API>>
+ManHinhQuanTriLichChieuPhim ..> AdminService : <<call API>>
+
+CustomerService --> CustomerRepository : <<use>>
+StaffService --> StaffRepository : <<use>>
+ManagerService --> ManagerRepository : <<use>>
+AdminService --> AdminRepository : <<use>>
+@enduml

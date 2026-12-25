@@ -1,0 +1,31 @@
+@startuml
+title Hinh 2.4: So do hoat dong - Ban ve va dat cho qua dien thoai toi quay
+|Khach hang|
+start
+:Den quay hoac goi dien truc tiep toi quay, neu phim & suat muon xem;
+if (Goi dien dat truoc?) then ([co - goi truc tiep])
+  |NV quay ve|
+  repeat
+    :Nghe may, kiem tra so do ghe trong theo suat khach hoi;
+  repeat while (Con du ghe?) is ([khong])
+  ->[co];
+  :Giu ghe theo SDT/ten khach, doc ma & han lay ve (truoc 30p);
+  :Phieu dat cho [dang giu]<<business entity>>;
+  stop
+else ([khong - tai quay])
+  |NV quay ve|
+  :Mo so do ghe tren may ban hang, bao ghe trong va gia;
+  repeat
+    |Khach hang|
+    :Chon ghe tren so do;
+    |NV quay ve|
+  repeat while (Ghe con trong?) is ([khong])
+  ->[co];
+  :Giu ghe tam tren may POS;
+  |Khach hang|
+  :Chon combo, xuat trinh the TV hoac giay to uu dai / do tuoi;
+  |NV quay ve|
+  :Kiem tra giay to, lap don ve tren may POS, bao tong tien;
+  stop
+endif
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+title Hinh 2.9: Tuan tu nghiep vu - Quy trinh ban ve tai quay
+autonumber
+actor "Khach hang" as KH
+control "NV quay ve" <<business worker>> as NV
+entity "So do ghe suat" as GHE
+entity "Don ve & Hoa don" as DON
+actor "Cong thanh toan" as CTT
+entity "Ve xem phim" as VE
+
+activate KH
+KH -> NV : Yeu cau mua ve (phim, suat, ghe)
+activate NV
+NV -> GHE : Kiem tra ghe trong & giu tam()
+activate GHE
+GHE --> NV : Xac nhan ghe con trong
+deactivate GHE
+NV -> DON : Lap don ve & tinh tong tien (kem combo, uu dai)
+activate DON
+DON --> NV : Tra ve so tien can thanh toan
+deactivate DON
+opt Tra the / QR
+  NV -> CTT : Gui yeu cau thanh toan the / quet QR
+  activate CTT
+  CTT --> NV : Xac nhan giao dich thanh cong
+  deactivate CTT
+end
+NV -> GHE : Danh dau ghe Da ban()
+NV -> VE : In ve xem phim & hoa don()
+activate VE
+VE --> NV : Ve da phat hanh
+deactivate VE
+NV --> KH : Giao ve, hoa don & nhac gio chieu
+deactivate NV
+deactivate KH
+@enduml
