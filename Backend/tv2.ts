@@ -6,9 +6,12 @@ import { AdminRoutes } from './src/routes/admin.routes.js';
 import { AuthRoutes } from './src/routes/auth.routes.js';
 import { CustomerRoutes } from './src/routes/customer.routes.js';
 import { ManagerRoutes } from './src/routes/manager.routes.js';
+import { OtpRoutes } from './src/routes/otp.routes.js';
+import { readSmtpConfigFromEnv } from './src/services/otp.service.js';
 import { StaffRoutes } from './src/routes/staff.routes.js';
 
 const authRoutes = new AuthRoutes();
+const otpRoutes = new OtpRoutes();
 const staffRoutes = new StaffRoutes();
 const adminRoutes = new AdminRoutes();
 const customerRoutes = new CustomerRoutes();
@@ -16,6 +19,7 @@ const managerRoutes = new ManagerRoutes();
 
 async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   const route = req.method + ' ' + url.pathname.slice('/api/tv2'.length);
+  if (await otpRoutes.handle(req, res, route)) return;
   if (route === 'POST /login') return authRoutes.login(req, res);
 
   const { token, actor, user } = await authRoutes.requireSession(req);
@@ -73,10 +77,16 @@ createServer(async (req, res) => {
     console.error('TV2 request failed', err.code || 'internal');
     json(res, 500, { message: 'Không xử lý được yêu cầu. Vui lòng thử lại.' });
   }
-}).listen(port, '127.0.0.1', () => console.log('XiTrum TV2 http://127.0.0.1:' + port));
+}).listen(port, '127.0.0.1', () => {
+  const smtp = readSmtpConfigFromEnv();
+  const emailMode = smtp ? `Gmail SMTP (${smtp.host}:${smtp.port}, user=${smtp.user})` : 'Dev Mock (console + devPreviewCode)';
+  console.log('XiTrum TV2 http://127.0.0.1:' + port);
+  console.log('OTP Email mode: ' + emailMode + ' | OTP SMS mode: Dev Mock');
+});
 
 setInterval(() => {
   const now = Date.now();
   for (const [key, session] of sessions) if (session.until <= now) sessions.delete(key);
   for (const [key, failure] of failures) if (failure.until <= now) failures.delete(key);
+  void otpRoutes.cleanup();
 }, 300000).unref();

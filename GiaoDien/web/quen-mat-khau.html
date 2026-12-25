@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
+  <script src="../assets/otp-flow.js" defer></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -22,7 +23,7 @@
       <div class="relative z-10 flex items-center justify-between gap-gutter-sm">
         <a href="trang-chu.html" class="inline-flex items-center gap-gutter-sm">
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm">
-            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">theaters</span>
           </span>
           <span class="font-headline text-title-lg text-light-on-primary whitespace-nowrap" data-design-text-token="title-lg">XiTrum Cinemas</span>
         </a>
@@ -38,14 +39,14 @@
           Khôi phục quyền truy cập nhanh chóng
         </h2>
         <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
-          Xác thực qua mã OTP gửi về email hoặc số điện thoại để bảo vệ vé đã đặt và điểm thưởng thành viên XiTrum của bạn.
+          Xác thực qua mã OTP gửi về email hoặc số điện thoại (SMS) để bảo vệ vé đã đặt và điểm thưởng thành viên XiTrum của bạn.
         </p>
       </div>
 
       <div class="relative z-10 rounded-lg bg-dark-surface-container-lowest/80 border border-light-on-primary/15 p-gutter-md flex flex-col gap-gutter-sm max-w-md">
         <div class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-primary-container" data-design-text-token="body-md">
           <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">verified_user</span>
-          <span>Mã OTP có hiệu lực trong 5 phút và chỉ dùng 1 lần</span>
+          <span>Mã OTP có hiệu lực trong 5 phút, tối đa 5 lần nhập sai</span>
         </div>
         <div class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-primary-container" data-design-text-token="body-md">
           <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">support_agent</span>
@@ -56,71 +57,183 @@
 
     <!-- Right Forgot Password Form Column -->
     <main class="lg:col-span-7 flex flex-col items-center justify-center gap-gutter-md p-gutter-xl bg-light-surface">
-      <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
-
+      <div
+        class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg"
+        data-otp-flow
+        data-otp-purpose="RESET_PASSWORD"
+        data-otp-default-channel="EMAIL"
+      >
         <!-- Step Indicator -->
-        <div class="grid grid-cols-2 gap-gutter-xs rounded-md bg-light-surface-container-low p-1">
-          <button type="button" id="step-btn-1" class="py-2 px-gutter-sm rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap">
-            1. Nhập Email / SĐT
-          </button>
-          <button type="button" id="step-btn-2" class="py-2 px-gutter-sm rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">
-            2. Đặt mật khẩu mới
-          </button>
+        <div class="grid grid-cols-3 gap-gutter-xs rounded-md bg-light-surface-container-low p-1" role="list" aria-label="Các bước khôi phục mật khẩu">
+          <div data-otp-step-tab="1" class="py-2 px-gutter-xs rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm text-center shadow-sm whitespace-nowrap">
+            1. Nhận mã
+          </div>
+          <div data-otp-step-tab="2" class="py-2 px-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm text-center whitespace-nowrap">
+            2. Xác minh OTP
+          </div>
+          <div data-otp-step-tab="3" class="py-2 px-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm text-center whitespace-nowrap">
+            3. Mật khẩu mới
+          </div>
         </div>
 
-        <!-- Step 1: Request OTP -->
-        <div id="forgot-step-1" class="flex flex-col gap-gutter-lg">
+        <!-- Step 1: Choose channel & Request OTP -->
+        <div data-otp-panel="1" class="flex flex-col gap-gutter-lg">
           <div class="flex flex-col gap-gutter-xs">
             <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Quên mật khẩu</h1>
             <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
-              Nhập email hoặc số điện thoại đã đăng ký để nhận mã xác nhận OTP.
+              Chọn kênh nhận mã xác nhận OTP và nhập thông tin tài khoản đã đăng ký.
             </p>
           </div>
 
-          <form id="otp-request-form" class="flex flex-col gap-gutter-md">
+          <form data-otp-request-form novalidate class="flex flex-col gap-gutter-md">
+            <fieldset class="flex flex-col gap-gutter-xs">
+              <legend class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Chọn kênh nhận mã OTP</legend>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label data-otp-channel-card="EMAIL" class="cursor-pointer rounded border border-light-primary bg-light-primary/5 text-light-primary px-gutter-md py-2.5 flex items-center gap-2 transition-colors duration-state-change shadow-sm">
+                  <input type="radio" name="forgot-otp-channel" value="EMAIL" checked data-otp-channel-radio class="text-light-primary focus:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">mail</span>
+                  <span class="font-label text-label-lg whitespace-nowrap">Email</span>
+                </label>
+                <label data-otp-channel-card="SMS" class="cursor-pointer rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant px-gutter-md py-2.5 flex items-center gap-2 transition-colors duration-state-change">
+                  <input type="radio" name="forgot-otp-channel" value="SMS" data-otp-channel-radio class="text-light-primary focus:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">sms</span>
+                  <span class="font-label text-label-lg whitespace-nowrap">SMS</span>
+                </label>
+              </div>
+            </fieldset>
+
             <div class="flex flex-col gap-gutter-xs">
-              <label for="forgot-email" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Email hoặc số điện thoại</label>
-              <input id="forgot-email" type="text" value="trung.nguyen@xitrum.vn" placeholder="nhap@email.com hoặc 090..." class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <label for="forgot-target" data-otp-target-label class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Địa chỉ email</label>
+              <div class="relative">
+                <span data-otp-target-icon class="material-symbols-outlined text-title-md text-light-on-surface-variant pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">mail</span>
+                <input id="forgot-target" data-otp-target-input type="email" inputmode="email" autocomplete="email" placeholder="trung.nguyen@xitrum.vn" class="w-full h-11 pl-10 pr-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              </div>
+              <p data-otp-target-hint class="font-body text-label-sm text-light-on-surface-variant">
+                Nhập email để nhận mã xác thực 6 chữ số (hiệu lực 5 phút).
+              </p>
+              <p data-otp-target-error hidden class="hidden font-body text-label-sm text-light-error"></p>
             </div>
 
-            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
-              <span class="font-label text-label-lg" data-design-text-token="label-lg">Gửi mã xác nhận</span>
+            <div data-otp-request-alert hidden role="alert" class="hidden"></div>
+
+            <button data-otp-request-submit type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span data-btn-label class="font-label text-label-lg" data-design-text-token="label-lg">Gửi mã OTP</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
             </button>
           </form>
         </div>
 
-        <!-- Step 2: Verify OTP & Reset Password -->
-        <div id="forgot-step-2" hidden class="hidden flex-col gap-gutter-lg">
+        <!-- Step 2: Verify 6-digit OTP -->
+        <div data-otp-panel="2" hidden class="hidden flex-col gap-gutter-lg">
           <div class="flex flex-col gap-gutter-xs">
-            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Đặt mật khẩu mới</h1>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Xác minh mã OTP</h1>
             <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
-              Mã OTP 6 số đã được gửi tới <span class="font-label text-light-on-surface">trung.nguyen@xitrum.vn</span>.
+              Mã 6 chữ số đã được gửi qua <span data-otp-verify-channel class="font-label text-light-on-surface">Email</span> tới
+              <span data-otp-verify-target class="font-label text-light-on-surface"></span>.
+              <button type="button" data-otp-change-target class="font-label text-label-sm text-light-primary hover:underline ml-1">Đổi kênh / Sửa</button>
             </p>
           </div>
 
-          <form action="dang-nhap.html" method="get" class="flex flex-col gap-gutter-md">
+          <!-- Dev Preview Box -->
+          <div data-otp-dev-box hidden class="hidden items-center justify-between gap-gutter-sm rounded border border-warning/30 bg-amber-50 px-gutter-md py-2.5">
+            <div class="flex items-center gap-2 text-warning min-w-0">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">developer_mode</span>
+              <span class="text-label-sm">
+                Dev Preview: <strong data-otp-dev-code class="font-mono text-title-md tracking-wider text-light-on-surface tabular-nums"></strong>
+              </span>
+            </div>
+            <button type="button" data-otp-dev-fill class="shrink-0 px-2.5 py-1 rounded border border-warning/40 bg-light-surface-container-lowest text-warning font-label text-label-sm hover:bg-amber-100">
+              Điền nhanh
+            </button>
+          </div>
+
+          <form data-otp-verify-form novalidate class="flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <label for="forgot-otp" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mã xác nhận OTP</label>
-                <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Gửi lại sau 00:45</span>
+                <span class="font-label text-label-lg text-light-on-surface">Nhập 6 chữ số OTP</span>
+                <span data-otp-expiry-countdown class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Hiệu lực còn 05:00</span>
               </div>
-              <input id="forgot-otp" type="text" maxlength="6" value="482910" placeholder="Nhập 6 chữ số" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-title-md tracking-widest tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+
+              <div data-otp-digits class="grid grid-cols-6 gap-2 sm:gap-3" role="group" aria-label="Mã OTP 6 chữ số">
+                <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Chữ số OTP thứ 1" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 2" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 3" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 4" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 5" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 6" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              </div>
+
+              <p class="font-body text-label-sm text-light-on-surface-variant">
+                Hỗ trợ tự động chuyển ô, dán (paste) đủ 6 số và nhấn Backspace để lùi ô.
+              </p>
             </div>
 
+            <div data-otp-verify-alert hidden role="alert" aria-live="polite" class="hidden"></div>
+
+            <button data-otp-verify-submit type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span data-btn-label class="font-label text-label-lg" data-design-text-token="label-lg">Xác minh mã OTP</span>
+            </button>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-1">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Chưa nhận được mã?</span>
+              <button type="button" data-otp-resend-btn disabled class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline opacity-60 cursor-not-allowed tabular-nums">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+                <span data-otp-resend-countdown>Gửi lại sau 01:00</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 3: Set New Password -->
+        <div data-otp-panel="3" hidden class="hidden flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Đặt mật khẩu mới</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Mã OTP đã được xác minh hợp lệ. Vui lòng tạo mật khẩu mới an toàn.
+            </p>
+          </div>
+
+          <div data-otp-reset-alert hidden role="alert" class="hidden"></div>
+
+          <form data-otp-reset-form novalidate class="flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <label for="forgot-new-pw" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mật khẩu mới</label>
               <div class="relative">
-                <input id="forgot-new-pw" type="password" placeholder="Tối thiểu 8 ký tự" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
-                <button type="button" id="toggle-forgot-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
+                <input id="forgot-new-pw" data-otp-new-password type="password" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <button type="button" data-toggle-password="forgot-new-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
                 </button>
               </div>
             </div>
 
-            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="forgot-confirm-pw" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Xác nhận mật khẩu mới</label>
+              <div class="relative">
+                <input id="forgot-confirm-pw" data-otp-confirm-password type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <button type="button" data-toggle-password="forgot-confirm-pw" aria-label="Hiện hoặc ẩn mật khẩu xác nhận" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button data-otp-reset-submit type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
               <span class="font-label text-label-lg" data-design-text-token="label-lg">Cập nhật mật khẩu</span>
             </button>
           </form>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div data-otp-panel="4" hidden class="hidden flex-col items-center text-center gap-gutter-md py-gutter-sm">
+          <span class="w-16 h-16 rounded-full bg-green-100 text-success flex items-center justify-center">
+            <span class="material-symbols-outlined text-display-lg-mobile" aria-hidden="true">lock_reset</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-md text-light-on-surface">Đổi mật khẩu thành công!</h1>
+            <p data-otp-success-summary class="font-body text-body-md text-light-on-surface-variant text-pretty"></p>
+          </div>
+          <a href="dang-nhap.html" class="w-full h-11 inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+            Quay lại đăng nhập
+          </a>
         </div>
 
         <p class="text-center font-body text-body-md text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-md" data-design-text-token="body-md">
@@ -133,55 +246,5 @@
     </main>
 
   </div>
-
-  <script>
-    (function () {
-      const s1Btn = document.getElementById('step-btn-1');
-      const s2Btn = document.getElementById('step-btn-2');
-      const s1Panel = document.getElementById('forgot-step-1');
-      const s2Panel = document.getElementById('forgot-step-2');
-      const otpForm = document.getElementById('otp-request-form');
-
-      function showStep(step) {
-        const isStep1 = step === 1;
-        s1Panel.hidden = !isStep1;
-        s1Panel.classList.toggle('hidden', !isStep1);
-        s1Panel.classList.toggle('flex', isStep1);
-
-        s2Panel.hidden = isStep1;
-        s2Panel.classList.toggle('hidden', isStep1);
-        s2Panel.classList.toggle('flex', !isStep1);
-
-        s1Btn.className = isStep1
-          ? 'py-2 px-gutter-sm rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap'
-          : 'py-2 px-gutter-sm rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap';
-        s2Btn.className = !isStep1
-          ? 'py-2 px-gutter-sm rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm whitespace-nowrap'
-          : 'py-2 px-gutter-sm rounded text-light-on-surface-variant font-label text-label-sm whitespace-nowrap';
-      }
-
-      if (s1Btn && s2Btn) {
-        s1Btn.addEventListener('click', function () { showStep(1); });
-        s2Btn.addEventListener('click', function () { showStep(2); });
-      }
-      if (otpForm) {
-        otpForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          showStep(2);
-        });
-      }
-
-      const toggleBtn = document.getElementById('toggle-forgot-pw');
-      const pwInput = document.getElementById('forgot-new-pw');
-      if (toggleBtn && pwInput) {
-        toggleBtn.addEventListener('click', function () {
-          const isPw = pwInput.type === 'password';
-          pwInput.type = isPw ? 'text' : 'password';
-          toggleBtn.querySelector('.material-symbols-outlined').textContent = isPw ? 'visibility_off' : 'visibility';
-        });
-      }
-    })();
-  </script>
-
-
-</body></html>
+</body>
+</html>

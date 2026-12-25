@@ -4,16 +4,19 @@
   "scripts": {
     "build": "tsc --project tsconfig.tv2.json && tsc --project tsconfig.staff.json && tsc --project tsconfig.admin.json && tsc --project tsconfig.server.json",
     "start": "node dist/tv2.js",
+    "dev:otp": "node dist/otp-dev-server.js",
     "test:tv2": "node dist/tv2.integration.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "typescript": "5.9.3"
   },
   "dependencies": {
     "jsqr": "1.4.0",
+    "nodemailer": "^11.1.0",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4"
   }

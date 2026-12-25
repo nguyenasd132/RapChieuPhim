@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <script src="../assets/app.js" defer></script>
+  <script src="../assets/otp-flow.js" defer></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -22,7 +23,7 @@
       <div class="relative z-10 flex items-center justify-between gap-gutter-sm">
         <a href="trang-chu.html" class="inline-flex items-center gap-gutter-sm">
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shadow-sm">
-            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">theaters</span>
           </span>
           <span class="font-headline text-title-lg text-light-on-primary whitespace-nowrap" data-design-text-token="title-lg">XiTrum Cinemas</span>
         </a>
@@ -60,8 +61,8 @@
 
         <div class="border-t border-light-on-primary/15 pt-gutter-sm flex flex-col gap-gutter-xs text-light-on-primary-container">
           <div class="flex items-center gap-gutter-sm font-body text-body-md" data-design-text-token="body-md">
-            <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">cake</span>
-            <span>Tặng combo bắp nước miễn phí tháng sinh nhật</span>
+            <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">verified_user</span>
+            <span>Xác minh OTP 6 số bảo vệ tài khoản ngay khi đăng ký</span>
           </div>
           <div class="flex items-center gap-gutter-sm font-body text-body-md" data-design-text-token="body-md">
             <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">confirmation_number</span>
@@ -73,58 +74,175 @@
 
     <!-- Right Register Form Column -->
     <main class="lg:col-span-7 flex flex-col items-center justify-center gap-gutter-md p-gutter-xl bg-light-surface">
-      <div class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
-
-        <div class="flex flex-col gap-gutter-xs">
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Đăng ký thành viên</h1>
-          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
-            Tạo tài khoản miễn phí trong chưa đầy 1 phút để tích điểm đặt vé.
-          </p>
+      <div
+        class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg"
+        data-otp-flow
+        data-otp-purpose="REGISTER"
+        data-otp-default-channel="EMAIL"
+      >
+        <!-- Step Indicator -->
+        <div class="grid grid-cols-3 gap-gutter-xs rounded-md bg-light-surface-container-low p-1" role="list" aria-label="Các bước đăng ký">
+          <div data-otp-step-tab="1" class="py-2 px-gutter-sm rounded bg-light-surface-container-lowest text-light-primary font-label text-label-sm text-center shadow-sm whitespace-nowrap">
+            1. Thông tin
+          </div>
+          <div data-otp-step-tab="2" class="py-2 px-gutter-sm rounded text-light-on-surface-variant font-label text-label-sm text-center whitespace-nowrap">
+            2. Xác minh OTP
+          </div>
+          <div data-otp-step-tab="3" class="py-2 px-gutter-sm rounded text-light-on-surface-variant font-label text-label-sm text-center whitespace-nowrap">
+            3. Hoàn tất
+          </div>
         </div>
 
-        <form action="trang-chu.html" method="get" class="flex flex-col gap-gutter-md">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <!-- Step 1: Account info + Channel selection -->
+        <div data-otp-panel="1" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Đăng ký thành viên</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Tạo tài khoản và xác minh OTP qua Email hoặc Số điện thoại (SMS).
+            </p>
+          </div>
+
+          <form data-otp-request-form novalidate class="flex flex-col gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <label for="reg-name" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Họ và tên</label>
-              <input id="reg-name" type="text" placeholder="Dương Trung Nguyên" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <input id="reg-name" data-reg-name type="text" placeholder="Dương Trung Nguyên" autocomplete="name" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
             </div>
 
+            <!-- Channel selector -->
+            <fieldset class="flex flex-col gap-gutter-xs">
+              <legend class="font-label text-label-lg text-light-on-surface mb-1" data-design-text-token="label-lg">Chọn kênh nhận mã OTP</legend>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label data-otp-channel-card="EMAIL" class="cursor-pointer rounded border border-light-primary bg-light-primary/5 text-light-primary px-gutter-md py-2.5 flex items-center gap-2 transition-colors duration-state-change shadow-sm">
+                  <input type="radio" name="reg-otp-channel" value="EMAIL" checked data-otp-channel-radio class="text-light-primary focus:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">mail</span>
+                  <span class="font-label text-label-lg whitespace-nowrap">Email</span>
+                </label>
+                <label data-otp-channel-card="SMS" class="cursor-pointer rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant px-gutter-md py-2.5 flex items-center gap-2 transition-colors duration-state-change">
+                  <input type="radio" name="reg-otp-channel" value="SMS" data-otp-channel-radio class="text-light-primary focus:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">sms</span>
+                  <span class="font-label text-label-lg whitespace-nowrap">SMS</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Dynamic target input -->
             <div class="flex flex-col gap-gutter-xs">
-              <label for="reg-phone" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Số điện thoại</label>
-              <input id="reg-phone" type="tel" placeholder="0901 234 567" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <label for="reg-target" data-otp-target-label class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Địa chỉ email</label>
+              <div class="relative">
+                <span data-otp-target-icon class="material-symbols-outlined text-title-md text-light-on-surface-variant pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">mail</span>
+                <input id="reg-target" data-otp-target-input type="email" inputmode="email" autocomplete="email" placeholder="trung.nguyen@xitrum.vn" class="w-full h-11 pl-10 pr-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              </div>
+              <p data-otp-target-hint class="font-body text-label-sm text-light-on-surface-variant">
+                Nhập email để nhận mã xác thực 6 chữ số (hiệu lực 5 phút).
+              </p>
+              <p data-otp-target-error hidden class="hidden font-body text-label-sm text-light-error"></p>
             </div>
-          </div>
 
-          <div class="flex flex-col gap-gutter-xs">
-            <label for="reg-email" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Email</label>
-            <input id="reg-email" type="email" placeholder="trung.nguyen@xitrum.vn" class="w-full h-11 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <label for="reg-password" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mật khẩu</label>
               <div class="relative">
-                <input id="reg-password" type="password" placeholder="Tối thiểu 8 ký tự" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
-                <button type="button" id="toggle-reg-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
+                <input id="reg-password" data-reg-password type="password" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password" class="w-full h-11 pl-gutter-md pr-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <button type="button" data-toggle-password="reg-password" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-light-on-surface-variant">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
                 </button>
               </div>
             </div>
 
+            <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked data-reg-terms class="mt-0.5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của XiTrum Cinemas.</span>
+            </label>
 
+            <div data-otp-request-alert hidden role="alert" class="hidden"></div>
+
+            <button data-otp-request-submit type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span data-btn-label class="font-label text-label-lg" data-design-text-token="label-lg">Gửi mã OTP</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 2: Verify 6-digit OTP -->
+        <div data-otp-panel="2" hidden class="hidden flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Xác minh mã OTP</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Nhập mã 6 chữ số đã gửi qua <span data-otp-verify-channel class="font-label text-light-on-surface">Email</span> tới
+              <span data-otp-verify-target class="font-label text-light-on-surface"></span>.
+              <button type="button" data-otp-change-target class="font-label text-label-sm text-light-primary hover:underline ml-1">Đổi kênh / Sửa</button>
+            </p>
           </div>
 
-          <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
-            <input type="checkbox" checked class="mt-0.5 rounded border-light-outline text-light-primary focus:ring-light-primary">
-            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của XiTrum Cinemas.</span>
-          </label>
+          <!-- Dev Preview Box -->
+          <div data-otp-dev-box hidden class="hidden items-center justify-between gap-gutter-sm rounded border border-warning/30 bg-amber-50 px-gutter-md py-2.5">
+            <div class="flex items-center gap-2 text-warning min-w-0">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">developer_mode</span>
+              <span class="text-label-sm">
+                Dev Preview: <strong data-otp-dev-code class="font-mono text-title-md tracking-wider text-light-on-surface tabular-nums"></strong>
+              </span>
+            </div>
+            <button type="button" data-otp-dev-fill class="shrink-0 px-2.5 py-1 rounded border border-warning/40 bg-light-surface-container-lowest text-warning font-label text-label-sm hover:bg-amber-100">
+              Điền nhanh
+            </button>
+          </div>
 
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
-            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tạo tài khoản</span>
-          </button>
-        </form>
+          <form data-otp-verify-form novalidate class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface">Nhập 6 chữ số OTP</span>
+                <span data-otp-expiry-countdown class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Hiệu lực còn 05:00</span>
+              </div>
 
-        <p class="text-center font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              <div data-otp-digits class="grid grid-cols-6 gap-2 sm:gap-3" role="group" aria-label="Mã OTP 6 chữ số">
+                <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Chữ số OTP thứ 1" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 2" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 3" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 4" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 5" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số OTP thứ 6" class="otp-digit-input h-12 sm:h-14 w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-center font-mono text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              </div>
+
+              <p class="font-body text-label-sm text-light-on-surface-variant">
+                Hỗ trợ tự động chuyển ô, dán (paste) đủ 6 số và nhấn Backspace để lùi ô.
+              </p>
+            </div>
+
+            <div data-otp-verify-alert hidden role="alert" aria-live="polite" class="hidden"></div>
+
+            <button data-otp-verify-submit type="submit" class="w-full h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span data-btn-label class="font-label text-label-lg" data-design-text-token="label-lg">Xác minh &amp; hoàn tất đăng ký</span>
+            </button>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-1">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Chưa nhận được mã?</span>
+              <button type="button" data-otp-resend-btn disabled class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline opacity-60 cursor-not-allowed tabular-nums">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+                <span data-otp-resend-countdown>Gửi lại sau 01:00</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 3: Success -->
+        <div data-otp-panel="3" hidden class="hidden flex-col items-center text-center gap-gutter-md py-gutter-sm">
+          <span class="w-16 h-16 rounded-full bg-green-100 text-success flex items-center justify-center">
+            <span class="material-symbols-outlined text-display-lg-mobile" aria-hidden="true">verified</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-md text-light-on-surface">Đăng ký thành công!</h1>
+            <p data-otp-success-summary class="font-body text-body-md text-light-on-surface-variant text-pretty"></p>
+          </div>
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <a href="dang-nhap.html" class="h-11 inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+              Đăng nhập ngay
+            </a>
+            <a href="trang-chu.html" class="h-11 inline-flex items-center justify-center rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors">
+              Về trang chủ
+            </a>
+          </div>
+        </div>
+
+        <p class="text-center font-body text-body-md text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-md" data-design-text-token="body-md">
           Đã có tài khoản?
           <a href="dang-nhap.html" class="font-label text-label-lg text-light-primary hover:underline ml-1" data-design-text-token="label-lg">Đăng nhập</a>
         </p>
@@ -134,20 +252,5 @@
     </main>
 
   </div>
-
-  <script>
-    (function () {
-      const btn = document.getElementById('toggle-reg-pw');
-      const input = document.getElementById('reg-password');
-      if (btn && input) {
-        btn.addEventListener('click', function () {
-          const isPw = input.type === 'password';
-          input.type = isPw ? 'text' : 'password';
-          btn.querySelector('.material-symbols-outlined').textContent = isPw ? 'visibility_off' : 'visibility';
-        });
-      }
-    })();
-  </script>
-
-
-</body></html>
+</body>
+</html>

@@ -17,3 +17,34 @@
 .icon-filled {
   font-variation-settings: 'FILL' 1;
 }
+
+/* OTP verification states */
+.otp-digit-input {
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+}
+
+.otp-digit-input:disabled {
+  background-color: #EBEEF6;
+  color: #737686;
+  cursor: not-allowed;
+}
+
+.otp-digit-input.is-filled {
+  border-color: #004AC6;
+  background-color: #F8F9FF;
+}
+
+.otp-digit-input.is-error {
+  border-color: #BA1A1A;
+  background-color: #FFF5F5;
+}
+
+@keyframes otp-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.otp-shake {
+  animation: otp-shake 280ms ease-in-out;
+}
