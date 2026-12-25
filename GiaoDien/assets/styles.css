@@ -19,9 +19,11 @@
   --xt-success: #15803D;
   --xt-warning: #B45309;
   --xt-error: #BA1A1A;
-  --xt-ease-state: 100ms ease-out;
-  --xt-ease-enter: 240ms cubic-bezier(0.2, 0, 0, 1);
-  --xt-ease-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+  --xt-ease-state: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --xt-ease-enter: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --xt-ease-exit: 180ms cubic-bezier(0.4, 0, 1, 1);
+  --xt-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --xt-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [hidden] {
@@ -505,18 +507,67 @@ textarea:focus-visible,
 }
 
 .xt-toast {
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 12px 14px 14px;
   border-radius: 12px;
   background: var(--xt-dark-lowest);
   color: #FFFFFF;
   border: 1px solid var(--xt-dark-outline);
-  box-shadow: 0 12px 28px rgba(11, 14, 20, 0.28);
+  box-shadow: 0 14px 32px rgba(11, 14, 20, 0.32);
   font-size: 13px;
   font-weight: 600;
+  animation: xt-toast-in 300ms var(--xt-ease-spring) both;
+}
+
+.xt-toast__icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.xt-toast--success .xt-toast__icon { color: #4ADE80; }
+.xt-toast--warning .xt-toast__icon { color: #FACC15; }
+.xt-toast--error .xt-toast__icon { color: #F87171; }
+.xt-toast--info .xt-toast__icon { color: #60A5FA; }
+
+.xt-toast::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.28);
+  transform-origin: left center;
+  animation: xt-toast-progress 3200ms linear forwards;
+}
+
+.xt-toast--success::after { background: #4ADE80; }
+.xt-toast--warning::after { background: #FACC15; }
+.xt-toast--error::after { background: #F87171; }
+.xt-toast--info::after { background: #60A5FA; }
+
+.xt-toast.xt-toast--leaving {
+  animation: xt-toast-out 220ms var(--xt-ease-exit) forwards;
+}
+
+@keyframes xt-toast-in {
+  0% { opacity: 0; transform: translate3d(18px, -6px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes xt-toast-out {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(20px, -4px, 0) scale(0.94); }
+}
+
+@keyframes xt-toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 .xt-toast--success { border-left: 4px solid var(--xt-success); }
@@ -1283,6 +1334,133 @@ textarea:focus-visible,
   75% { transform: rotate(12deg); }
 }
 
+/* ==========================================================================
+   Galaxy-inspired App Promo Band ("Đặt Vé Online - Không Lo Trễ Nải")
+   ========================================================================== */
+.xt-app-promo {
+  position: relative;
+  background-color: #142F6E;
+  background-image:
+    radial-gradient(ellipse 70% 80% at 22% 50%, rgba(37, 99, 235, 0.32) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 70% at 80% 40%, rgba(11, 24, 62, 0.55) 0%, transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+  color: #FFFFFF;
+}
+
+.xt-phone-frame {
+  position: relative;
+  width: 248px;
+  padding: 10px;
+  border-radius: 36px;
+  background: linear-gradient(155deg, #2B313C 0%, #14171E 45%, #0A0C10 100%);
+  box-shadow:
+    0 28px 60px rgba(4, 10, 28, 0.58),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+}
+
+.xt-phone-screen {
+  position: relative;
+  width: 100%;
+  height: 454px;
+  border-radius: 26px;
+  background: #FFFFFF;
+  overflow: hidden;
+  color: #181C21;
+}
+
+.xt-phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 108px;
+  height: 20px;
+  border-bottom-left-radius: 13px;
+  border-bottom-right-radius: 13px;
+  background: #14171E;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.xt-phone-notch::before {
+  content: "";
+  width: 34px;
+  height: 3.5px;
+  border-radius: 9999px;
+  background: #2C3340;
+}
+
+.xt-phone-notch::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #1E3A8A;
+}
+
+.xt-phone-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.xt-phone-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.xt-phone-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  transition: width 220ms ease, background-color 180ms ease;
+}
+
+.xt-phone-dot:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.xt-phone-dot.is-active {
+  width: 22px;
+  background: #FFFFFF;
+}
+
+.xt-store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: #090C12;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  text-decoration: none;
+  transition: filter 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.xt-store-badge:hover {
+  background: #171D28;
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
 /* Hide all Noel decorations cleanly when toggled off */
 .xt-noel-off .xt-noel-lights,
 .xt-noel-off .xt-noel-hat,
@@ -1293,9 +1471,218 @@ textarea:focus-visible,
   visibility: hidden;
 }
 
+/* ==========================================================================
+   Universal Tactile Motion & Micro-Interaction System (Web, Mobile, Staff, Admin)
+   ========================================================================== */
+
+/* Top slim navigation progress bar */
+#xt-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 140;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--xt-primary) 0%, var(--xt-secondary) 55%, var(--xt-accent) 100%);
+  box-shadow: 0 1px 10px rgba(0, 74, 198, 0.45);
+  transition: transform 320ms var(--xt-ease-smooth), opacity 220ms ease;
+}
+
+#xt-nav-progress.is-running {
+  opacity: 1;
+  transform: scaleX(0.76);
+}
+
+#xt-nav-progress.is-done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 180ms var(--xt-ease-smooth), opacity 220ms ease 120ms;
+}
+
+/* Smooth page enter & navigation fade */
+main,
+.tv2-shell,
+.admin-workspace > main#app {
+  animation: xt-view-enter 320ms var(--xt-ease-smooth) both;
+}
+
+body.xt-navigating main,
+body.xt-navigating .tv2-shell,
+body.xt-navigating .admin-workspace > main#app {
+  opacity: 0.62;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+@keyframes xt-view-enter {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.xt-panel-enter {
+  animation: xt-panel-enter 280ms var(--xt-ease-smooth) both;
+}
+
+@keyframes xt-panel-enter {
+  0% { opacity: 0; transform: translateY(8px) scale(0.992); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Tactile button, link, chip, and interactive control response */
+button,
+[role="button"],
+.tv2-button,
+a[data-component-type="button"],
+a.bg-light-primary,
+aside nav a,
+header nav a {
+  transition:
+    transform 150ms var(--xt-ease-smooth),
+    background-color 180ms var(--xt-ease-smooth),
+    border-color 180ms var(--xt-ease-smooth),
+    color 180ms var(--xt-ease-smooth),
+    box-shadow 200ms var(--xt-ease-smooth),
+    opacity 180ms ease;
+}
+
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active,
+.tv2-button:not([aria-disabled="true"]):active,
+a[data-component-type="button"]:active,
+a.bg-light-primary:active,
+.xt-wallet-card:active {
+  transform: scale(0.965);
+}
+
+button.bg-light-primary:not(:disabled):hover,
+a.bg-light-primary:hover,
+button[data-component-variant="primary"]:not(:disabled):hover,
+a[data-component-variant="primary"]:hover {
+  box-shadow: 0 6px 18px rgba(0, 74, 198, 0.24);
+  transform: translateY(-1px);
+}
+
+button.bg-light-primary:not(:disabled):active,
+a.bg-light-primary:active,
+button[data-component-variant="primary"]:not(:disabled):active,
+a[data-component-variant="primary"]:active {
+  transform: translateY(0) scale(0.965);
+  box-shadow: 0 2px 6px rgba(0, 74, 198, 0.18);
+}
+
+/* Sidebar nav tactile nudge */
+aside nav a:hover {
+  transform: translateX(2px);
+}
+
+/* Pointerdown tactile ripple */
+.xt-ripple-host {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+
+.xt-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  animation: xt-ripple-wave 520ms var(--xt-ease-smooth) forwards;
+}
+
+@keyframes xt-ripple-wave {
+  0% { transform: scale(0); opacity: 0.26; }
+  70% { opacity: 0.12; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Button loading state (inline spinner so fast clicks feel unmistakably active) */
+.xt-btn-loading {
+  position: relative;
+  pointer-events: none !important;
+  opacity: 0.92 !important;
+}
+
+.xt-btn-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: xt-spin 640ms linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes xt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Value / counter change pop (totals, seat counts, stock, diff badges) */
+.xt-value-pop {
+  animation: xt-value-pop 340ms var(--xt-ease-spring);
+}
+
+@keyframes xt-value-pop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.1); color: var(--xt-primary); }
+  100% { transform: scale(1); }
+}
+
+/* Notice / alert entrance & error shake */
+#staff-notice:not(:empty),
+#xt-login-error:not([hidden]),
+.xt-notice-enter {
+  animation: xt-notice-in 260ms var(--xt-ease-smooth) both;
+}
+
+@keyframes xt-notice-in {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.xt-shake {
+  animation: otp-shake 320ms ease-in-out !important;
+}
+
+/* Wallet card spring selection */
+.xt-wallet-card {
+  transition: transform 160ms var(--xt-ease-smooth), border-color 180ms ease, background-color 180ms ease, box-shadow 200ms ease;
+}
+
+.xt-wallet-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 74, 198, 0.1);
+}
+
+.xt-wallet-card.is-selected {
+  animation: xt-seat-pop 280ms var(--xt-ease-spring);
+}
+
+@keyframes xt-seat-pop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Form inputs smooth focus halo */
+input,
+select,
+textarea {
+  transition: border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
+}
+
 /* Respect user reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  #xt-snow {
+  #xt-snow,
+  #xt-nav-progress {
     display: none !important;
   }
   .xt-noel-bulb,
@@ -1303,11 +1690,7 @@ textarea:focus-visible,
   .xt-noel-mascot-arm {
     animation: none !important;
   }
-  [hidden] {
-  display: none !important;
-}
-
-html {
+  html {
     scroll-behavior: auto;
   }
   *,

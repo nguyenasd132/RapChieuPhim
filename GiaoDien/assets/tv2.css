@@ -92,9 +92,17 @@
   color: var(--white);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 100ms ease-out, color 100ms ease-out;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 200ms ease;
 }
-.tv2-shell button:hover:not(:disabled), .tv2-button:hover { background: var(--primary-hover); }
+.tv2-shell button:hover:not(:disabled), .tv2-button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 74, 198, 0.22);
+}
+.tv2-shell button:active:not(:disabled), .tv2-button:active {
+  transform: translateY(0) scale(0.965);
+  box-shadow: 0 2px 6px rgba(0, 74, 198, 0.16);
+}
 .tv2-shell .secondary, .tv2-shell .danger, .tv2-button.secondary, .tv2-button.danger { background: var(--white); border-color: var(--line); color: var(--primary); }
 .tv2-shell .danger, .tv2-button.danger { color: var(--error); border-color: #f2b8b5; }
 .tv2-shell .secondary:hover:not(:disabled), .tv2-button.secondary:hover:not(:disabled) { background: var(--surface-low); border-color: var(--primary); }
@@ -166,12 +174,30 @@
   margin: auto;
   padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--white);
   color: var(--ink);
+  box-shadow: 0 24px 56px rgba(11, 14, 20, 0.28);
   overflow: auto;
 }
-.tv2-dialog::backdrop { background: #101419aa; }
+.tv2-dialog[open] {
+  animation: tv2-dialog-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.tv2-dialog::backdrop {
+  background: rgba(16, 20, 25, 0.62);
+  backdrop-filter: blur(4px);
+}
+.tv2-dialog[open]::backdrop {
+  animation: tv2-fade-in 220ms ease both;
+}
+@keyframes tv2-dialog-in {
+  0% { opacity: 0; transform: translateY(12px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tv2-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .tv2-split, .tv2-signin { display: grid; gap: 24px; align-items: start; min-width: 0; }
 .tv2-signin { max-width: 930px; width: 100%; margin-inline: auto; }
 .tv2-signin-art {
@@ -243,12 +269,16 @@
   font: 500 12px/16px var(--mono);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: transform 100ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
+}
+.tv2-seat:active:not(:has(:disabled)) {
+  transform: scale(0.9);
 }
 .tv2-seat:hover:not(:has(:disabled)):not(:has(:checked)) {
   border-color: var(--primary);
   background: #dfe1f4;
-  transform: scale(1.05);
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 4px 10px rgba(0, 74, 198, 0.14);
 }
 .tv2-seat[data-seat-type=VIP] {
   background: #dfe1f4;
@@ -272,7 +302,8 @@
   background: #004ac6;
   color: #ffffff;
   border-color: #004ac6;
-  box-shadow: 0 2px 8px rgba(0, 74, 198, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 74, 198, 0.34);
+  animation: xt-seat-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .tv2-seat:has(:disabled) {
   background: #d7dae2;
@@ -318,6 +349,16 @@
   color: #004ac6;
   font: 600 12px/16px var(--mono);
   font-variant-numeric: tabular-nums;
+  animation: xt-seat-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.tv2-notice:not([hidden]) {
+  animation: xt-notice-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tv2-stitch-ticket {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 180ms ease;
+}
+.tv2-stitch-ticket:hover {
+  transform: translateY(-2px);
 }
 .tv2-seat-pill--error { background: #ffdad6; color: #93000a; }
 .tv2-seat-empty { color: var(--muted); font: 400 14px/20px var(--body-font); }

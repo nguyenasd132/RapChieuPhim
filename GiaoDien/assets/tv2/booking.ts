@@ -65,6 +65,8 @@ namespace TV2Client {
       const selected = currentSeats.filter(seat => checked.has(seat.id));
       value('#total-price,#m-total-price', money(selected.reduce((sum, seat) => sum + Number(seat.price), 0)));
       value('#seat-count', (selected.length > 0 && selected.length < 10 ? '0' : '') + selected.length + ' ghế');
+      const ui = (window as any).XiTrumUI;
+      document.querySelectorAll<HTMLElement>('#total-price,#m-total-price,#seat-count').forEach(el => ui?.pulse?.(el));
       value(
         '#m-seat-summary',
         selected.length > 8
@@ -167,6 +169,7 @@ namespace TV2Client {
           }
         }
         seatPanel.disabled = false;
+        (window as any).XiTrumUI?.enter?.(seatPanel);
         updateSelection();
         if (!seats.some(seat => seat.available)) message(ctx, 'Suất này đã hết ghế trống.', true);
       } catch (err) {
@@ -182,7 +185,9 @@ namespace TV2Client {
       if (!screening || reserve.getAttribute('aria-disabled') === 'true') return;
       const checked = new Set(selectedIds());
       sessionStorage.setItem(draftKey, JSON.stringify({ screening, seats: currentSeats.filter(seat => checked.has(seat.id)) }));
-      location.assign('combo.html');
+      const ui = (window as any).XiTrumUI;
+      if (ui?.navigate) ui.navigate('combo.html');
+      else location.assign('combo.html');
     });
     await loadSeats();
   }
@@ -218,6 +223,8 @@ namespace TV2Client {
       const lines = selected().map(line => ({ ...line, product: catalog.find(p => p.id === line.id)! }));
       const total = lines.reduce((sum, line) => sum + line.quantity * line.product.price, 0);
       value('#grand-total,#m-grand-total', money(fare + total));
+      const ui = (window as any).XiTrumUI;
+      document.querySelectorAll<HTMLElement>('#grand-total,#m-grand-total').forEach(el => ui?.pulse?.(el));
       value('#m-snack-summary', 'Tạm tính · ' + seats.length + ' ghế' + (lines.length ? ' · ' + lines.reduce((n, line) => n + line.quantity, 0) + ' món' : ''));
       const summary = ctx.root.querySelector('#snack-summary-list');
       if (summary) {
@@ -245,16 +252,21 @@ namespace TV2Client {
         return;
       }
       setAvailable(button, false);
+      const ui = (window as any).XiTrumUI;
       try {
-        const order = await api<{ id: string }>('/orders', {
+        const runCreate = () => api<{ id: string }>('/orders', {
           screening: screening.id,
           seats: seats.map(seat => seat.id),
           products: selected(),
           promo: promo.value.trim().toUpperCase(),
           mobile: ctx.mobile
         });
+        const order = ui?.withButtonFeedback
+          ? await ui.withButtonFeedback(button, runCreate, { minDelay: 320, loadingText: 'Đang giữ ghế...' })
+          : await runCreate();
         sessionStorage.removeItem(draftKey);
-        location.assign('thanh-toan.html?order=' + encodeURIComponent(order.id));
+        if (ui?.navigate) ui.navigate('thanh-toan.html?order=' + encodeURIComponent(order.id));
+        else location.assign('thanh-toan.html?order=' + encodeURIComponent(order.id));
       } catch (error) {
         message(ctx, (error as Error).message, true);
         setAvailable(button, true);

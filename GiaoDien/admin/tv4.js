@@ -68,6 +68,12 @@
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  const runFeedback = (button, fn, opts) => {
+    const helper = window.XiTrumUI?.withButtonFeedback;
+    if (typeof helper === 'function' && button) return helper(button, fn, opts);
+    return fn();
+  };
+
   function setNotice(text, tone = 'info') {
     const el = root.querySelector('#notice');
     if (!el) return;
@@ -78,20 +84,34 @@
     }
     el.innerHTML = `<span>${esc(text)}</span><button type="button" aria-label="Đóng thông báo" class="admin-btn-xs" style="min-height:26px;padding:0 8px">✕</button>`;
     el.querySelector('button').onclick = () => { el.textContent = ''; el.className = 'admin-notice'; };
-    if (tone === 'error') el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (tone === 'error') {
+      window.XiTrumUI?.shake?.(el);
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      window.XiTrumUI?.enter?.(el);
+    }
   }
 
   const openConfirmModal = (title, message, opts = {}) => new Promise(resolve => {
     const wrap = document.createElement('div');
     wrap.className = 'admin-modal-backdrop';
     wrap.innerHTML = `<div class="admin-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="admin-modal__head"><h3>${esc(title)}</h3><button type="button" class="admin-modal__close" data-cancel aria-label="Đóng"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="admin-modal__body"><p>${esc(message)}</p></div><div class="admin-modal__foot"><button type="button" class="admin-btn-ghost" data-cancel>Hủy</button><button type="button" class="${opts.danger ? 'admin-btn-danger' : 'admin-btn-primary'}" data-ok>${esc(opts.confirmLabel || 'Xác nhận')}</button></div></div>`;
-    const finish = val => { document.removeEventListener('keydown', onKey); wrap.remove(); resolve(val); };
+    let closed = false;
+    const finish = val => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      wrap.classList.remove('is-open');
+      wrap.classList.add('is-closing');
+      window.setTimeout(() => { wrap.remove(); resolve(val); }, 165);
+    };
     const onKey = ev => { if (ev.key === 'Escape') finish(false); };
     document.addEventListener('keydown', onKey);
     wrap.addEventListener('click', ev => { if (ev.target === wrap) finish(false); });
     wrap.querySelectorAll('[data-cancel]').forEach(b => b.addEventListener('click', () => finish(false)));
     wrap.querySelector('[data-ok]').addEventListener('click', () => finish(true));
     document.body.appendChild(wrap);
+    window.requestAnimationFrame(() => wrap.classList.add('is-open'));
     wrap.querySelector('[data-ok]').focus();
   });
 
@@ -104,13 +124,22 @@
     ).join('');
     wrap.innerHTML = `<form class="admin-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="admin-modal__head"><h3>${esc(title)}</h3><button type="button" class="admin-modal__close" data-cancel aria-label="Đóng"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="admin-modal__body">${fieldsHtml}</div><div class="admin-modal__foot"><button type="button" class="admin-btn-ghost" data-cancel>Hủy</button><button type="submit" class="admin-btn-primary">Lưu thay đổi</button></div></form>`;
     const form = wrap.querySelector('form');
-    const finish = val => { document.removeEventListener('keydown', onKey); wrap.remove(); resolve(val); };
+    let closed = false;
+    const finish = val => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      wrap.classList.remove('is-open');
+      wrap.classList.add('is-closing');
+      window.setTimeout(() => { wrap.remove(); resolve(val); }, 165);
+    };
     const onKey = ev => { if (ev.key === 'Escape') finish(null); };
     document.addEventListener('keydown', onKey);
     wrap.addEventListener('click', ev => { if (ev.target === wrap) finish(null); });
     wrap.querySelectorAll('[data-cancel]').forEach(b => b.addEventListener('click', () => finish(null)));
     form.addEventListener('submit', ev => { ev.preventDefault(); finish(Object.fromEntries(new FormData(form).entries())); });
     document.body.appendChild(wrap);
+    window.requestAnimationFrame(() => wrap.classList.add('is-open'));
     form.querySelector('input,select')?.focus();
   });
 
@@ -642,7 +671,12 @@
     };
     target.querySelectorAll('[data-queue-tab]').forEach(tab => {
       tab.classList.toggle('is-active', tab.dataset.queueTab === mode);
-      tab.onclick = () => { mode = tab.dataset.queueTab; target.querySelectorAll('[data-queue-tab]').forEach(b => b.classList.toggle('is-active', b === tab)); apply(); };
+      tab.onclick = () => {
+        mode = tab.dataset.queueTab;
+        target.querySelectorAll('[data-queue-tab]').forEach(b => b.classList.toggle('is-active', b === tab));
+        apply();
+        target.querySelectorAll('[data-queue-section]:not([hidden])').forEach(s => window.XiTrumUI?.enter?.(s));
+      };
     });
     target.querySelector('#queue-search').oninput = apply;
     apply();
@@ -652,6 +686,7 @@
     target.querySelectorAll('[data-open-compose]').forEach(button => button.onclick = () => {
       const panel = target.querySelector(`[data-compose="${button.dataset.id}"]`);
       panel.hidden = false;
+      window.XiTrumUI?.enter?.(panel);
       panel.querySelector('textarea').focus();
       panel.querySelectorAll('[data-submit-compose]').forEach(b => b.hidden = (button.dataset.openCompose === 'reply' ? b.dataset.action !== 'reply' : b.dataset.action !== 'reject'));
     });
@@ -659,15 +694,15 @@
     target.querySelectorAll('[data-demo-refund]').forEach(button => button.onclick = async () => {
       const id = button.dataset.demoRefund;
       if (!(await openConfirmModal('Xác nhận hoàn tiền', 'Thực hiện hoàn tiền (mô phỏng cổng thanh toán) cho khoản hoàn này?', { confirmLabel: 'Hoàn tiền ngay' }))) return;
-      button.disabled = true;
       try {
-        await api('/manager/demo-refund', { method: 'POST', body: JSON.stringify({ refund: id }) });
+        await runFeedback(button, async () => {
+          await api('/manager/demo-refund', { method: 'POST', body: JSON.stringify({ refund: id }) });
+          await loadComplaints(target);
+        }, { minDelay: 320, loadingText: 'Đang hoàn...' });
         setNotice('Đã hoàn tất khoản hoàn tiền.', 'success');
         window.XiTrumUI?.toast?.('Đã hoàn tất hoàn tiền.', 'success');
-        await loadComplaints(target);
       } catch (e) {
         setNotice(e.message, 'error');
-        button.disabled = false;
       }
     });
     target.querySelectorAll('[data-decision],[data-submit-compose]').forEach(button => button.onclick = async () => {
@@ -678,13 +713,15 @@
       const action = approve ? 'Duyệt yêu cầu này? Khoản hoàn có thể được xử lý theo quyết định này.' : kind === 'complaint' ? 'Từ chối khiếu nại này?' : 'Từ chối yêu cầu và khoản hoàn liên quan?';
       if (!(await openConfirmModal('Xác nhận xử lý', action, { danger: !approve, confirmLabel: approve ? 'Duyệt ngay' : 'Xác nhận từ chối' }))) return;
       try {
-        await api(kind === 'complaint' ? '/manager/complaints' : '/manager/requests', {
-          method: 'POST',
-          body: JSON.stringify(kind === 'complaint' ? { complaint: id, approve: button.dataset.action === 'reply', reply: text } : { request: id, approve, note: text })
-        });
+        await runFeedback(button, async () => {
+          await api(kind === 'complaint' ? '/manager/complaints' : '/manager/requests', {
+            method: 'POST',
+            body: JSON.stringify(kind === 'complaint' ? { complaint: id, approve: button.dataset.action === 'reply', reply: text } : { request: id, approve, note: text })
+          });
+          await loadComplaints(target);
+        }, { minDelay: 280 });
         setNotice('Đã ghi nhận quyết định xử lý.', 'success');
         window.XiTrumUI?.toast?.('Đã cập nhật trạng thái xử lý.', 'success');
-        await loadComplaints(target);
       } catch (e) {
         setNotice(e.message, 'error');
       }
@@ -1245,6 +1282,7 @@
         target.innerHTML = box('Báo cáo doanh thu', `<form id="report" class="admin-revenue-form"><label>Từ ngày<input type="text" name="from" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" value="${displayVietnamDate(month)}" required></label><label>Đến ngày<input type="text" name="to" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" value="${displayVietnamDate(today)}" required></label><label>Lọc theo phim<select name="movie">${movieOpts}</select></label><label>Định dạng chiếu<select name="format">${formatOpts}</select></label><button class="admin-btn-primary">Xem báo cáo</button><span id="date-format-hint" class="admin-date-hint">Nhập ngày theo định dạng DD/MM/YYYY, có thể lọc nhanh theo phim hoặc định dạng.</span></form><div id="report-result" class="mt-4"></div>`);
         target.querySelector('#report').onsubmit = async ev => {
           ev.preventDefault();
+          const submitBtn = ev.currentTarget.querySelector('button[type="submit"], button:not([type])');
           const f = new FormData(ev.currentTarget), q = new URLSearchParams();
           const from = parseVietnamDate(String(f.get('from') || '')), to = parseVietnamDate(String(f.get('to') || ''));
           if (!from || !to) { setNotice('Ngày cần theo định dạng DD/MM/YYYY.', 'error'); return; }
@@ -1252,10 +1290,16 @@
           q.set('from', from); q.set('to', to);
           for (const k of ['movie', 'format']) if (f.get(k)) q.set(k, f.get(k));
           try {
-            const r = await api('/manager/revenue?' + q);
+            const { r, daily } = await runFeedback(submitBtn, async () => {
+              const res = await api('/manager/revenue?' + q);
+              const d = await loadDailyTrend(res, from, to);
+              return { r: res, daily: d };
+            }, { minDelay: 240, loadingText: 'Đang tải...' });
             const rows = r.rows || [];
             const totals = rows.reduce((a, x) => ({ tickets: a.tickets + Number(x.ve_ban || 0), refund: a.refund + Number(x.hoan_tien || 0), net: a.net + Number(x.dt_thuan || 0) }), { tickets: 0, refund: 0, net: 0 });
-            target.querySelector('#report-result').innerHTML = `<div class="admin-kpi-grid admin-kpi-grid--revenue"><article><span>Tổng vé</span><b>${number(totals.tickets)}</b></article><article><span>Tỷ lệ lấp đầy TB</span><b>${rows.length ? number(Math.round(rows.reduce((a, x) => a + Number(x.ty_le_lap_day || 0), 0) / rows.length * 10) / 10) : '0'}%</b></article><article><span>Tổng hoàn tiền</span><b>${money(totals.refund)}</b></article><article><span>Doanh thu thuần</span><b>${money(totals.net)}</b></article></div>${revenueCharts(rows, await loadDailyTrend(r, from, to))}<div class="admin-revenue-result">${table(rows, null, true)}</div>`;
+            const resultEl = target.querySelector('#report-result');
+            resultEl.innerHTML = `<div class="admin-kpi-grid admin-kpi-grid--revenue"><article><span>Tổng vé</span><b>${number(totals.tickets)}</b></article><article><span>Tỷ lệ lấp đầy TB</span><b>${rows.length ? number(Math.round(rows.reduce((a, x) => a + Number(x.ty_le_lap_day || 0), 0) / rows.length * 10) / 10) : '0'}%</b></article><article><span>Tổng hoàn tiền</span><b>${money(totals.refund)}</b></article><article><span>Doanh thu thuần</span><b>${money(totals.net)}</b></article></div>${revenueCharts(rows, daily)}<div class="admin-revenue-result">${table(rows, null, true)}</div>`;
+            window.XiTrumUI?.enter?.(resultEl);
             const toolbar = target.querySelector('.admin-table-controls');
             if (toolbar) {
               const exp = document.createElement('button'); exp.type = 'button'; exp.id = 'export-csv'; exp.textContent = 'Xuất CSV'; exp.onclick = () => exportCSV(rows); toolbar.append(exp);
@@ -1482,8 +1526,14 @@
         const tableWrap = target.querySelector('#rooms-table-view');
         const syncRoomsView = mode => {
           roomsViewMode = mode;
-          if (cardsWrap) cardsWrap.hidden = mode !== 'cards';
-          if (tableWrap) tableWrap.hidden = mode !== 'table';
+          if (cardsWrap) {
+            cardsWrap.hidden = mode !== 'cards';
+            if (mode === 'cards') window.XiTrumUI?.enter?.(cardsWrap);
+          }
+          if (tableWrap) {
+            tableWrap.hidden = mode !== 'table';
+            if (mode === 'table') window.XiTrumUI?.enter?.(tableWrap);
+          }
         };
         target.querySelectorAll('[data-rooms-view]').forEach(btn => btn.onclick = () => syncRoomsView(btn.dataset.roomsView));
         const filterRoomCards = () => {
@@ -1506,11 +1556,14 @@
         const setSchedView = mode => {
           host.hidden = mode !== 'board';
           if (tblWrap) tblWrap.hidden = mode !== 'table';
+          if (mode === 'board') window.XiTrumUI?.enter?.(host);
+          else if (tblWrap) window.XiTrumUI?.enter?.(tblWrap);
         };
         target.querySelectorAll('[data-sched-view]').forEach(btn => btn.onclick = () => setSchedView(btn.dataset.schedView));
         host.querySelectorAll('[data-sched-day]').forEach(btn => btn.onclick = () => {
           selectedScheduleDay = btn.dataset.schedDay;
           host.innerHTML = timeline(rows);
+          window.XiTrumUI?.enter?.(host);
           bindScheduleBoard();
           bindEditButtons();
           bindCancelScreeningButtons();
@@ -1518,6 +1571,7 @@
         host.querySelector('[data-sched-room]')?.addEventListener('change', ev => {
           selectedScheduleRoom = ev.target.value;
           host.innerHTML = timeline(rows);
+          window.XiTrumUI?.enter?.(host);
           bindScheduleBoard();
           bindEditButtons();
           bindCancelScreeningButtons();
@@ -1626,11 +1680,14 @@
               setNotice('Thời gian kết thúc khuyến mãi phải sau thời gian bắt đầu.', 'error'); return;
             }
           }
+          const submitBtn = create.querySelector('button[type="submit"], button:not([type])');
           try {
-            await api('/manager/admin/' + tab, { method: 'POST', body: JSON.stringify(data) });
+            await runFeedback(submitBtn, async () => {
+              await api('/manager/admin/' + tab, { method: 'POST', body: JSON.stringify(data) });
+              await load(tab);
+            }, { minDelay: 280, loadingText: 'Đang lưu...' });
             setNotice(tab === 'rooms' && data.auto_seats ? 'Đã thêm phòng chiếu và khởi tạo sẵn sơ đồ ghế.' : 'Đã thêm dữ liệu mới thành công.', 'success');
             window.XiTrumUI?.toast?.('Đã lưu dữ liệu mới.', 'success');
-            await load(tab);
           } catch (e) { setNotice(e.message, 'error'); }
         };
       }
@@ -1643,13 +1700,15 @@
         if (['BI_KHOA', 'CLOSED', 'NGUNG_CHIEU', 'KET_THUC'].includes(select?.value) && !(await openConfirmModal('Xác nhận đổi trạng thái', `Chuyển trạng thái sang “${enumLabels[select.value]}”?`, { danger: true, confirmLabel: 'Xác nhận' }))) return;
         if (role && role.value !== row?.role && !(await openConfirmModal('Xác nhận đổi phân quyền', `Đổi quyền tài khoản này thành “${enumLabels[role.value]}”?`, { confirmLabel: 'Đổi quyền' }))) return;
         try {
-          await api('/manager/admin/' + b.dataset.save, {
-            method: 'PATCH',
-            body: JSON.stringify({ id: b.dataset.id, status: select?.value || row?.status, ...(role ? { role: role.value } : {}) })
-          });
+          await runFeedback(b, async () => {
+            await api('/manager/admin/' + b.dataset.save, {
+              method: 'PATCH',
+              body: JSON.stringify({ id: b.dataset.id, status: select?.value || row?.status, ...(role ? { role: role.value } : {}) })
+            });
+            await load(tab);
+          }, { minDelay: 260 });
           setNotice('Đã lưu thay đổi.', 'success');
           window.XiTrumUI?.toast?.('Đã lưu thay đổi.', 'success');
-          await load(tab);
         } catch (e) { setNotice(e.message, 'error'); }
       });
 
@@ -1748,10 +1807,12 @@
           ]);
           if (!vals) return;
           try {
-            await api('/manager/admin/screenings', { method: 'DELETE', body: JSON.stringify({ id: sid, reason: vals.reason }) });
+            await runFeedback(b, async () => {
+              await api('/manager/admin/screenings', { method: 'DELETE', body: JSON.stringify({ id: sid, reason: vals.reason }) });
+              await load(tab);
+            }, { minDelay: 280 });
             setNotice(`Đã hủy suất chiếu #${sid} và tạo yêu cầu hoàn tiền cho các vé đã thanh toán (nếu có).`, 'success');
             window.XiTrumUI?.toast?.(`Đã hủy suất chiếu #${sid}.`, 'success');
-            await load(tab);
           } catch (e) { setNotice(e.message, 'error'); }
         });
       };
@@ -1761,9 +1822,12 @@
       target.querySelectorAll('[data-delete-movie]').forEach(b => b.onclick = async () => {
         if (!(await openConfirmModal('Ẩn phim khỏi danh mục', 'Ẩn phim này khỏi danh mục? Suất chiếu tương lai sẽ chặn thao tác này.', { danger: true, confirmLabel: 'Ẩn phim' }))) return;
         try {
-          await api('/manager/admin/movies', { method: 'DELETE', body: JSON.stringify({ id: b.dataset.deleteMovie }) });
+          await runFeedback(b, async () => {
+            await api('/manager/admin/movies', { method: 'DELETE', body: JSON.stringify({ id: b.dataset.deleteMovie }) });
+            await load(tab);
+          }, { minDelay: 260 });
           setNotice('Đã ẩn phim khỏi danh mục.', 'success');
-          await load(tab);
+          window.XiTrumUI?.toast?.('Đã ẩn phim khỏi danh mục.', 'success');
         } catch (e) { setNotice(e.message, 'error'); }
       });
     } catch (e) {
@@ -1781,15 +1845,16 @@
     root.querySelector('#login').onsubmit = async ev => {
       ev.preventDefault();
       const form = ev.currentTarget, button = form.querySelector('button'), f = new FormData(form);
-      button.disabled = true;
       try {
-        await api('/login', { method: 'POST', body: JSON.stringify({ email: f.get('email'), password: f.get('password') }) });
-        location.reload();
+        await runFeedback(button, () => api('/login', { method: 'POST', body: JSON.stringify({ email: f.get('email'), password: f.get('password') }) }), { minDelay: 320, loadingText: 'Đang đăng nhập...' });
+        window.XiTrumUI?.toast?.('Đăng nhập quản trị thành công!', 'success');
+        window.XiTrumUI?.startProgress?.();
+        window.setTimeout(() => location.reload(), 180);
       } catch (err) {
         const n = root.querySelector('#notice');
         n.className = 'admin-notice is-error';
         n.textContent = err.message;
-        button.disabled = false;
+        window.XiTrumUI?.shake?.(n);
       }
     };
   }
@@ -1801,7 +1866,11 @@
       if (s.role !== 'QUAN_LY_RAP') throw Error('Đăng nhập bằng tài khoản quản lý rạp để dùng cổng quản trị.');
       shell.querySelector('#topbar-actions').innerHTML = `<span class="admin-user">${esc(s.name)}</span><a class="admin-btn-xs admin-hide-xs" href="../web/trang-chu.html">Trang khách</a><button id="logout" class="admin-btn-xs">Đăng xuất</button>`;
       root.innerHTML = `<div id="notice" role="status" class="admin-notice"></div><div id="content"></div>`;
-      shell.querySelector('#logout')?.addEventListener('click', async () => { await api('/logout', { method: 'POST', body: '{}' }); location.reload(); });
+      const logoutBtn = shell.querySelector('#logout');
+      logoutBtn?.addEventListener('click', async () => {
+        await runFeedback(logoutBtn, () => api('/logout', { method: 'POST', body: '{}' }), { minDelay: 220, loadingText: 'Đang thoát...' });
+        location.reload();
+      });
       root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => load(b.dataset.tab));
       const initialTab = new URLSearchParams(location.search).get('tab') || ({
         'phim.html': 'movies',

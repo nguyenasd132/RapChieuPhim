@@ -74,6 +74,11 @@ namespace TV2Client {
     box.textContent = text;
     box.hidden = !text;
     box.dataset.error = String(error);
+    const ui = (window as any).XiTrumUI;
+    if (text) {
+      if (error) ui?.shake?.(box);
+      else ui?.enter?.(box);
+    }
   }
 
   export function action(ctx: Context, form: HTMLFormElement, handle: (data: FormData) => Promise<void>) {
@@ -82,13 +87,20 @@ namespace TV2Client {
       const button = (event as SubmitEvent).submitter as HTMLButtonElement | null;
       const data = new FormData(form);
       if (button?.name) data.set(button.name, button.value);
-      if (button) button.disabled = true;
+      const ui = (window as any).XiTrumUI;
       try {
-        await handle(data);
+        if (ui?.withButtonFeedback && button) {
+          await ui.withButtonFeedback(button, () => handle(data), { minDelay: 240 });
+        } else {
+          if (button) button.disabled = true;
+          try {
+            await handle(data);
+          } finally {
+            if (button) button.disabled = false;
+          }
+        }
       } catch (err) {
         message(ctx, (err as Error).message, true);
-      } finally {
-        if (button) button.disabled = false;
       }
     });
   }

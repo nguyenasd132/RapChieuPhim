@@ -57,6 +57,7 @@
         panel.hidden = !isActive;
         panel.classList.toggle('hidden', !isActive);
         panel.classList.toggle('flex', isActive);
+        if (isActive) triggerEnter(panel);
       });
 
       buttons.forEach(function (btn) {
@@ -119,6 +120,179 @@
     return backdropEl;
   }
 
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function triggerEnter(el) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove('xt-panel-enter');
+    void el.offsetWidth;
+    el.classList.add('xt-panel-enter');
+  }
+
+  function pulseElement(el) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove('xt-value-pop');
+    void el.offsetWidth;
+    el.classList.add('xt-value-pop');
+  }
+
+  function shakeElement(el) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove('xt-shake');
+    void el.offsetWidth;
+    el.classList.add('xt-shake');
+  }
+
+  var navProgressEl = null;
+  function ensureNavProgress() {
+    if (navProgressEl && document.body.contains(navProgressEl)) return navProgressEl;
+    navProgressEl = document.getElementById('xt-nav-progress');
+    if (!navProgressEl) {
+      navProgressEl = document.createElement('div');
+      navProgressEl.id = 'xt-nav-progress';
+      navProgressEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(navProgressEl);
+    }
+    return navProgressEl;
+  }
+
+  function startNavProgress() {
+    if (prefersReducedMotion()) return;
+    var bar = ensureNavProgress();
+    bar.classList.remove('is-done');
+    bar.classList.remove('is-running');
+    void bar.offsetWidth;
+    bar.classList.add('is-running');
+  }
+
+  function doneNavProgress() {
+    if (!navProgressEl) return;
+    navProgressEl.classList.remove('is-running');
+    navProgressEl.classList.add('is-done');
+  }
+
+  function smoothNavigate(url) {
+    if (!url) return;
+    if (prefersReducedMotion()) {
+      window.location.assign(url);
+      return;
+    }
+    startNavProgress();
+    document.body.classList.add('xt-navigating');
+    window.setTimeout(function () {
+      window.location.assign(url);
+    }, 150);
+  }
+
+  function withButtonFeedback(button, asyncFn, opts) {
+    var options = opts || {};
+    var minDelay = prefersReducedMotion() ? 0 : (options.minDelay != null ? options.minDelay : 240);
+    var loadingText = options.loadingText || '';
+    var startTs = Date.now();
+    var spinner = null;
+    var originalHtml = null;
+    var hadDisabled = button ? Boolean(button.disabled) : false;
+
+    if (button) {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.classList.add('xt-btn-loading');
+      if (loadingText) {
+        originalHtml = button.innerHTML;
+        button.innerHTML = '<span class="xt-btn-spinner" aria-hidden="true"></span><span>' + escapeHtml(loadingText) + '</span>';
+      } else {
+        spinner = document.createElement('span');
+        spinner.className = 'xt-btn-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        button.insertBefore(spinner, button.firstChild);
+      }
+    }
+
+    return Promise.resolve()
+      .then(function () { return asyncFn(); })
+      .then(function (result) {
+        var remain = Math.max(0, minDelay - (Date.now() - startTs));
+        return new Promise(function (resolve) {
+          window.setTimeout(function () { resolve(result); }, remain);
+        });
+      })
+      .catch(function (err) {
+        var remain = Math.max(0, Math.min(minDelay, 160) - (Date.now() - startTs));
+        return new Promise(function (_, reject) {
+          window.setTimeout(function () { reject(err); }, remain);
+        });
+      })
+      .finally(function () {
+        if (!button) return;
+        button.classList.remove('xt-btn-loading');
+        button.removeAttribute('aria-busy');
+        if (originalHtml !== null) button.innerHTML = originalHtml;
+        else if (spinner && spinner.parentNode === button) spinner.remove();
+        button.disabled = hadDisabled;
+      });
+  }
+
+  function initMotionFeedback() {
+    if (window.__xtMotionInit) return;
+    window.__xtMotionInit = true;
+    ensureNavProgress();
+
+    // Pointerdown tactile ripple on interactive controls across all portals
+    document.addEventListener('pointerdown', function (ev) {
+      if (prefersReducedMotion()) return;
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      var target = ev.target && ev.target.closest
+        ? ev.target.closest('button:not(:disabled), [role="button"]:not([aria-disabled="true"]), .tv2-button, .admin-btn-primary, .admin-btn-danger, .admin-btn-ghost, .admin-btn-xs, .xt-wallet-card, .tv2-seat, .admin-seat-btn, .admin-action-card, .pos-showtime-btn, aside nav a, header nav a, a.bg-light-primary, a[data-component-type="button"]')
+        : null;
+      if (!target || target.hasAttribute('disabled') || target.getAttribute('aria-disabled') === 'true') return;
+
+      var rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var size = Math.max(rect.width, rect.height) * 0.9;
+      var ripple = document.createElement('span');
+      ripple.className = 'xt-ripple';
+      ripple.style.width = size + 'px';
+      ripple.style.height = size + 'px';
+      ripple.style.left = (ev.clientX - rect.left - size / 2) + 'px';
+      ripple.style.top = (ev.clientY - rect.top - size / 2) + 'px';
+
+      var computedPos = window.getComputedStyle(target).position;
+      if (computedPos === 'static') target.classList.add('xt-ripple-host');
+      else target.style.overflow = target.style.overflow || 'hidden';
+
+      target.appendChild(ripple);
+      window.setTimeout(function () {
+        ripple.remove();
+      }, 540);
+    }, { passive: true });
+
+    // Smooth top progress bar + gentle fade when clicking internal page links
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var link = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!link) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download')) return;
+      var rawHref = (link.getAttribute('href') || '').trim();
+      if (!rawHref || rawHref.charAt(0) === '#' || /^(javascript|mailto|tel|data):/i.test(rawHref)) return;
+      var resolved;
+      try { resolved = new URL(link.href, window.location.href); } catch (_) { return; }
+      if (resolved.origin !== window.location.origin) return;
+      if (resolved.pathname === window.location.pathname && resolved.search === window.location.search) return;
+
+      ev.preventDefault();
+      smoothNavigate(resolved.href);
+    });
+
+    // Reset transition classes if user returns via browser back/forward cache
+    window.addEventListener('pageshow', function () {
+      document.body.classList.remove('xt-navigating');
+      doneNavProgress();
+    });
+  }
+
   function toast(message, variant) {
     if (!toastRegion || !document.body.contains(toastRegion)) {
       toastRegion = document.createElement('div');
@@ -126,18 +300,31 @@
       toastRegion.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastRegion);
     }
+    var kind = variant || 'info';
     var text = String(message || '');
     var existing = Array.prototype.slice.call(toastRegion.children).find(function (el) {
-      return el.textContent === text;
+      return el.getAttribute('data-toast-msg') === text;
     });
     if (existing) existing.remove();
+
+    var iconName = kind === 'success' ? 'check_circle' : kind === 'error' ? 'error' : kind === 'warning' ? 'warning' : 'info';
     var item = document.createElement('div');
-    item.className = 'xt-toast xt-toast--' + (variant || 'info');
+    item.className = 'xt-toast xt-toast--' + kind;
     item.setAttribute('role', 'status');
-    item.textContent = text;
+    item.setAttribute('data-toast-msg', text);
+    item.innerHTML =
+      '<span class="material-symbols-outlined xt-toast__icon" aria-hidden="true">' + iconName + '</span>' +
+      '<span>' + escapeHtml(text) + '</span>';
     toastRegion.appendChild(item);
+
     window.setTimeout(function () {
-      item.remove();
+      if (!item.parentNode) return;
+      if (prefersReducedMotion()) {
+        item.remove();
+        return;
+      }
+      item.classList.add('xt-toast--leaving');
+      window.setTimeout(function () { item.remove(); }, 230);
     }, 3200);
   }
 
@@ -896,8 +1083,33 @@
         img.setAttribute('src', bannerUrl);
         img.setAttribute('alt', movie.title);
       });
+      var TRAILER_BY_SLUG = {
+        'bien-nien-su-hanh-tinh-cat': 'Way9Dexny3w',
+        'mua-dong-ha-noi-1946': 'qn1t_biQigc',
+        'khu-vuon-den-long': 'ByXuk9QqQkk',
+        'mat-ma-dem-mua': 'mqqft2x_Aa4',
+        'anh-trang-phuong-nam': '0pdqf4P9MB8',
+        'tieng-vong-dai-duong': 'd9MyW72ELq0'
+      };
+      function extractYouTubeId(rawUrl) {
+        if (!rawUrl) return '';
+        var m = String(rawUrl).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+      var ytId = extractYouTubeId(movie.trailerUrl) || TRAILER_BY_SLUG[movie.slug] || 'Way9Dexny3w';
+      var ytWatchUrl = 'https://www.youtube.com/watch?v=' + ytId;
+      var ytEmbedUrl = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0';
+      window.XiTrumCurrentTrailer = { id: ytId, watchUrl: ytWatchUrl, embedUrl: ytEmbedUrl, title: movie.title };
+
       var modalTitle = document.getElementById('trailer-modal-title');
-      if (modalTitle) modalTitle.textContent = 'Trailer: ' + movie.title + ' (HD 4K)';
+      if (modalTitle) modalTitle.textContent = 'Trailer: ' + movie.title + ' (YouTube HD)';
+      var mobileModalTitle = document.getElementById('m-trailer-title');
+      if (mobileModalTitle) mobileModalTitle.textContent = 'Trailer: ' + movie.title;
+      document.querySelectorAll('[data-detail-trailer-link]').forEach(function (a) {
+        a.setAttribute('href', ytWatchUrl);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      });
       document.querySelectorAll('[data-detail-book-cta]').forEach(function (a) {
         a.setAttribute('href', bookHref);
       });
@@ -1070,6 +1282,7 @@
   }
 
   async function performLogout(redirectHref) {
+    startNavProgress();
     try {
       await fetch('/api/tv2/logout', {
         method: 'POST',
@@ -1080,8 +1293,8 @@
     } catch (_) {}
     writeDemoUser(null);
     toast('Đã đăng xuất tài khoản.', 'info');
-    if (redirectHref) window.location.assign(redirectHref);
-    else window.location.reload();
+    if (redirectHref) smoothNavigate(redirectHref);
+    else window.setTimeout(function () { window.location.reload(); }, prefersReducedMotion() ? 0 : 220);
   }
 
   function initLoginForms() {
@@ -1103,6 +1316,7 @@
     function showLoginError(msg) {
       alertBox.textContent = msg || '';
       alertBox.hidden = !msg;
+      if (msg) shakeElement(alertBox);
     }
 
     var isMobilePage = window.location.pathname.replace(/\\/g, '/').toLowerCase().indexOf('/mobile/') !== -1;
@@ -1123,52 +1337,45 @@
         return;
       }
 
-      if (submitBtn) submitBtn.disabled = true;
       try {
-        var res = await fetch('/api/tv2/login', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, password: password })
-        });
-        var ct = res.headers.get('content-type') || '';
+        var redirectDest = await withButtonFeedback(submitBtn, async function () {
+          var res = await fetch('/api/tv2/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, password: password })
+          });
+          var ct = res.headers.get('content-type') || '';
 
-        if (ct.indexOf('application/json') !== -1 && res.status !== 404) {
-          var payload = await res.json().catch(function () { return {}; });
-          if (!res.ok) {
-            showLoginError(payload.message || 'Email hoặc mật khẩu không đúng.');
-            return;
+          if (ct.indexOf('application/json') !== -1 && res.status !== 404) {
+            var payload = await res.json().catch(function () { return {}; });
+            if (!res.ok) {
+              throw new Error(payload.message || 'Email hoặc mật khẩu không đúng.');
+            }
+            var sRes = await fetch('/api/tv2/session', { credentials: 'same-origin' });
+            var session = sRes.ok ? await sRes.json().catch(function () { return null; }) : null;
+            writeDemoUser(null);
+            var nextParam = new URLSearchParams(window.location.search).get('next') || '';
+            var safeNext = (/^(?:\.\.\/(?:web|mobile|staff|admin)\/)?[a-z0-9_-]+\.html(?:\?[^\s#]*)?$/i.test(nextParam)) ? nextParam : '';
+            if (safeNext) return safeNext;
+            if (session && (session.role === 'QUAN_LY_RAP' || session.role === 'ADMIN')) return '../admin/dashboard.html';
+            if (session && (session.role === 'NHAN_VIEN_BAN_VE' || session.role === 'QUAN_LY_CA')) return '../staff/ban-ve-pos.html';
+            return isMobilePage ? 'tai-khoan.html' : 'trang-chu.html';
           }
-          // Fetch real session profile from backend
-          var sRes = await fetch('/api/tv2/session', { credentials: 'same-origin' });
-          var session = sRes.ok ? await sRes.json().catch(function () { return null; }) : null;
-          writeDemoUser(null);
-          var nextParam = new URLSearchParams(window.location.search).get('next') || '';
-          var safeNext = (/^(?:\.\.\/(?:web|mobile|staff|admin)\/)?[a-z0-9_-]+\.html(?:\?[^\s#]*)?$/i.test(nextParam)) ? nextParam : '';
-          if (safeNext) {
-            window.location.assign(safeNext);
-          } else if (session && (session.role === 'QUAN_LY_RAP' || session.role === 'ADMIN')) {
-            window.location.assign('../admin/dashboard.html');
-          } else if (session && (session.role === 'NHAN_VIEN_BAN_VE' || session.role === 'QUAN_LY_CA')) {
-            window.location.assign('../staff/ban-ve-pos.html');
-          } else {
-            window.location.assign(isMobilePage ? 'tai-khoan.html' : 'trang-chu.html');
-          }
-          return;
-        }
 
-        // Static preview mode (no Node backend): persist demo customer session locally so reload keeps user signed in
-        writeDemoUser({
-          name: nameFromEmail(email),
-          email: email,
-          role: 'KHACH_HANG',
-          mode: 'demo'
-        });
-        window.location.assign(isMobilePage ? 'tai-khoan.html' : 'trang-chu.html');
+          writeDemoUser({
+            name: nameFromEmail(email),
+            email: email,
+            role: 'KHACH_HANG',
+            mode: 'demo'
+          });
+          return isMobilePage ? 'tai-khoan.html' : 'trang-chu.html';
+        }, { minDelay: 320, loadingText: 'Đang đăng nhập...' });
+
+        toast('Đăng nhập thành công! Đang chuyển trang...', 'success');
+        smoothNavigate(redirectDest);
       } catch (err) {
-        showLoginError('Không kết nối được máy chủ đăng nhập. Thử lại sau.');
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        showLoginError((err && err.message) || 'Không kết nối được máy chủ đăng nhập. Thử lại sau.');
       }
     });
   }
@@ -1500,6 +1707,7 @@
   }
 
   mountShell();
+  initMotionFeedback();
   initMovieSearch();
   initPortalFilter();
   initQuickBookerFallback();
@@ -1517,6 +1725,13 @@
     openSearch: function () { syncOverlays(core.openSearch(uiState)); },
     closeSearch: function () { syncOverlays(core.closeSearch(uiState)); },
     toast: toast,
-    showToast: function (msg, variant) { toast(msg, variant || 'info'); }
+    showToast: function (msg, variant) { toast(msg, variant || 'info'); },
+    withButtonFeedback: withButtonFeedback,
+    pulse: pulseElement,
+    enter: triggerEnter,
+    shake: shakeElement,
+    navigate: smoothNavigate,
+    startProgress: startNavProgress,
+    doneProgress: doneNavProgress
   };
 })();

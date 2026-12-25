@@ -84,12 +84,20 @@ var TV2Client;
     }
     TV2Client.api = api;
     function message(ctx, text, error = false) {
+        var _a, _b;
         const box = ctx.root.querySelector('[data-notice]');
         if (!box)
             return;
         box.textContent = text;
         box.hidden = !text;
         box.dataset.error = String(error);
+        const ui = window.XiTrumUI;
+        if (text) {
+            if (error)
+                (_a = ui === null || ui === void 0 ? void 0 : ui.shake) === null || _a === void 0 ? void 0 : _a.call(ui, box);
+            else
+                (_b = ui === null || ui === void 0 ? void 0 : ui.enter) === null || _b === void 0 ? void 0 : _b.call(ui, box);
+        }
     }
     TV2Client.message = message;
     function action(ctx, form, handle) {
@@ -99,17 +107,25 @@ var TV2Client;
             const data = new FormData(form);
             if (button === null || button === void 0 ? void 0 : button.name)
                 data.set(button.name, button.value);
-            if (button)
-                button.disabled = true;
+            const ui = window.XiTrumUI;
             try {
-                await handle(data);
+                if ((ui === null || ui === void 0 ? void 0 : ui.withButtonFeedback) && button) {
+                    await ui.withButtonFeedback(button, () => handle(data), { minDelay: 240 });
+                }
+                else {
+                    if (button)
+                        button.disabled = true;
+                    try {
+                        await handle(data);
+                    }
+                    finally {
+                        if (button)
+                            button.disabled = false;
+                    }
+                }
             }
             catch (err) {
                 message(ctx, err.message, true);
-            }
-            finally {
-                if (button)
-                    button.disabled = false;
             }
         });
     }
@@ -193,7 +209,7 @@ var TV2Client;
 var TV2Client;
 (function (TV2Client) {
     async function tickets(ctx) {
-        var _a;
+        var _a, _b, _c;
         const orders = await TV2Client.api('/orders');
         const now = Date.now();
         const group = (o) => {
@@ -248,6 +264,8 @@ var TV2Client;
                 btn.textContent = tabLabels[grp];
             panel.hidden = !visible;
             panel.classList.toggle('hidden', !visible);
+            if (visible)
+                (_b = (_a = window.XiTrumUI) === null || _a === void 0 ? void 0 : _a.enter) === null || _b === void 0 ? void 0 : _b.call(_a, panel);
         }
         const target = ctx.root.querySelector('#' + pref + 'panel-' + tabsByGroup[ctx.ticketFilter]);
         target.insertAdjacentHTML('beforebegin', TV2Client.policy(ctx) + '<dialog class="tv2-dialog" aria-labelledby="tv2-request-title" data-request-form></dialog>');
@@ -288,7 +306,7 @@ var TV2Client;
             }).join('') || '<div class="tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="chon-ghe.html">Chọn suất chiếu</a></div>'}</div>`;
         }
         else {
-            let activeId = ((_a = filtered[0]) === null || _a === void 0 ? void 0 : _a.id) || '';
+            let activeId = ((_c = filtered[0]) === null || _c === void 0 ? void 0 : _c.id) || '';
             const renderDesktop = () => {
                 if (!filtered.length) {
                     target.innerHTML = `<div class="lg:col-span-12 md:col-span-2 tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="chon-ghe.html">Chọn suất chiếu</a></div>`;
@@ -518,6 +536,8 @@ var TV2Client;
             const selected = currentSeats.filter(seat => checked.has(seat.id));
             TV2Client.value('#total-price,#m-total-price', TV2Client.money(selected.reduce((sum, seat) => sum + Number(seat.price), 0)));
             TV2Client.value('#seat-count', (selected.length > 0 && selected.length < 10 ? '0' : '') + selected.length + ' ghế');
+            const ui = window.XiTrumUI;
+            document.querySelectorAll('#total-price,#m-total-price,#seat-count').forEach(el => { var _a; return (_a = ui === null || ui === void 0 ? void 0 : ui.pulse) === null || _a === void 0 ? void 0 : _a.call(ui, el); });
             TV2Client.value('#m-seat-summary', selected.length > 8
                 ? 'Mỗi đơn chọn tối đa 8 ghế.'
                 : selected.length
@@ -541,7 +561,7 @@ var TV2Client;
             TV2Client.setAvailable(reserve, selected.length > 0 && selected.length <= 8);
         }
         async function loadSeats() {
-            var _a, _b;
+            var _a, _b, _c, _d;
             const requested = ++version;
             const screening = screenings.find(item => item.id === select.value);
             if (!screening)
@@ -624,6 +644,7 @@ var TV2Client;
                     }
                 }
                 seatPanel.disabled = false;
+                (_d = (_c = window.XiTrumUI) === null || _c === void 0 ? void 0 : _c.enter) === null || _d === void 0 ? void 0 : _d.call(_c, seatPanel);
                 updateSelection();
                 if (!seats.some(seat => seat.available))
                     TV2Client.message(ctx, 'Suất này đã hết ghế trống.', true);
@@ -642,7 +663,11 @@ var TV2Client;
                 return;
             const checked = new Set(selectedIds());
             sessionStorage.setItem(TV2Client.draftKey, JSON.stringify({ screening, seats: currentSeats.filter(seat => checked.has(seat.id)) }));
-            location.assign('combo.html');
+            const ui = window.XiTrumUI;
+            if (ui === null || ui === void 0 ? void 0 : ui.navigate)
+                ui.navigate('combo.html');
+            else
+                location.assign('combo.html');
         });
         await loadSeats();
     }
@@ -677,6 +702,8 @@ var TV2Client;
             const lines = selected().map(line => (Object.assign(Object.assign({}, line), { product: catalog.find(p => p.id === line.id) })));
             const total = lines.reduce((sum, line) => sum + line.quantity * line.product.price, 0);
             TV2Client.value('#grand-total,#m-grand-total', TV2Client.money(fare + total));
+            const ui = window.XiTrumUI;
+            document.querySelectorAll('#grand-total,#m-grand-total').forEach(el => { var _a; return (_a = ui === null || ui === void 0 ? void 0 : ui.pulse) === null || _a === void 0 ? void 0 : _a.call(ui, el); });
             TV2Client.value('#m-snack-summary', 'Tạm tính · ' + seats.length + ' ghế' + (lines.length ? ' · ' + lines.reduce((n, line) => n + line.quantity, 0) + ' món' : ''));
             const summary = ctx.root.querySelector('#snack-summary-list');
             if (summary) {
@@ -704,16 +731,23 @@ var TV2Client;
                 return;
             }
             TV2Client.setAvailable(button, false);
+            const ui = window.XiTrumUI;
             try {
-                const order = await TV2Client.api('/orders', {
+                const runCreate = () => TV2Client.api('/orders', {
                     screening: screening.id,
                     seats: seats.map(seat => seat.id),
                     products: selected(),
                     promo: promo.value.trim().toUpperCase(),
                     mobile: ctx.mobile
                 });
+                const order = (ui === null || ui === void 0 ? void 0 : ui.withButtonFeedback)
+                    ? await ui.withButtonFeedback(button, runCreate, { minDelay: 320, loadingText: 'Đang giữ ghế...' })
+                    : await runCreate();
                 sessionStorage.removeItem(TV2Client.draftKey);
-                location.assign('thanh-toan.html?order=' + encodeURIComponent(order.id));
+                if (ui === null || ui === void 0 ? void 0 : ui.navigate)
+                    ui.navigate('thanh-toan.html?order=' + encodeURIComponent(order.id));
+                else
+                    location.assign('thanh-toan.html?order=' + encodeURIComponent(order.id));
             }
             catch (error) {
                 TV2Client.message(ctx, error.message, true);
@@ -821,10 +855,14 @@ var TV2Client;
         let attempt;
         const update = (next) => {
             state = next;
+            const ui = window.XiTrumUI;
             document.querySelectorAll('[data-state-panel],[data-action]').forEach(el => {
+                var _a;
                 const show = (el.dataset.statePanel || el.dataset.action) === state;
                 el.hidden = !show;
                 el.classList.toggle('hidden', !show);
+                if (show)
+                    (_a = ui === null || ui === void 0 ? void 0 : ui.enter) === null || _a === void 0 ? void 0 : _a.call(ui, el);
             });
             hold.hidden = !['pending', 'failed'].includes(state);
             TV2Client.value('[data-tv2-field="method"]', methodLabel());
@@ -873,6 +911,7 @@ var TV2Client;
         }
         for (const button of buttons) {
             button.addEventListener('click', async () => {
+                var _a, _b, _c;
                 if (busy || !ctx.session.demo || state !== 'pending')
                     return;
                 if (Date.now() >= deadline) {
@@ -880,33 +919,42 @@ var TV2Client;
                     return;
                 }
                 busy = true;
-                button.disabled = true;
                 method.disabled = true;
                 TV2Client.message(ctx, '');
                 waiting === null || waiting === void 0 ? void 0 : waiting.classList.remove('hidden');
                 attempt || (attempt = crypto.randomUUID());
+                const ui = window.XiTrumUI;
                 try {
-                    const { result } = await TV2Client.api('/payment/pay', {
+                    const runPay = () => TV2Client.api('/payment/pay', {
                         order: order.id,
                         method: method.value,
                         attempt
                     });
+                    const { result } = (ui === null || ui === void 0 ? void 0 : ui.withButtonFeedback)
+                        ? await ui.withButtonFeedback(button, runPay, { minDelay: 420, loadingText: 'Đang thanh toán...' })
+                        : await runPay();
                     attempt = undefined;
-                    if (result === 'FAILED')
+                    if (result === 'FAILED') {
                         update('failed');
-                    else if (result === 'HET_GIO_GIU_GHE')
+                        (_a = ui === null || ui === void 0 ? void 0 : ui.toast) === null || _a === void 0 ? void 0 : _a.call(ui, 'Thanh toán thất bại. Kiểm tra lại số dư ví.', 'error');
+                    }
+                    else if (result === 'HET_GIO_GIU_GHE') {
                         update('expired');
-                    else if (result === 'CONFIRMED' || result === 'LATE_REFUND')
+                        (_b = ui === null || ui === void 0 ? void 0 : ui.toast) === null || _b === void 0 ? void 0 : _b.call(ui, 'Đơn đã hết thời gian giữ ghế.', 'warning');
+                    }
+                    else if (result === 'CONFIRMED' || result === 'LATE_REFUND') {
+                        (_c = ui === null || ui === void 0 ? void 0 : ui.toast) === null || _c === void 0 ? void 0 : _c.call(ui, 'Thanh toán thành công! Vé QR đã được phát hành.', 'success');
                         await checkout(ctx);
-                    else
+                    }
+                    else {
                         TV2Client.message(ctx, 'Giao dịch đã được ghi nhận để kiểm tra. Kết quả: ' + result, true);
+                    }
                 }
                 catch (error) {
                     TV2Client.message(ctx, error.message, true);
                 }
                 finally {
                     busy = false;
-                    button.disabled = false;
                     method.disabled = false;
                     waiting === null || waiting === void 0 ? void 0 : waiting.classList.add('hidden');
                 }

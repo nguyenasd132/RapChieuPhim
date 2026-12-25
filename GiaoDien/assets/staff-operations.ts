@@ -4,8 +4,14 @@
   const main = document.querySelector('main');
   if (!main || !['ca-truc.html', 'ban-ve-pos.html', 'bap-nuoc.html'].includes(page)) return;
 
+  const ui = () => (window as any).XiTrumUI || {};
   const toast = (message: string, variant: 'info' | 'success' | 'warning' | 'error' = 'info') => {
-    (window as any).XiTrumUI?.toast?.(message, variant);
+    ui().toast?.(message, variant);
+  };
+  const runFeedback = <T,>(button: HTMLButtonElement | null, fn: () => Promise<T>, opts?: { minDelay?: number; loadingText?: string }): Promise<T> => {
+    const helper = ui().withButtonFeedback;
+    if (typeof helper === 'function' && button) return helper(button, fn, opts);
+    return fn();
   };
 
   const api = async <T = any>(path: string, body?: Json): Promise<T> => {
@@ -272,28 +278,32 @@
 
   login.addEventListener('submit', async ev => {
     ev.preventDefault();
-    loginBtn.disabled = true;
     try {
-      await api('/login', { email: email.value, password: password.value });
-      login.reset();
-      await start();
+      await runFeedback(loginBtn, async () => {
+        await api('/login', { email: email.value, password: password.value });
+        login.reset();
+        await start();
+      }, { minDelay: 300, loadingText: 'Đang đăng nhập...' });
+      toast('Đăng nhập ca trực thành công!', 'success');
     } catch (e) {
       notice.textContent = (e as Error).message;
-    } finally {
-      loginBtn.disabled = false;
+      ui().shake?.(notice);
     }
   });
   logout.addEventListener('click', async () => {
     try {
-      await api('/logout', {});
+      await runFeedback(logout, () => api('/logout', {}), { minDelay: 220, loadingText: 'Đang thoát...' });
+      toast('Đã đăng xuất tài khoản nhân viên.', 'info');
       location.reload();
     } catch (e) {
       notice.textContent = (e as Error).message;
+      ui().shake?.(notice);
     }
   });
 
   function resetContent() {
     content.replaceChildren();
+    ui().enter?.(content);
   }
 
   // UX-05: Shift Reconcile with +/- 44px steppers & Live System vs Counted Diff
@@ -329,22 +339,22 @@
       grid.append(counter.wrap, shiftWrap, cash.wrap, startF.wrap, endF.wrap);
       const open = btn('Mở ca làm việc');
       open.addEventListener('click', async () => {
-        open.disabled = true;
         try {
-          await api('/staff/shift/open', {
-            cinemaId: staff.cinemaId,
-            counter: counter.input.value,
-            name: shiftSelect.value,
-            startedAt: new Date(startF.input.value).toISOString(),
-            endsAt: new Date(endF.input.value).toISOString(),
-            openingCash: Number(cash.input.value),
-          });
+          await runFeedback(open, async () => {
+            await api('/staff/shift/open', {
+              cinemaId: staff.cinemaId,
+              counter: counter.input.value,
+              name: shiftSelect.value,
+              startedAt: new Date(startF.input.value).toISOString(),
+              endsAt: new Date(endF.input.value).toISOString(),
+              openingCash: Number(cash.input.value),
+            });
+            await renderShift();
+          }, { minDelay: 300, loadingText: 'Đang mở ca...' });
           toast('Đã mở ca làm việc mới.', 'success');
-          await renderShift();
         } catch (e) {
           msg(notice, (e as Error).message);
-        } finally {
-          open.disabled = false;
+          ui().shake?.(notice);
         }
       });
       p.append(cinema, grid, open);
@@ -482,10 +492,12 @@
       x.dec.addEventListener('click', () => {
         x.input.value = String(Math.max(0, (Number(x.input.value) || 0) - 1));
         updateCount();
+        ui().pulse?.(diffVal);
       });
       x.inc.addEventListener('click', () => {
         x.input.value = String((Number(x.input.value) || 0) + 1);
         updateCount();
+        ui().pulse?.(diffVal);
       });
     });
 
@@ -502,12 +514,15 @@
         x.input.value = String(dec.counts[String(x.denomination)] || 0);
       });
       updateCount();
+      ui().pulse?.(diffVal);
+      ui().pulse?.(diffBadge);
       toast(dec.remainder ? `Đã điền gần khớp (lẻ ${money(dec.remainder)}).` : 'Đã điền mệnh giá khớp tiền mặt hệ thống.', 'info');
     });
     const clearCountBtn = btn('Đặt về 0', 'min-h-[44px] lg:min-h-[38px] px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:border-light-primary font-label text-label-sm transition-colors');
     clearCountBtn.addEventListener('click', () => {
       countFields.forEach(x => { x.input.value = '0'; });
       updateCount();
+      ui().pulse?.(diffVal);
     });
     quickCountActions.append(autoFillBtn, clearCountBtn);
     countHeader.append(quickCountActions);
@@ -515,7 +530,6 @@
 
     const close = btn('Xác nhận chốt ca & bàn giao');
     close.addEventListener('click', async () => {
-      close.disabled = true;
       try {
         const actual = totalCash();
         const other = Number(actualOther.input.value);
@@ -532,14 +546,15 @@
         ]
           .filter(Boolean)
           .join(' | ');
-        await api('/staff/shift/close', { cashCount, note: fullNote || null });
+        await runFeedback(close, async () => {
+          await api('/staff/shift/close', { cashCount, note: fullNote || null });
+          await renderShift();
+        }, { minDelay: 320, loadingText: 'Đang chốt ca...' });
         msg(notice, 'Đã chốt ca thành công.');
         toast('Đã chốt ca & lưu biên bản bàn giao.', 'success');
-        await renderShift();
       } catch (e) {
         msg(notice, (e as Error).message);
-      } finally {
-        close.disabled = false;
+        ui().shake?.(notice);
       }
     });
 
@@ -624,14 +639,15 @@
               supNote.wrap.classList.add('flex-1', 'min-w-[200px]');
               const confirmBtn = btn('Ký xác nhận kết ca');
               confirmBtn.addEventListener('click', async () => {
-                confirmBtn.disabled = true;
                 try {
-                  await api('/staff/shift/confirm', { shiftId: s.id, note: supNote.input.value.trim() || null });
+                  await runFeedback(confirmBtn, async () => {
+                    await api('/staff/shift/confirm', { shiftId: s.id, note: supNote.input.value.trim() || null });
+                    await renderShift();
+                  }, { minDelay: 280, loadingText: 'Đang xác nhận...' });
                   toast('Đã ký xác nhận kết ca ' + s.reportCode + '.', 'success');
-                  await renderShift();
                 } catch (e) {
                   msg(notice, (e as Error).message);
-                  confirmBtn.disabled = false;
+                  ui().shake?.(notice);
                 }
               });
               row.append(supNote.wrap, confirmBtn);
@@ -923,10 +939,12 @@
               } else {
                 selected.set(s.id, 'ADULT');
                 b.className = seatBaseClass(s.type, true, false) + (b.dataset.pairCls || '');
+                ui().pulse?.(b);
               }
               invalidateOrder();
               renderSeatTypes();
               update();
+              ui().pulse?.(total);
             });
             rowBtns.append(b);
           });
@@ -970,10 +988,12 @@
         const setQty = (next: number) => {
           const clamped = Math.max(0, Math.min(30, next));
           val.textContent = String(clamped);
+          ui().pulse?.(val);
           if (clamped) quantities.set(prod.id, clamped);
           else quantities.delete(prod.id);
           invalidateOrder();
           update();
+          ui().pulse?.(total);
         };
         dec.addEventListener('click', () => setQty((quantities.get(prod.id) || 0) - 1));
         inc.addEventListener('click', () => setQty((quantities.get(prod.id) || 0) + 1));
@@ -1029,30 +1049,30 @@
     };
 
     calcOrder.addEventListener('click', async () => {
-      calcOrder.disabled = true;
       try {
-        await ensureOrder();
+        await runFeedback(calcOrder, () => ensureOrder(), { minDelay: 280, loadingText: 'Đang tính tổng...' });
+        ui().pulse?.(total);
         notice.textContent = 'Đã tính tổng & giữ ghế. Kiểm tra số tiền trước khi xác nhận thanh toán.';
         toast('Đã áp mã & tính tổng đơn.', 'info');
       } catch (e) {
         msg(notice, (e as Error).message);
-      } finally {
-        calcOrder.disabled = false;
+        ui().shake?.(notice);
       }
     });
 
     pay.addEventListener('click', async () => {
-      pay.disabled = true;
       try {
         if (promo.input.value.trim() && !pendingOrder) {
           throw new Error('Có mã khuyến mãi — hãy bấm "Tạo đơn & tính tổng" để xem số tiền sau giảm trước khi thu tiền.');
         }
-        const ord = pendingOrder || (await ensureOrder());
-        const result = await api<any>('/staff/pos/pay', {
-          order: ord.ma_don,
-          method: paymentMethod.value,
-          cashGiven: Number(cash.input.value),
-        });
+        const result = await runFeedback(pay, async () => {
+          const ord = pendingOrder || (await ensureOrder());
+          return await api<any>('/staff/pos/pay', {
+            order: ord.ma_don,
+            method: paymentMethod.value,
+            cashGiven: Number(cash.input.value),
+          });
+        }, { minDelay: 380, loadingText: 'Đang xuất vé...' });
         const receipt = panel('Thanh toán thành công');
         receipt.append(
           node('p', 'text-body-md font-mono', 'Mã đơn: ' + (result.payment?.so_don || result.orderId)),
@@ -1061,14 +1081,14 @@
           node('p', 'text-body-md font-mono text-light-primary', 'Mã vé: ' + result.tickets.map((t: any) => t.ticketCode).join(', '))
         );
         rightCol.append(receipt);
+        ui().enter?.(receipt);
         pendingOrder = null;
         orderInfo.textContent = 'Đơn đã hoàn tất thanh toán.';
         notice.textContent = 'Đã phát hành vé thành công.';
         toast('Phát hành vé thành công!', 'success');
       } catch (e) {
         msg(notice, (e as Error).message);
-      } finally {
-        pay.disabled = false;
+        ui().shake?.(notice);
       }
     });
 
@@ -1249,14 +1269,15 @@
         if (stage === 'prep') {
           const readyBtn = btn('Xong món', 'min-h-[44px] px-3.5 py-2 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap');
           readyBtn.addEventListener('click', async () => {
-            readyBtn.disabled = true;
             try {
-              await api('/staff/combos/ready', { orderId: row.orderId });
+              await runFeedback(readyBtn, async () => {
+                await api('/staff/combos/ready', { orderId: row.orderId });
+                await load();
+              }, { minDelay: 260, loadingText: 'Đang cập nhật...' });
               toast('Đã báo xong món đơn ' + (row.bookingCode || row.orderCode) + ' (đã lưu DB).', 'info');
-              await load();
             } catch (e) {
               msg(notice, (e as Error).message);
-              readyBtn.disabled = false;
+              ui().shake?.(notice);
             }
           });
           topRow.append(readyBtn);
@@ -1276,14 +1297,15 @@
           } else {
             const claim = btn('Xác nhận đã giao', 'min-h-[44px] px-3.5 py-2 rounded bg-light-primary text-light-on-primary text-label-sm font-label hover:bg-light-primary-container disabled:opacity-50 whitespace-nowrap');
             claim.addEventListener('click', async () => {
-              claim.disabled = true;
               try {
-                await api('/staff/combos/claim', { orderId: row.orderId, productId: it.productId });
+                await runFeedback(claim, async () => {
+                  await api('/staff/combos/claim', { orderId: row.orderId, productId: it.productId });
+                  await load();
+                }, { minDelay: 260, loadingText: 'Đang giao...' });
                 toast('Đã xác nhận giao ' + it.name + '.', 'success');
-                await load();
               } catch (e) {
                 msg(notice, (e as Error).message);
-                claim.disabled = false;
+                ui().shake?.(notice);
               }
             });
             line.append(claim);
@@ -1345,20 +1367,21 @@
         minus.setAttribute('aria-label', 'Giảm tồn kho ' + item.name);
         const plus = btn('+', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
         plus.setAttribute('aria-label', 'Tăng tồn kho ' + item.name);
-        const adjust = async (delta: number) => {
+        const adjust = async (delta: number, triggerBtn: HTMLButtonElement) => {
           minus.disabled = plus.disabled = true;
           try {
-            const res = await api<{ product: { id: number; stock: number } }>('/staff/pos/products/stock', { productId: item.id, delta });
+            const res = await runFeedback(triggerBtn, () => api<{ product: { id: number; stock: number } }>('/staff/pos/products/stock', { productId: item.id, delta }), { minDelay: 200 });
             item.qty = Number(res.product?.stock ?? Math.max(0, item.qty + delta));
             renderStock();
             updateKpis();
           } catch (e) {
             msg(notice, (e as Error).message);
+            ui().shake?.(notice);
             minus.disabled = plus.disabled = false;
           }
         };
-        minus.addEventListener('click', () => { void adjust(-1); });
-        plus.addEventListener('click', () => { void adjust(1); });
+        minus.addEventListener('click', () => { void adjust(-1, minus); });
+        plus.addEventListener('click', () => { void adjust(1, plus); });
         ctrl.append(minus, plus);
         bottom.append(badge, ctrl);
         row.append(top, bottom);
@@ -1418,6 +1441,7 @@
         visibleLimit = 10;
         syncTabs();
         renderList();
+        ui().enter?.(list);
       });
       tabBtns.push(tb);
       tabsWrap.append(tb);

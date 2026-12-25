@@ -54,6 +54,7 @@
 
   function showTicket(ticket: StaffCheckIn.Ticket) {
     details.hidden = false;
+    (window as any).XiTrumUI?.enter?.(details);
     verifyPanel.hidden = ticket.issue !== 'CAN_XAC_THUC';
     el('verify-code').textContent = ticket.code;
     el('verify-movie').textContent = ticket.film;
@@ -104,10 +105,13 @@
       return;
     }
     input.value = code;
-    scan.disabled = true;
     report('Đang tra vé…');
+    const ui = (window as any).XiTrumUI;
     try {
-      const { ticket } = await api<{ ticket: StaffCheckIn.Ticket }>('/staff/lookup', { code });
+      const runLookup = () => api<{ ticket: StaffCheckIn.Ticket }>('/staff/lookup', { code });
+      const { ticket } = ui?.withButtonFeedback
+        ? await ui.withButtonFeedback(scan, runLookup, { minDelay: 240, loadingText: 'Đang tra...' })
+        : await runLookup();
       if (current === generation) {
         stats.total += 1;
         if (ticket.issue) stats.reject += 1;
@@ -121,8 +125,6 @@
         syncStats();
         requestFailed(error);
       }
-    } finally {
-      if (current === generation) scan.disabled = false;
     }
   }
 
@@ -196,22 +198,27 @@
     const code = input.value.trim();
     scanner.stopCamera();
     confirming = true;
-    input.disabled = scan.disabled = confirm.disabled = camera.disabled = file.disabled = true;
+    input.disabled = scan.disabled = camera.disabled = file.disabled = true;
     report('Đang ghi nhận lượt soát…');
+    const ui = (window as any).XiTrumUI;
     try {
-      const { ticket, outcome } = await api<{ ticket?: StaffCheckIn.Ticket; outcome: StaffCheckIn.Outcome }>('/staff/check-in', { code });
+      const runCheckIn = () => api<{ ticket?: StaffCheckIn.Ticket; outcome: StaffCheckIn.Outcome }>('/staff/check-in', { code });
+      const { ticket, outcome } = ui?.withButtonFeedback
+        ? await ui.withButtonFeedback(confirm, runCheckIn, { minDelay: 280, loadingText: 'Đang xác nhận...' })
+        : await runCheckIn();
       if (ticket) showTicket(ticket);
       else invalidate();
       if (!outcome.hop_le || !ticket) {
         stats.reject += 1;
         syncStats();
         report(outcome.thong_bao || (ticket ? issueText(ticket, outcome.ma_loi || ticket.issue) : 'Không thể soát vé này.'), 'error');
+        ui?.shake?.(details);
         return;
       }
       stats.ok += 1;
       syncStats();
       report(outcome.thong_bao || 'Đã xác nhận vào rạp · Vé đã sử dụng', 'success');
-      (window as any).XiTrumUI?.toast?.('Đã xác nhận vé ' + ticket.code + ' vào rạp.', 'success');
+      ui?.toast?.('Đã xác nhận vé ' + ticket.code + ' vào rạp.', 'success');
       const item = document.createElement('li');
       item.className = 'rounded border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 text-body-sm text-light-on-surface flex flex-wrap items-center justify-between gap-2';
       const left = document.createElement('span');
@@ -222,6 +229,7 @@
       right.textContent = ticket.checkedAt ? date.format(new Date(ticket.checkedAt)) : 'Đã soát';
       item.append(left, right);
       el('staff-history').prepend(item);
+      ui?.enter?.(item);
       el('staff-history-empty').hidden = true;
     } catch (error) {
       requestFailed(error);
@@ -277,15 +285,19 @@
     event.preventDefault();
     const submit = login.querySelector('button')!;
     const data = new FormData(login);
-    submit.disabled = true;
+    const ui = (window as any).XiTrumUI;
     try {
-      await api('/login', { email: data.get('email'), password: data.get('password') });
-      login.reset();
-      await start();
+      const runLogin = async () => {
+        await api('/login', { email: data.get('email'), password: data.get('password') });
+        login.reset();
+        await start();
+      };
+      if (ui?.withButtonFeedback) await ui.withButtonFeedback(submit, runLogin, { minDelay: 300, loadingText: 'Đang đăng nhập...' });
+      else await runLogin();
+      ui?.toast?.('Đăng nhập cổng soát vé thành công!', 'success');
     } catch (error) {
       notice.textContent = (error as Error).message;
-    } finally {
-      submit.disabled = false;
+      ui?.shake?.(notice);
     }
   });
 

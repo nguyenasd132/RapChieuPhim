@@ -50,6 +50,7 @@ namespace TV2Client {
       else btn.textContent = tabLabels[grp as keyof typeof tabLabels];
       panel.hidden = !visible;
       panel.classList.toggle('hidden', !visible);
+      if (visible) (window as any).XiTrumUI?.enter?.(panel);
     }
 
     const target = ctx.root.querySelector<HTMLElement>('#' + pref + 'panel-' + tabsByGroup[ctx.ticketFilter as keyof typeof tabsByGroup])!;

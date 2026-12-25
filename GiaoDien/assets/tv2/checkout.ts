@@ -95,10 +95,12 @@ namespace TV2Client {
 
     const update = (next: string) => {
       state = next;
+      const ui = (window as any).XiTrumUI;
       document.querySelectorAll<HTMLElement>('[data-state-panel],[data-action]').forEach(el => {
         const show = (el.dataset.statePanel || el.dataset.action) === state;
         el.hidden = !show;
         el.classList.toggle('hidden', !show);
+        if (show) ui?.enter?.(el);
       });
       hold.hidden = !['pending', 'failed'].includes(state);
       value('[data-tv2-field="method"]', methodLabel());
@@ -153,27 +155,37 @@ namespace TV2Client {
         if (busy || !ctx.session.demo || state !== 'pending') return;
         if (Date.now() >= deadline) { update('expired'); return; }
         busy = true;
-        button.disabled = true;
         method.disabled = true;
         message(ctx, '');
         waiting?.classList.remove('hidden');
         attempt ||= crypto.randomUUID();
+        const ui = (window as any).XiTrumUI;
         try {
-          const { result } = await api<{ result: string }>('/payment/pay', {
+          const runPay = () => api<{ result: string }>('/payment/pay', {
             order: order.id,
             method: method.value,
             attempt
           });
+          const { result } = ui?.withButtonFeedback
+            ? await ui.withButtonFeedback(button, runPay, { minDelay: 420, loadingText: 'Đang thanh toán...' })
+            : await runPay();
           attempt = undefined;
-          if (result === 'FAILED') update('failed');
-          else if (result === 'HET_GIO_GIU_GHE') update('expired');
-          else if (result === 'CONFIRMED' || result === 'LATE_REFUND') await checkout(ctx);
-          else message(ctx, 'Giao dịch đã được ghi nhận để kiểm tra. Kết quả: ' + result, true);
+          if (result === 'FAILED') {
+            update('failed');
+            ui?.toast?.('Thanh toán thất bại. Kiểm tra lại số dư ví.', 'error');
+          } else if (result === 'HET_GIO_GIU_GHE') {
+            update('expired');
+            ui?.toast?.('Đơn đã hết thời gian giữ ghế.', 'warning');
+          } else if (result === 'CONFIRMED' || result === 'LATE_REFUND') {
+            ui?.toast?.('Thanh toán thành công! Vé QR đã được phát hành.', 'success');
+            await checkout(ctx);
+          } else {
+            message(ctx, 'Giao dịch đã được ghi nhận để kiểm tra. Kết quả: ' + result, true);
+          }
         } catch (error) {
           message(ctx, (error as Error).message, true);
         } finally {
           busy = false;
-          button.disabled = false;
           method.disabled = false;
           waiting?.classList.add('hidden');
         }
