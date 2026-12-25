@@ -84,10 +84,15 @@ const mime: Record<string, string> = {
 };
 
 export async function staticFile(res: ServerResponse, url: URL) {
-  const path = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
+  if (url.pathname === '/') {
+    res.writeHead(302, { Location: '/web/trang-chu.html', 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+  const path = decodeURIComponent(url.pathname);
   const type = mime[extname(path)];
   if (!type || /[\\:]/.test(path) || path.split('/').some(p => p.startsWith('.')) ||
-      (path !== '/index.html' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))) {
+      (path !== '/index.html' && path !== '/danh-muc.html' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))) {
     throw new ApiError(404, 'Không tìm thấy trang.');
   }
   const localPath = path === '/assets/jsqr.js' ? require.resolve('jsqr') : resolve(root, '.' + path);

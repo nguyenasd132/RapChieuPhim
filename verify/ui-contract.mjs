@@ -20,16 +20,25 @@ const dirs = {
   staff: 4,
 };
 
-// 1. Verify index.html portal hub
+// 1. Verify index.html redirects to web/trang-chu.html and danh-muc.html holds the 34-screen portal hub
 const indexPath = path.join(root, 'index.html');
 if (!fs.existsSync(indexPath)) {
   errors.push('Missing GiaoDien/index.html');
 } else {
   const indexHtml = fs.readFileSync(indexPath, 'utf8');
-  if (!indexHtml.includes('id="portal-search"')) errors.push('index.html missing #portal-search');
-  if (!indexHtml.includes('data-portal-role="all"')) errors.push('index.html missing role filter tabs');
-  const cardCount = (indexHtml.match(/data-portal-card=/g) || []).length;
-  if (cardCount !== 34) errors.push(`index.html expected 34 portal cards, found ${cardCount}`);
+  if (!indexHtml.includes('web/trang-chu.html')) {
+    errors.push('index.html must redirect to web/trang-chu.html');
+  }
+}
+const catalogPath = path.join(root, 'danh-muc.html');
+if (!fs.existsSync(catalogPath)) {
+  errors.push('Missing GiaoDien/danh-muc.html');
+} else {
+  const catalogHtml = fs.readFileSync(catalogPath, 'utf8');
+  if (!catalogHtml.includes('id="portal-search"')) errors.push('danh-muc.html missing #portal-search');
+  if (!catalogHtml.includes('data-portal-role="all"')) errors.push('danh-muc.html missing role filter tabs');
+  const cardCount = (catalogHtml.match(/data-portal-card=/g) || []).length;
+  if (cardCount !== 34) errors.push(`danh-muc.html expected 34 portal cards, found ${cardCount}`);
 }
 
 // 2. Verify tv4.js guards non-JSON responses, remounts shell, and replaces prompt/confirm with modals
@@ -50,7 +59,7 @@ if (fs.existsSync(adminCorePath)) {
 }
 
 // 3. Verify all 34 HTML pages across 4 surfaces
-const REQUIRED_STAFF_LINKS = ['soat-ve.html', 'ban-ve-pos.html', 'bap-nuoc.html', 'ca-truc.html', '../index.html'];
+const REQUIRED_STAFF_LINKS = ['soat-ve.html', 'ban-ve-pos.html', 'bap-nuoc.html', 'ca-truc.html', '../danh-muc.html'];
 const REQUIRED_SOAT_VE_IDS = [
   'staff-account',
   'staff-name',
@@ -94,8 +103,8 @@ for (const [dir, expectedCount] of Object.entries(dirs)) {
       if (!html.includes('href="nhan-vien.html"')) {
         errors.push(`admin/${file} sidebar missing nhan-vien.html`);
       }
-      if (!html.includes('href="../index.html"')) {
-        errors.push(`admin/${file} sidebar missing ../index.html portal link`);
+      if (!html.includes('href="../danh-muc.html"')) {
+        errors.push(`admin/${file} sidebar missing ../danh-muc.html portal link`);
       }
     }
     if (dir === 'staff') {

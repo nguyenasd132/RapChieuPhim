@@ -170,11 +170,11 @@
 
   function detectSurface() {
     var path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
-    if (path.indexOf('/admin/') !== -1) return { id: 'admin', label: 'XiTrum Admin', sub: 'Cổng quản trị rạp', icon: 'admin_panel_settings', portalHref: '../index.html' };
-    if (path.indexOf('/staff/') !== -1) return { id: 'staff', label: 'XiTrum Staff', sub: 'Cổng nhân viên rạp', icon: 'badge', portalHref: '../index.html' };
-    if (path.indexOf('/mobile/') !== -1) return { id: 'mobile', label: 'XiTrum Mobile', sub: 'Đặt vé nhanh', icon: 'theaters', portalHref: '../index.html' };
-    if (path.indexOf('/web/') !== -1) return { id: 'web', label: 'XiTrum Cinemas', sub: 'Đặt vé trực tuyến', icon: 'theaters', portalHref: '../index.html' };
-    return { id: 'portal', label: 'XiTrum Cinemas', sub: 'Danh mục giao diện', icon: 'theaters', portalHref: 'index.html' };
+    if (path.indexOf('/admin/') !== -1) return { id: 'admin', label: 'XiTrum Admin', sub: 'Cổng quản trị rạp', icon: 'admin_panel_settings', portalHref: '../danh-muc.html' };
+    if (path.indexOf('/staff/') !== -1) return { id: 'staff', label: 'XiTrum Staff', sub: 'Cổng nhân viên rạp', icon: 'badge', portalHref: '../danh-muc.html' };
+    if (path.indexOf('/mobile/') !== -1) return { id: 'mobile', label: 'XiTrum Mobile', sub: 'Đặt vé nhanh', icon: 'theaters', portalHref: '../danh-muc.html' };
+    if (path.indexOf('/web/') !== -1) return { id: 'web', label: 'XiTrum Cinemas', sub: 'Đặt vé trực tuyến', icon: 'theaters', portalHref: '../danh-muc.html' };
+    return { id: 'portal', label: 'XiTrum Cinemas', sub: 'Danh mục giao diện', icon: 'theaters', portalHref: 'danh-muc.html' };
   }
 
   function inferWebIcon(href, label) {
@@ -203,7 +203,7 @@
 
     var links = Array.prototype.slice.call(sourceNav.querySelectorAll('a[href]')).filter(function (a) {
       var raw = (a.getAttribute('href') || '').trim();
-      return raw !== '../index.html' && raw !== 'index.html';
+      return raw !== '../index.html' && raw !== 'index.html' && raw !== '../danh-muc.html' && raw !== 'danh-muc.html';
     }).map(function (a) {
       var iconEl = a.querySelector('.material-symbols-outlined');
       var text = a.textContent.replace(iconEl ? iconEl.textContent : '', '').trim();
@@ -593,6 +593,237 @@
     });
   }
 
+  // 9. Real Login API + Persistent Customer Account Session (Web & Mobile)
+  var DEMO_USER_KEY = 'xitrum_demo_user';
+
+  function getInitials(name) {
+    var parts = String(name || 'XT').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'XT';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function nameFromEmail(email) {
+    var local = String(email || '').split('@')[0] || 'Thành viên';
+    return local
+      .replace(/[._-]+/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
+      .join(' ') || 'Thành viên XiTrum';
+  }
+
+  function readDemoUser() {
+    try {
+      var raw = window.localStorage.getItem(DEMO_USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeDemoUser(user) {
+    try {
+      if (user) window.localStorage.setItem(DEMO_USER_KEY, JSON.stringify(user));
+      else window.localStorage.removeItem(DEMO_USER_KEY);
+    } catch (_) {}
+  }
+
+  async function performLogout(redirectHref) {
+    try {
+      await fetch('/api/tv2/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+    } catch (_) {}
+    writeDemoUser(null);
+    toast('Đã đăng xuất tài khoản.', 'info');
+    if (redirectHref) window.location.assign(redirectHref);
+    else window.location.reload();
+  }
+
+  function initLoginForms() {
+    var emailInput = document.getElementById('login-email') || document.getElementById('m-login-email');
+    var pwInput = document.getElementById('login-password') || document.getElementById('m-login-password');
+    if (!emailInput || !pwInput) return;
+    var form = emailInput.closest('form');
+    if (!form) return;
+
+    var alertBox = document.createElement('p');
+    alertBox.id = 'xt-login-error';
+    alertBox.setAttribute('role', 'alert');
+    alertBox.hidden = true;
+    alertBox.className = 'rounded-md border border-light-error/30 bg-light-error-container text-light-on-error-container px-3 py-2.5 text-body-md font-medium';
+    var submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.insertAdjacentElement('beforebegin', alertBox);
+    else form.appendChild(alertBox);
+
+    function showLoginError(msg) {
+      alertBox.textContent = msg || '';
+      alertBox.hidden = !msg;
+    }
+
+    var isMobilePage = window.location.pathname.replace(/\\/g, '/').toLowerCase().indexOf('/mobile/') !== -1;
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      showLoginError('');
+      var email = (emailInput.value || '').trim();
+      var password = pwInput.value || '';
+      if (!email) {
+        showLoginError('Vui lòng nhập email hoặc số điện thoại.');
+        emailInput.focus();
+        return;
+      }
+      if (!password) {
+        showLoginError('Vui lòng nhập mật khẩu.');
+        pwInput.focus();
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        var res = await fetch('/api/tv2/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        var ct = res.headers.get('content-type') || '';
+
+        if (ct.indexOf('application/json') !== -1) {
+          var payload = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            showLoginError(payload.message || 'Email hoặc mật khẩu không đúng.');
+            return;
+          }
+          // Fetch real session profile from backend
+          var sRes = await fetch('/api/tv2/session', { credentials: 'same-origin' });
+          var session = sRes.ok ? await sRes.json().catch(function () { return null; }) : null;
+          writeDemoUser(null);
+          if (session && session.role === 'QUAN_LY_RAP') {
+            window.location.assign('../admin/dashboard.html');
+          } else if (session && (session.role === 'NHAN_VIEN_BAN_VE' || session.role === 'QUAN_LY_CA')) {
+            window.location.assign('../staff/soat-ve.html');
+          } else {
+            window.location.assign(isMobilePage ? 'tai-khoan.html' : 'trang-chu.html');
+          }
+          return;
+        }
+
+        // Static preview mode (no Node backend): persist demo customer session locally so reload keeps user signed in
+        writeDemoUser({
+          name: nameFromEmail(email),
+          email: email,
+          role: 'KHACH_HANG',
+          mode: 'demo'
+        });
+        window.location.assign(isMobilePage ? 'tai-khoan.html' : 'trang-chu.html');
+      } catch (err) {
+        showLoginError('Không kết nối được máy chủ đăng nhập. Thử lại sau.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+
+  async function initCustomerSession() {
+    var surface = detectSurface();
+    if (surface.id !== 'web' && surface.id !== 'mobile') return;
+    var path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+    if (path.indexOf('dang-nhap.html') !== -1 || path.indexOf('dang-ky.html') !== -1 || path.indexOf('quen-mat-khau.html') !== -1) return;
+    // Let tv2.js manage its own authenticated workspace header on TV2 pages if needed, while still syncing static headers
+    var user = null;
+    try {
+      var res = await fetch('/api/tv2/session', { credentials: 'same-origin' });
+      var ct = res.headers.get('content-type') || '';
+      if (ct.indexOf('application/json') !== -1) {
+        if (res.ok) {
+          user = await res.json();
+          writeDemoUser(null);
+        } else {
+          // Real backend says not logged in -> clear any stale demo user
+          writeDemoUser(null);
+          user = null;
+        }
+      } else {
+        user = readDemoUser();
+      }
+    } catch (_) {
+      user = readDemoUser();
+    }
+
+    if (!user || !user.name) return;
+
+    var displayName = String(user.name).trim();
+    var initials = getInitials(displayName);
+    var roleDest = user.role === 'QUAN_LY_RAP'
+      ? '../admin/dashboard.html'
+      : (user.role === 'NHAN_VIEN_BAN_VE' || user.role === 'QUAN_LY_CA')
+        ? '../staff/soat-ve.html'
+        : 've-cua-toi.html';
+
+    // Hydrate Web header login button -> User account pill + Logout button
+    var loginLink = document.querySelector('header a[href="dang-nhap.html"]');
+    if (loginLink && surface.id === 'web') {
+      var wrap = document.createElement('div');
+      wrap.className = 'inline-flex items-center gap-1.5 shrink-0';
+      wrap.setAttribute('data-xt-user-menu', 'true');
+
+      var userLink = document.createElement('a');
+      userLink.href = roleDest;
+      userLink.className = 'min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary text-light-on-surface transition-colors';
+      userLink.innerHTML =
+        '<span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">' + escapeHtml(initials) + '</span>' +
+        '<span class="hidden sm:inline font-label text-label-sm max-w-[130px] truncate">' + escapeHtml(displayName) + '</span>';
+
+      var logoutBtn = document.createElement('button');
+      logoutBtn.type = 'button';
+      logoutBtn.setAttribute('data-xt-logout', 'true');
+      logoutBtn.setAttribute('aria-label', 'Đăng xuất');
+      logoutBtn.className = 'min-h-[44px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-error hover:text-light-error font-label text-label-sm transition-colors';
+      logoutBtn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span class="hidden md:inline">Đăng xuất</span>';
+      logoutBtn.addEventListener('click', function () { void performLogout(); });
+
+      wrap.appendChild(userLink);
+      wrap.appendChild(logoutBtn);
+      loginLink.replaceWith(wrap);
+    }
+
+    // Hydrate static "Trung Nguyên" header pill on web subpages (e.g. chi-tiet-phim.html)
+    if (surface.id === 'web') {
+      document.querySelectorAll('header a').forEach(function (a) {
+        if (a.textContent && a.textContent.indexOf('Trung Nguyên') !== -1) {
+          a.querySelectorAll('span').forEach(function (sp) {
+            if (sp.textContent.trim() === 'Trung Nguyên') sp.textContent = displayName;
+          });
+        }
+      });
+    }
+
+    // Hydrate Mobile account page (mobile/tai-khoan.html)
+    if (surface.id === 'mobile' && path.indexOf('tai-khoan.html') !== -1) {
+      var h1 = document.querySelector('main h1');
+      if (h1) h1.textContent = displayName;
+      var emailEl = h1 ? h1.nextElementSibling : null;
+      if (emailEl && user.email) emailEl.textContent = user.email;
+      document.querySelectorAll('main span').forEach(function (sp) {
+        if (sp.textContent.trim() === 'TN') sp.textContent = initials;
+      });
+      var switchLink = document.querySelector('header a[href="dang-nhap.html"]');
+      if (switchLink) {
+        var mLogout = document.createElement('button');
+        mLogout.type = 'button';
+        mLogout.className = 'shrink-0 min-h-[44px] px-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-error font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap';
+        mLogout.innerHTML = '<span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span><span>Đăng xuất</span>';
+        mLogout.addEventListener('click', function () { void performLogout('dang-nhap.html'); });
+        switchLink.replaceWith(mLogout);
+      }
+    }
+  }
+
   function mountShell() {
     ensureFavicon();
     ensureSkipLink();
@@ -604,6 +835,8 @@
   initPortalFilter();
   initMovieQueryHydration();
   initFriendlyFormEnhancements();
+  initLoginForms();
+  void initCustomerSession();
 
   window.XiTrumUI = {
     getState: function () { return Object.assign({}, uiState); },
