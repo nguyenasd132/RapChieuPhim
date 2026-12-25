@@ -31,9 +31,11 @@ export class StaffRoutes {
     if (route === 'GET /staff/pos/screenings') return json(res,200,await this.ops.screenings(actor));
     if (route === 'GET /staff/pos/seats') return json(res,200,await this.ops.seats(actor,url?.searchParams.get('screening')));
     if (route === 'GET /staff/pos/products') return json(res,200,await this.ops.products(actor));
+    if (route === 'POST /staff/pos/products/stock') return json(res,200,await this.ops.updateProductStock(actor,await input(req)));
     if (route === 'POST /staff/pos/orders') return json(res,201,await this.ops.createOrder(actor,await input(req)));
     if (route === 'POST /staff/pos/pay') return json(res,200,await this.ops.pay(actor,await input(req)));
     if (route === 'GET /staff/combos') return json(res,200,await this.ops.combos(actor,url?.searchParams || new URLSearchParams()));
+    if (route === 'POST /staff/combos/ready') return json(res,200,await this.ops.markComboReady(actor,await input(req)));
     if (route === 'POST /staff/combos/claim') return json(res,200,await this.ops.claimCombo(actor,await input(req)));
     return json(res,404,{message:'Không tìm thấy chức năng.'});
   }

@@ -256,6 +256,15 @@
       if (sbName) sbName.textContent = session.name;
       if (sbInit) sbInit.textContent = initials || 'NV';
       if (sbRole) sbRole.textContent = session.role === 'QUAN_LY_CA' ? 'Trưởng ca · Soát vé QR' : 'NV Bán vé · Soát vé QR';
+      try {
+        const cur = await api<{ staff?: { cinemaName?: string }; shift?: { counter?: string } | null }>('/staff/shift/current');
+        const sub = document.getElementById('staff-header-sub');
+        if (sub && cur?.staff?.cinemaName) {
+          sub.textContent = cur.staff.cinemaName + (cur.shift?.counter ? ' · ' + cur.shift.counter : ' · Cổng soát vé QR');
+        }
+      } catch {
+        /* giữ nhãn mặc định nếu không lấy được rạp */
+      }
       syncStats();
       report('Nhập mã hoặc quét QR để tra vé.');
       input.focus();

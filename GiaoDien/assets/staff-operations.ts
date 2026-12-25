@@ -56,7 +56,7 @@
             : tone === 'warning'
               ? 'bg-amber-50 text-amber-800 border border-amber-200'
               : 'bg-light-surface-variant text-light-primary border border-light-outline-variant';
-      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 ' + toneCls;
+      pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 ' + toneCls;
     }
   };
 
@@ -174,6 +174,7 @@
   main.prepend(shell);
 
   let staff: any = null;
+  let sessionUserId: string = '';
   let userRole = '';
   let shift: any = null;
   let screenings: any[] = [];
@@ -226,6 +227,7 @@
         throw new Error('Vui lòng đăng nhập bằng tài khoản nhân viên bán vé hoặc quản lý ca.');
       }
       userRole = session.role;
+      sessionUserId = String(session.id || session.ma_nguoi_dung || '');
       staff = session;
       const current = await api<any>('/staff/shift/current');
       staff = current.staff;
@@ -238,30 +240,20 @@
         .join('')
         .toUpperCase();
       const stationLabel = page === 'bap-nuoc.html'
-        ? 'Quầy F&B 01'
+        ? 'Quầy F&B'
         : (shift?.counter || 'Chưa mở ca');
-      const roleShort = userRole === 'QUAN_LY_CA' ? 'Trưởng ca' : 'Thu ngân';
+      const roleShort = userRole === 'QUAN_LY_CA' ? 'Trưởng ca' : 'NV Bán vé';
       identity.textContent = displayName + (userRole === 'QUAN_LY_CA' ? ' · Trưởng ca' : '');
       headerAccountPill.hidden = false;
       const headerSub = document.getElementById('staff-header-sub');
       if (headerSub) {
         headerSub.textContent = `${staff?.cinemaName || 'Rạp được phân công'} · ${stationLabel} · ${roleShort}`;
       }
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let textNode: Node | null;
-      while ((textNode = walker.nextNode())) {
-        const value = textNode.nodeValue || '';
-        if (value.includes('Lê Thu Hà') || value.includes('Phạm Gia Huy')) {
-          textNode.nodeValue = value.replace(/Lê Thu Hà|Phạm Gia Huy/g, displayName);
-        } else if (value.includes('XiTrum Quận 1')) {
-          textNode.nodeValue = value.replace(
-            /XiTrum Quận 1[^\n]*/g,
-            (staff?.cinemaName || 'Rạp được phân công') + ' · ' + stationLabel
-          );
-        } else if (value.trim() === 'GH' || value.trim() === 'TH') {
-          textNode.nodeValue = initials;
-        }
-      }
+      document.querySelectorAll('[data-staff-name]').forEach(el => { el.textContent = displayName; });
+      document.querySelectorAll('[data-staff-initials]').forEach(el => { el.textContent = initials || 'NV'; });
+      document.querySelectorAll('[data-staff-role]').forEach(el => {
+        el.textContent = `${roleShort} · ${stationLabel}`;
+      });
       login.hidden = true;
       work.hidden = false;
       notice.textContent = '';
@@ -365,15 +357,15 @@
     const t = data.totals || {};
     const expectedCash = Number(t.systemCash ?? t.tien_mat_trong_ket ?? 0);
     const summary = panel('Ca đang mở · ' + shift.reportCode);
-    const kpiGrid = node('div', 'grid grid-cols-2 md:grid-cols-4 gap-gutter-md');
+    const kpiGrid = node('div', 'grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-gutter-md');
     [
       ['Vé đã bán', t.so_ve],
       ['Combo đã bán', t.so_combo],
       ['Tổng thu trong ca', money(Number(t.tong_thu || 0))],
       ['Tiền mặt hệ thống', money(expectedCash)],
     ].forEach(([k, v]) => {
-      const c = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md');
-      c.append(node('span', 'text-label-sm text-light-on-surface-variant', String(k)), node('p', 'font-mono text-title-md tabular-nums mt-1', String(v ?? 0)));
+      const c = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md min-w-0');
+      c.append(node('span', 'text-label-sm text-light-on-surface-variant block', String(k)), node('p', 'font-mono text-title-sm sm:text-title-md tabular-nums mt-1 break-words', String(v ?? 0)));
       kpiGrid.append(c);
     });
     summary.append(kpiGrid);
@@ -390,7 +382,7 @@
     );
     summary.append(methods);
 
-    const denominations = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    const denominations = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500];
     const countsGrid = node('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm');
 
     const diffBanner = node(
@@ -608,16 +600,25 @@
                 s.confirmedAt ? 'Trưởng ca đã ký' : s.status === 'DA_CHOT' ? 'Chờ trưởng ca xác nhận' : 'Đang mở ca'
               )
             );
+            const isOpen = s.status === 'DANG_MO';
             const meta = node(
               'p',
               'font-mono text-label-sm text-light-on-surface-variant tabular-nums',
-              `Đầu ca: ${money(Number(s.openingCash || 0))} · Hệ thống: ${money(Number(s.systemCash || 0))} · Kiểm đếm: ${money(Number(s.countedCash || 0))} · Chênh lệch: ${money(Number(s.variance || 0))}`
+              isOpen
+                ? `Đầu ca: ${money(Number(s.openingCash || 0))} · Hệ thống (tạm tính): ${money(Number(s.systemCash || 0))}`
+                : `Đầu ca: ${money(Number(s.openingCash || 0))} · Hệ thống: ${money(Number(s.systemCash || 0))} · Kiểm đếm: ${money(Number(s.countedCash || 0))} · Chênh lệch: ${money(Number(s.variance || 0))}`
             );
             card.append(top, meta);
+            if (s.cashierNote) {
+              card.append(node('p', 'text-body-sm text-light-on-surface bg-amber-50/80 border border-amber-200 rounded px-2.5 py-1.5', 'Giải trình thu ngân: ' + s.cashierNote));
+            }
             if (s.supervisorNote) {
               card.append(node('p', 'text-body-sm text-light-on-surface-variant', 'Ghi chú trưởng ca: ' + s.supervisorNote));
             }
-            if (s.status === 'DA_CHOT' && !s.confirmedAt) {
+            const isSelfShift = sessionUserId && String(s.staffId) === sessionUserId;
+            if (s.status === 'DA_CHOT' && !s.confirmedAt && isSelfShift) {
+              card.append(node('p', 'text-label-sm text-warning font-label', 'Ca của chính bạn — cần một Trưởng ca khác ký xác nhận đối chiếu.'));
+            } else if (s.status === 'DA_CHOT' && !s.confirmedAt) {
               const row = node('div', 'flex flex-wrap items-end gap-2 pt-1');
               const supNote = field('Ghi chú xác nhận (tùy chọn)', 'text');
               supNote.wrap.classList.add('flex-1', 'min-w-[200px]');
@@ -666,7 +667,7 @@
     const rightCol = node('aside', 'lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20 flex flex-col gap-gutter-md');
 
     const step1 = panel('1. Chọn suất chiếu & sơ đồ ghế');
-    const show = node('select', 'w-full min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-low px-3 py-2 text-body-md') as HTMLSelectElement;
+    const show = node('select', 'w-full min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-low pl-3 pr-9 py-2 text-body-md text-ellipsis') as HTMLSelectElement;
     show.append(new Option('— Chọn suất chiếu —', ''));
     screenings.forEach(s => show.append(new Option(`${s.movie} · ${date(s.starts)} · ${s.room} (${s.availableSeats ?? '?'} trống)`, String(s.id))));
 
@@ -1076,40 +1077,21 @@
     content.append(layout);
   }
 
-  // UX-06: Full F&B Express Workspace (4 Live KPIs + 3-Stage Order Queue + Counter Stock Panel)
+    // UX-06: Full F&B Express Workspace backed 100% by PostgreSQL (san_pham_ban_kem.ton_kho & chi_tiet_combo.ready_at)
   async function renderCombos() {
     resetContent();
 
-    const READY_STORAGE_KEY = 'xitrum.fb.ready.orders.v1';
-    const STOCK_STORAGE_KEY = 'xitrum.fb.stock.v1';
-
-    const readReadySet = (): Set<string> => {
-      try { return new Set(JSON.parse(localStorage.getItem(READY_STORAGE_KEY) || '[]')); } catch { return new Set(); }
-    };
-    const saveReadySet = (set: Set<string>) => {
-      try { localStorage.setItem(READY_STORAGE_KEY, JSON.stringify([...set])); } catch {}
-    };
-
-    type StockItem = { id: string; name: string; unit: string; qty: number; image: string };
-    const defaultStock: StockItem[] = [
-      { id: 'pop-butter', name: 'Bắp rang vị bơ lớn', unit: 'hộp', qty: 42, image: '../assets/images/combo-couple.png' },
-      { id: 'pop-caramel', name: 'Bắp Caramel mật ong', unit: 'hộp', qty: 8, image: '../assets/images/snack-bap-caramel.png' },
-      { id: 'tea-peach', name: 'Trà Đào Cam Sả 700ml', unit: 'ly', qty: 26, image: '../assets/images/drink-tra-dao-cam-sa.png' },
-      { id: 'soda-fresh', name: 'Nước ngọt tươi (Pepsi / 7Up)', unit: 'ly', qty: 54, image: '../assets/images/combo-solo.png' },
-    ];
-    const readStock = (): StockItem[] => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STOCK_STORAGE_KEY) || 'null');
-        if (Array.isArray(saved) && saved.length) return saved;
-      } catch {}
-      return defaultStock.map(x => ({ ...x }));
-    };
-    const saveStock = (items: StockItem[]) => {
-      try { localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(items)); } catch {}
+    const productImageFor = (name: string, id: number): string => {
+      const lower = String(name || '').toLowerCase();
+      if (lower.includes('couple')) return '../assets/images/combo-couple.png';
+      if (lower.includes('solo')) return '../assets/images/combo-solo.png';
+      if (lower.includes('caramel') || lower.includes('bắp')) return '../assets/images/snack-bap-caramel.png';
+      if (lower.includes('trà') || lower.includes('nước')) return '../assets/images/drink-tra-dao-cam-sa.png';
+      return id % 2 === 0 ? '../assets/images/combo-solo.png' : '../assets/images/combo-couple.png';
     };
 
-    const readyOrders = readReadySet();
-    const stockItems = readStock();
+    type StockItem = { id: number; name: string; price: number; combo: boolean; qty: number; image: string };
+    let stockItems: StockItem[] = [];
 
     // 1. Top 4 KPI Cards (matching bap-nuoc.html Stitch layout)
     const kpiGrid = node('section', 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md');
@@ -1127,9 +1109,9 @@
       return { val, sub };
     };
     const kpiPrep = makeKpi('Đơn đang chuẩn bị', 'skillet', 'Đơn mới chờ ra món', 'text-warning');
-    const kpiReady = makeKpi('Chờ khách nhận', 'takeout_dining', 'Đã xong món tại quầy', 'text-light-primary');
+    const kpiReady = makeKpi('Chờ khách nhận', 'takeout_dining', 'Đã báo xong món (DB)', 'text-light-primary');
     const kpiDone = makeKpi('Đã giao trong ca', 'task_alt', 'Đồng bộ trực tiếp DB', 'text-success');
-    const kpiStock = makeKpi('Cảnh báo tồn kho', 'inventory_2', 'Kiểm tra nguyên liệu', 'text-warning');
+    const kpiStock = makeKpi('Cảnh báo tồn kho', 'inventory_2', 'Đồng bộ bảng sản phẩm', 'text-warning');
 
     // 2. 12-Col Split: Left 7 Cols Express Queue + Right 5 Cols Counter Stock
     const split = node('section', 'grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start');
@@ -1164,11 +1146,11 @@
 
     type ComboFilter = 'all' | 'prep' | 'ready' | 'done';
     let currentFilter: ComboFilter = 'prep';
-    const tabsWrap = node('div', 'flex flex-wrap gap-2');
+    const tabsWrap = node('div', 'flex gap-2 overflow-x-auto pb-1');
     tabsWrap.setAttribute('role', 'tablist');
     const tabDefs: [ComboFilter, string][] = [
       ['prep', 'Đang chuẩn bị'],
-      ['ready', 'Chờ khách nhận'],
+      ['ready', 'Chờ nhận'],
       ['done', 'Đã giao'],
       ['all', 'Tất cả'],
     ];
@@ -1178,8 +1160,8 @@
         const active = tb.dataset.status === currentFilter;
         tb.setAttribute('aria-selected', active ? 'true' : 'false');
         tb.className = active
-          ? 'min-h-[44px] px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
-          : 'min-h-[44px] px-3.5 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm whitespace-nowrap';
+          ? 'min-h-[44px] px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap shrink-0'
+          : 'min-h-[44px] px-3.5 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm whitespace-nowrap shrink-0';
       });
     };
 
@@ -1193,7 +1175,8 @@
     const getOrderStage = (row: any): 'prep' | 'ready' | 'done' => {
       const allClaimed = row.claimed === true || (Array.isArray(row.items) && row.items.length > 0 && row.items.every((it: any) => Boolean(it.claimedAt)));
       if (allClaimed) return 'done';
-      return readyOrders.has(String(row.orderId)) ? 'ready' : 'prep';
+      const anyReady = row.ready === true || (Array.isArray(row.items) && row.items.some((it: any) => Boolean(it.readyAt) && !it.claimedAt));
+      return anyReady ? 'ready' : 'prep';
     };
 
     const updateKpis = () => {
@@ -1224,8 +1207,8 @@
       const lowItems = stockItems.filter(s => s.qty <= 10);
       kpiStock.val.textContent = pad2(lowItems.length) + ' món';
       kpiStock.sub.textContent = lowItems.length
-        ? lowItems[0].name + ' còn ' + lowItems[0].qty + ' ' + lowItems[0].unit
-        : 'Tất cả nguyên liệu đủ phục vụ';
+        ? lowItems[0].name + ' còn ' + lowItems[0].qty + ' phần'
+        : 'Tất cả sản phẩm đủ phục vụ';
     };
 
     const renderList = () => {
@@ -1262,14 +1245,18 @@
 
         topRow.append(leftMeta);
 
-        // Quick 2-step prep toggle ("Xong món" -> moves to Chờ khách nhận)
         if (stage === 'prep') {
           const readyBtn = btn('Xong món', 'min-h-[44px] px-3.5 py-2 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap');
-          readyBtn.addEventListener('click', () => {
-            readyOrders.add(String(row.orderId));
-            saveReadySet(readyOrders);
-            toast('Đã báo xong món đơn ' + (row.bookingCode || row.orderCode) + ' — chuyển sang Chờ khách nhận.', 'info');
-            renderList();
+          readyBtn.addEventListener('click', async () => {
+            readyBtn.disabled = true;
+            try {
+              await api('/staff/combos/ready', { orderId: row.orderId });
+              toast('Đã báo xong món đơn ' + (row.bookingCode || row.orderCode) + ' (đã lưu DB).', 'info');
+              await load();
+            } catch (e) {
+              msg(notice, (e as Error).message);
+              readyBtn.disabled = false;
+            }
           });
           topRow.append(readyBtn);
         }
@@ -1291,8 +1278,6 @@
               claim.disabled = true;
               try {
                 await api('/staff/combos/claim', { orderId: row.orderId, productId: it.productId });
-                readyOrders.delete(String(row.orderId));
-                saveReadySet(readyOrders);
                 toast('Đã xác nhận giao ' + it.name + '.', 'success');
                 await load();
               } catch (e) {
@@ -1314,6 +1299,87 @@
           renderList();
         });
         pagerWrap.append(moreBtn);
+      }
+    };
+
+    // Right 5 Cols: Live PostgreSQL Counter Stock (san_pham_ban_kem.ton_kho)
+    const stockCard = node('div', 'lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md');
+    const stockHead = node('div', 'flex items-center justify-between gap-gutter-sm');
+    stockHead.append(
+      node('h3', 'font-headline text-title-md text-light-on-surface', 'Tồn kho nhanh tại quầy'),
+      node('span', 'font-label text-label-sm text-light-on-surface-variant', 'Đồng bộ PostgreSQL')
+    );
+    const stockList = node('div', 'flex flex-col gap-gutter-sm');
+
+    const renderStock = () => {
+      stockList.replaceChildren();
+      if (!stockItems.length) {
+        stockList.append(node('p', 'text-body-sm text-light-on-surface-variant py-4 text-center', 'Chưa có sản phẩm bắp nước đang bán.'));
+        return;
+      }
+      stockItems.forEach(item => {
+        const row = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2.5');
+        const top = node('div', 'flex items-center gap-3 min-w-0');
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.name;
+        img.className = 'w-11 h-11 rounded object-cover shrink-0';
+        const info = node('div', 'flex flex-col min-w-0 flex-1');
+        const isEmpty = item.qty <= 0;
+        const isLow = item.qty > 0 && item.qty <= 10;
+        info.append(
+          node('span', 'font-label text-label-lg text-light-on-surface leading-snug', item.name),
+          node('span', 'font-mono text-label-sm tabular-nums ' + (isEmpty ? 'text-light-error' : isLow ? 'text-warning' : 'text-light-on-surface-variant'),
+            (isEmpty ? 'Hết hàng (0 phần)' : 'Còn ' + (item.qty < 10 ? '0' + item.qty : item.qty) + ' phần') + ' · ' + money(item.price))
+        );
+        top.append(img, info);
+
+        const bottom = node('div', 'flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/60');
+        const badge = node('span', 'px-2.5 py-0.5 rounded-full border text-label-sm font-label whitespace-nowrap ' +
+          (isEmpty ? 'bg-red-50 border-red-200 text-light-error' : isLow ? 'bg-amber-50 border-amber-200 text-warning' : 'bg-light-surface-container-lowest border-light-outline-variant text-success'),
+          isEmpty ? 'Hết hàng' : isLow ? 'Sắp hết' : 'Còn hàng');
+
+        const ctrl = node('div', 'inline-flex items-center gap-1.5 shrink-0');
+        const minus = btn('−', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
+        minus.setAttribute('aria-label', 'Giảm tồn kho ' + item.name);
+        const plus = btn('+', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
+        plus.setAttribute('aria-label', 'Tăng tồn kho ' + item.name);
+        const adjust = async (delta: number) => {
+          minus.disabled = plus.disabled = true;
+          try {
+            const res = await api<{ product: { id: number; stock: number } }>('/staff/pos/products/stock', { productId: item.id, delta });
+            item.qty = Number(res.product?.stock ?? Math.max(0, item.qty + delta));
+            renderStock();
+            updateKpis();
+          } catch (e) {
+            msg(notice, (e as Error).message);
+            minus.disabled = plus.disabled = false;
+          }
+        };
+        minus.addEventListener('click', () => { void adjust(-1); });
+        plus.addEventListener('click', () => { void adjust(1); });
+        ctrl.append(minus, plus);
+        bottom.append(badge, ctrl);
+        row.append(top, bottom);
+        stockList.append(row);
+      });
+    };
+
+    const loadStock = async () => {
+      try {
+        const prods = await api<any[]>('/staff/pos/products');
+        stockItems = (prods || []).map(p => ({
+          id: Number(p.id),
+          name: String(p.name),
+          price: Number(p.price || 0),
+          combo: Boolean(p.combo),
+          qty: Number(p.stock ?? 0),
+          image: productImageFor(p.name, Number(p.id)),
+        }));
+        renderStock();
+        updateKpis();
+      } catch (e) {
+        msg(notice, (e as Error).message);
       }
     };
 
@@ -1369,69 +1435,10 @@
     });
 
     queueCard.append(queueHead, tabsWrap, searchWrap, summaryBar, list, pagerWrap);
-
-    // Right 5 Cols: Quick Counter Stock (Restored from Gia Huy's F&B Express workspace!)
-    const stockCard = node('div', 'lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md');
-    const stockHead = node('div', 'flex items-center justify-between gap-gutter-sm');
-    stockHead.append(
-      node('h3', 'font-headline text-title-md text-light-on-surface', 'Tồn kho nhanh tại quầy'),
-      node('span', 'font-label text-label-sm text-light-on-surface-variant', 'Cập nhật trực tiếp')
-    );
-    const stockList = node('div', 'flex flex-col gap-gutter-sm');
-
-    const renderStock = () => {
-      stockList.replaceChildren();
-      stockItems.forEach(item => {
-        const row = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2.5');
-        const top = node('div', 'flex items-center gap-3 min-w-0');
-        const img = document.createElement('img');
-        img.src = item.image;
-        img.alt = item.name;
-        img.className = 'w-11 h-11 rounded object-cover shrink-0';
-        const info = node('div', 'flex flex-col min-w-0 flex-1');
-        const isEmpty = item.qty <= 0;
-        const isLow = item.qty > 0 && item.qty <= 10;
-        info.append(
-          node('span', 'font-label text-label-lg text-light-on-surface leading-snug', item.name),
-          node('span', 'font-mono text-label-sm tabular-nums ' + (isEmpty ? 'text-light-error' : isLow ? 'text-warning' : 'text-light-on-surface-variant'),
-            isEmpty ? 'Hết hàng (0 ' + item.unit + ')' : 'Còn ' + (item.qty < 10 ? '0' + item.qty : item.qty) + ' ' + item.unit)
-        );
-        top.append(img, info);
-
-        const bottom = node('div', 'flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/60');
-        const badge = node('span', 'px-2.5 py-0.5 rounded-full border text-label-sm font-label whitespace-nowrap ' +
-          (isEmpty ? 'bg-red-50 border-red-200 text-light-error' : isLow ? 'bg-amber-50 border-amber-200 text-warning' : 'bg-light-surface-container-lowest border-light-outline-variant text-success'),
-          isEmpty ? 'Hết hàng' : isLow ? 'Sắp hết' : 'Còn hàng');
-
-        const ctrl = node('div', 'inline-flex items-center gap-1.5 shrink-0');
-        const minus = btn('−', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
-        minus.setAttribute('aria-label', 'Giảm tồn kho ' + item.name);
-        const plus = btn('+', 'w-11 h-11 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
-        plus.setAttribute('aria-label', 'Tăng tồn kho ' + item.name);
-        minus.addEventListener('click', () => {
-          item.qty = Math.max(0, item.qty - 1);
-          saveStock(stockItems);
-          renderStock();
-          updateKpis();
-        });
-        plus.addEventListener('click', () => {
-          item.qty = Math.min(999, item.qty + 1);
-          saveStock(stockItems);
-          renderStock();
-          updateKpis();
-        });
-        ctrl.append(minus, plus);
-        bottom.append(badge, ctrl);
-        row.append(top, bottom);
-        stockList.append(row);
-      });
-    };
-
-    renderStock();
     stockCard.append(stockHead, stockList);
     split.append(queueCard, stockCard);
     content.append(kpiGrid, split);
-    await load();
+    await Promise.all([load(), loadStock()]);
   }
 
   void start();

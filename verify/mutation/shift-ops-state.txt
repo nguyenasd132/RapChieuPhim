@@ -1,20 +1,25 @@
 $ node verify/ops-check.mjs
 mutate shift-ops-state
 files GiaoDien/assets/ops-core.js
-planted 50 of 460 possible edits (sampled, seed 1, at most 50).
-killed    43. The check failed on a planted defect.
-survived  7. The check passed with the defect in place.
+planted 50 of 461 possible edits (sampled, seed 1, at most 50).
+killed    38. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     43 of 50 caught of the defects that ran, 86%.
+score     38 of 50 caught of the defects that ran, 76%.
 
 survivors. Each is a defect the check did not notice.
-  GiaoDien/assets/ops-core.js:44  logic: || becomes &&
+  GiaoDien/assets/ops-core.js:13  compare: !== becomes ===
+  GiaoDien/assets/ops-core.js:45  throw: delete throw new Error('Bảng kê tiền mặt phải là một đối tượng.');
   GiaoDien/assets/ops-core.js:52  operand: delete || qty < 0
-  GiaoDien/assets/ops-core.js:52  logic: || becomes &&
+  GiaoDien/assets/ops-core.js:92  word: 'MATCHED' becomes 'string'
   GiaoDien/assets/ops-core.js:94  word: 'success' becomes 'object'
   GiaoDien/assets/ops-core.js:136  number: 0 becomes 1
   GiaoDien/assets/ops-core.js:137  condition: !Number.isFinite(expO) || !Number.isFinite(actO) || actO < 0 becomes false
-  GiaoDien/assets/ops-core.js:137  operand: delete !Number.isFinite(expO) ||
+  GiaoDien/assets/ops-core.js:137  operand: delete || !Number.isFinite(actO)
+  GiaoDien/assets/ops-core.js:152  word: 'CONFIRMED' becomes 'string'
+  GiaoDien/assets/ops-core.js:153  logic: || becomes &&
+  GiaoDien/assets/ops-core.js:197  word: 'truong_ca' becomes 'string'
+  GiaoDien/assets/ops-core.js:216  compare: < becomes <=
 
 next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
 
@@ -24,53 +29,53 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
+  survived  GiaoDien/assets/ops-core.js:13  compare: !== becomes ===
   killed    GiaoDien/assets/ops-core.js:14  number: 500000 becomes 500001. exit 1
-  killed    GiaoDien/assets/ops-core.js:35  condition: !m becomes false. exit 1
-  survived  GiaoDien/assets/ops-core.js:44  logic: || becomes &&
+  killed    GiaoDien/assets/ops-core.js:27  word: 'string' becomes 'success'. exit 1
+  killed    GiaoDien/assets/ops-core.js:35  condition: !m becomes true. exit 1
+  killed    GiaoDien/assets/ops-core.js:44  word: 'object' becomes 'UNCOUNTED'. exit 1
+  survived  GiaoDien/assets/ops-core.js:45  throw: delete throw new Error('Bảng kê tiền mặt phải là một đối tượng.');
   survived  GiaoDien/assets/ops-core.js:52  operand: delete || qty < 0
   killed    GiaoDien/assets/ops-core.js:52  operand: delete || !Number.isInteger(qty). exit 1
-  survived  GiaoDien/assets/ops-core.js:52  logic: || becomes &&
   killed    GiaoDien/assets/ops-core.js:67  condition: !Number.isFinite(target) || target < 0 || !Number.isInteger(target) becomes true. exit 1
+  killed    GiaoDien/assets/ops-core.js:75  arithmetic: * becomes /. exit 1
+  killed    GiaoDien/assets/ops-core.js:87  number: 0 becomes 1. exit 1
+  survived  GiaoDien/assets/ops-core.js:92  word: 'MATCHED' becomes 'string'
   survived  GiaoDien/assets/ops-core.js:94  word: 'success' becomes 'object'
-  killed    GiaoDien/assets/ops-core.js:98  word: 'MATCHED' becomes 'undefined'. exit 1
-  killed    GiaoDien/assets/ops-core.js:98  word: 'MATCHED' becomes 'UNCOUNTED'. exit 1
+  killed    GiaoDien/assets/ops-core.js:98  word: 'MATCHED' becomes 'string'. exit 1
   killed    GiaoDien/assets/ops-core.js:101  boolean: false becomes true. exit 1
   killed    GiaoDien/assets/ops-core.js:102  condition: countedCash === 0 && sys > 0 becomes false. exit 1
-  killed    GiaoDien/assets/ops-core.js:103  word: 'UNCOUNTED' becomes 'VNPay'. exit 1
+  killed    GiaoDien/assets/ops-core.js:102  compare: === becomes !==. exit 1
+  killed    GiaoDien/assets/ops-core.js:105  word: 'warning' becomes 'undefined'. exit 1
   killed    GiaoDien/assets/ops-core.js:107  condition: variance > 0 becomes false. exit 1
-  killed    GiaoDien/assets/ops-core.js:108  word: 'OVER' becomes 'string'. exit 1
-  killed    GiaoDien/assets/ops-core.js:108  word: 'OVER' becomes 'MATCHED'. exit 1
-  killed    GiaoDien/assets/ops-core.js:113  word: 'SHORT' becomes 'MATCHED'. exit 1
+  killed    GiaoDien/assets/ops-core.js:108  word: 'OVER' becomes 'VNPay'. exit 1
+  killed    GiaoDien/assets/ops-core.js:115  word: 'error' becomes 'VNPay'. exit 1
   survived  GiaoDien/assets/ops-core.js:136  number: 0 becomes 1
+  killed    GiaoDien/assets/ops-core.js:137  condition: !Number.isFinite(expO) || !Number.isFinite(actO) || actO < 0 becomes true. exit 1
   survived  GiaoDien/assets/ops-core.js:137  condition: !Number.isFinite(expO) || !Number.isFinite(actO) || actO < 0 becomes false
-  survived  GiaoDien/assets/ops-core.js:137  operand: delete !Number.isFinite(expO) ||
-  killed    GiaoDien/assets/ops-core.js:141  word: 'string' becomes 'undefined'. exit 1
-  killed    GiaoDien/assets/ops-core.js:152  word: 'DANG_MO' becomes 'MATCHED'. exit 1
-  killed    GiaoDien/assets/ops-core.js:152  word: 'DA_CHOT' becomes 'undefined'. exit 1
-  killed    GiaoDien/assets/ops-core.js:152  word: 'DA_CHOT' becomes 'VNPay'. exit 1
-  killed    GiaoDien/assets/ops-core.js:159  word: 'NHAN_VIEN_BAN_VE' becomes 'object'. exit 1
-  killed    GiaoDien/assets/ops-core.js:160  throw: delete throw new Error('Không có quyền mở ca.');. exit 1
-  killed    GiaoDien/assets/ops-core.js:162  word: 'NONE' becomes 'undefined'. exit 1
-  killed    GiaoDien/assets/ops-core.js:162  word: 'NONE' becomes 'success'. exit 1
+  survived  GiaoDien/assets/ops-core.js:137  operand: delete || !Number.isFinite(actO)
+  killed    GiaoDien/assets/ops-core.js:141  word: 'string' becomes 'MATCHED'. exit 1
+  killed    GiaoDien/assets/ops-core.js:141  word: 'string' becomes 'success'. exit 1
+  survived  GiaoDien/assets/ops-core.js:152  word: 'CONFIRMED' becomes 'string'
+  survived  GiaoDien/assets/ops-core.js:153  logic: || becomes &&
+  killed    GiaoDien/assets/ops-core.js:159  condition: !['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(role) becomes false. exit 1
   killed    GiaoDien/assets/ops-core.js:166  condition: !Number.isInteger(openingCash) || openingCash < 0 becomes false. exit 1
-  killed    GiaoDien/assets/ops-core.js:166  logic: || becomes &&. exit 1
-  killed    GiaoDien/assets/ops-core.js:169  word: 'DANG_MO' becomes 'object'. exit 1
-  killed    GiaoDien/assets/ops-core.js:171  word: 'RECORD_CASH_SALE' becomes 'object'. exit 1
-  killed    GiaoDien/assets/ops-core.js:172  compare: !== becomes ===. exit 1
-  killed    GiaoDien/assets/ops-core.js:172  throw: delete throw new Error('Chỉ ghi nhận doanh thu khi ca đang mở.');. exit 1
-  killed    GiaoDien/assets/ops-core.js:174  condition: !Number.isInteger(amount) || amount <= 0 becomes true. exit 1
   killed    GiaoDien/assets/ops-core.js:174  condition: !Number.isInteger(amount) || amount <= 0 becomes false. exit 1
   killed    GiaoDien/assets/ops-core.js:178  word: 'CLOSE' becomes 'object'. exit 1
+  killed    GiaoDien/assets/ops-core.js:178  word: 'CLOSE' becomes 'success'. exit 1
   killed    GiaoDien/assets/ops-core.js:179  condition: !['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(role) becomes true. exit 1
   killed    GiaoDien/assets/ops-core.js:179  word: 'NHAN_VIEN_BAN_VE' becomes 'VNPay'. exit 1
-  killed    GiaoDien/assets/ops-core.js:179  word: 'NHAN_VIEN_BAN_VE' becomes 'string'. exit 1
-  killed    GiaoDien/assets/ops-core.js:184  number: 0 becomes 1. exit 1
-  killed    GiaoDien/assets/ops-core.js:188  word: 'DA_CHOT' becomes 'object'. exit 1
+  killed    GiaoDien/assets/ops-core.js:179  word: 'QUAN_LY_CA' becomes 'object'. exit 1
+  killed    GiaoDien/assets/ops-core.js:182  word: 'DANG_MO' becomes 'object'. exit 1
+  killed    GiaoDien/assets/ops-core.js:184  logic: || becomes &&. exit 1
+  killed    GiaoDien/assets/ops-core.js:185  throw: throw new Error(check.reason); becomes return state;. exit 1
+  killed    GiaoDien/assets/ops-core.js:194  word: 'CONFIRM' becomes 'object'. exit 1
+  killed    GiaoDien/assets/ops-core.js:195  word: 'QUAN_LY_CA' becomes 'undefined'. exit 1
   killed    GiaoDien/assets/ops-core.js:195  word: 'QUAN_LY_CA' becomes 'string'. exit 1
-  killed    GiaoDien/assets/ops-core.js:195  word: 'QUAN_LY_CA' becomes 'success'. exit 1
   killed    GiaoDien/assets/ops-core.js:196  word: 'DA_CHOT' becomes 'object'. exit 1
+  killed    GiaoDien/assets/ops-core.js:197  word: 'CONFIRMED' becomes 'undefined'. exit 1
   killed    GiaoDien/assets/ops-core.js:197  word: 'CONFIRMED' becomes 'string'. exit 1
-  killed    GiaoDien/assets/ops-core.js:197  word: 'CONFIRMED' becomes 'MATCHED'. exit 1
-  killed    GiaoDien/assets/ops-core.js:210  compare: < becomes <=. exit 1
-  killed    GiaoDien/assets/ops-core.js:214  number: 0 becomes 1. exit 1
-  killed    GiaoDien/assets/ops-core.js:214  number: 0 becomes 1. exit 1
+  killed    GiaoDien/assets/ops-core.js:197  word: 'CONFIRMED' becomes 'success'. exit 1
+  survived  GiaoDien/assets/ops-core.js:197  word: 'truong_ca' becomes 'string'
+  killed    GiaoDien/assets/ops-core.js:210  operand: delete || due < 0. exit 1
+  survived  GiaoDien/assets/ops-core.js:216  compare: < becomes <=

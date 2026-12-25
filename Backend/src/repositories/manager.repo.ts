@@ -5,13 +5,38 @@ export class ManagerRepository {
   async getQueue(actor: string) {
     const [requests, refunds, complaints] = await Promise.all([
       queryRows(`SELECT y.ma_yeu_cau AS id,y.so_yeu_cau AS code,y.loai_yeu_cau AS type,y.trang_thai AS status,
-        y.ly_do AS reason,y.tien_hoan AS amount,d.ma_dat_cho AS booking FROM yeu_cau_huy_ve y JOIN don_dat_ve d USING(ma_don)
-        ${screeningJoin} WHERE fn_thuoc_rap($1,p.ma_rap) ORDER BY (y.trang_thai='CHO_DUYET') DESC,y.ma_yeu_cau DESC LIMIT 80`, [actor]),
-      queryRows(`SELECT r.id,r.status,r.amount,r.reason_code AS reason,d.ma_dat_cho AS booking
+        y.ly_do AS reason,y.tien_hoan AS amount,y.ghi_chu_duyet AS note,y.ngay_gui AS created_at,
+        d.ma_dat_cho AS booking,
+        coalesce(u.ho_ten, d.email_nhan_ve, d.so_dien_thoai_lien_he, 'Khách vãng lai') AS customer,
+        coalesce(u.so_dien_thoai, d.so_dien_thoai_lien_he) AS phone,
+        f.ten_phim AS movie,p.ten_phong AS room,s.gio_bat_dau AS starts
+        FROM yeu_cau_huy_ve y JOIN don_dat_ve d USING(ma_don)
+        ${screeningJoin} JOIN phim f USING(ma_phim)
+        LEFT JOIN nguoi_dung u ON u.ma_nguoi_dung=d.ma_nguoi_dung
+        WHERE fn_thuoc_rap($1,p.ma_rap) ORDER BY (y.trang_thai='CHO_DUYET') DESC,y.ma_yeu_cau DESC LIMIT 80`, [actor]),
+      queryRows(`SELECT r.id,r.status,r.amount,r.reason_code AS reason,r.created_at,
+        d.ma_dat_cho AS booking,
+        coalesce(u.ho_ten, d.email_nhan_ve, d.so_dien_thoai_lien_he, 'Khách vãng lai') AS customer,
+        coalesce(u.so_dien_thoai, d.so_dien_thoai_lien_he) AS phone,
+        f.ten_phim AS movie,p.ten_phong AS room,s.gio_bat_dau AS starts
         FROM refunds r JOIN don_dat_ve d ON d.ma_don=r.booking_id ${screeningJoin}
+        JOIN phim f USING(ma_phim)
+        LEFT JOIN nguoi_dung u ON u.ma_nguoi_dung=d.ma_nguoi_dung
         WHERE fn_thuoc_rap($1,p.ma_rap) ORDER BY (r.status<>'DONE') DESC,r.id DESC LIMIT 80`, [actor]),
-      queryRows(`SELECT ma_khieu_nai AS id,so_khieu_nai AS code,trang_thai AS status,tieu_de AS title,
-        noi_dung AS details,phan_hoi_khach AS reply FROM khieu_nai WHERE fn_thuoc_rap($1,ma_rap) ORDER BY ngay_gui DESC LIMIT 80`, [actor])
+      queryRows(`SELECT k.ma_khieu_nai AS id,k.so_khieu_nai AS code,k.trang_thai AS status,
+        k.loai_khieu_nai AS category,k.tieu_de AS title,k.noi_dung AS details,
+        k.phan_hoi_khach AS reply,k.ngay_gui AS created_at,
+        d.ma_dat_cho AS booking,
+        coalesce(u.ho_ten, k.so_dien_thoai_lien_he, 'Khách hàng') AS customer,
+        coalesce(k.so_dien_thoai_lien_he, u.so_dien_thoai) AS phone,
+        f.ten_phim AS movie,p.ten_phong AS room,s.gio_bat_dau AS starts
+        FROM khieu_nai k
+        LEFT JOIN nguoi_dung u ON u.ma_nguoi_dung=k.ma_nguoi_dung
+        LEFT JOIN don_dat_ve d ON d.ma_don=k.ma_don
+        LEFT JOIN suat_chieu s ON s.ma_suat=d.ma_suat
+        LEFT JOIN phim f ON f.ma_phim=s.ma_phim
+        LEFT JOIN phong_chieu p ON p.ma_phong=s.ma_phong
+        WHERE fn_thuoc_rap($1,k.ma_rap) ORDER BY k.ngay_gui DESC LIMIT 80`, [actor])
     ]);
     return { requests, refunds, complaints };
   }
@@ -31,10 +56,22 @@ export class ManagerRepository {
     const params = [from, to, cinema, movie, format];
     const [result, trend] = await Promise.all([
       pool.query('SELECT * FROM fn_bao_cao_doanh_thu($1::date,$2::date,$3::smallint,$4::integer,$5::smallint)', params),
-      pool.query(`SELECT d.ngay::date AS date,coalesce(sum(r.dt_thuan),0)::bigint AS revenue
+      pool.query(`WITH suat AS (
+          SELECT l.ma_suat, (l.gio_bat_dau AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS ngay
+          FROM fn_lich_chieu($1::date,$2::date,$3::smallint) l
+          WHERE l.trang_thai <> 'DA_HUY'
+            AND ($4::integer IS NULL OR l.ma_phim = $4::integer)
+            AND ($5::smallint IS NULL OR l.ma_dinh_dang = $5::smallint)
+        ), by_day AS (
+          SELECT s.ngay, coalesce(sum(v.doanh_thu_thuan),0)::bigint AS revenue
+          FROM suat s
+          JOIN v_doanh_thu_don v ON v.ma_suat = s.ma_suat
+          GROUP BY s.ngay
+        )
+        SELECT to_char(d.ngay::date, 'YYYY-MM-DD') AS date, coalesce(b.revenue,0)::bigint AS revenue
         FROM generate_series($1::date,$2::date,interval '1 day') AS d(ngay)
-        LEFT JOIN LATERAL fn_bao_cao_doanh_thu(d.ngay::date,d.ngay::date,$3::smallint,$4::integer,$5::smallint) r ON true
-        GROUP BY d.ngay ORDER BY d.ngay`, params)
+        LEFT JOIN by_day b ON b.ngay = d.ngay::date
+        ORDER BY d.ngay`, params)
     ]);
     return { from, to, rows: result.rows, trend: trend.rows };
   }

@@ -11,7 +11,7 @@
     root.XiTrumOpsCore = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const DENOMINATIONS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+  const DENOMINATIONS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500];
 
   const PAYMENT_METHOD_LABELS = {
     TIEN_MAT: 'Tiền mặt',

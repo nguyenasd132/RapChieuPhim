@@ -11,7 +11,7 @@ const model = {
   name: 'XiTrum Staff Shift lifecycle, cash reconciliation & POS change state machine',
   assumptions: [
     'single shift lifecycle per staff member without concurrent database writers',
-    'cash amounts are explored over representative VND multiples of 1,000 (0..600,000) to keep the explicit state space finite',
+    'cash amounts are explored over representative VND multiples of 500 (0..605,500) to keep the explicit state space finite while covering 500 VND bills',
     'every step that stays possible is eventually taken (strong fairness)',
   ],
   refuses: 'throw',
@@ -41,8 +41,8 @@ const model = {
     },
     {
       name: 'recordCashSale',
-      params: (s) => (s.systemCash < 600000 ? [100000, 0, -50000] : [0, -50000]),
-      leavesOut: 'Positive cash sales stop at 600,000 VND to bound the state space; zero and negative sale amounts are refused.',
+      params: (s) => (s.systemCash < 600000 ? [105500, 0, -50000] : [0, -50000]),
+      leavesOut: 'Positive cash sales (105,500 VND covering 500 VND increments) stop at >= 600,000 VND to bound the state space; zero and negative sale amounts are refused.',
       pre: (s, amt) => s.status === 'DANG_MO' && Number.isInteger(amt) && amt > 0,
       apply: (s, amt) => opsCore.transitionShift(s, { type: 'RECORD_CASH_SALE', amount: amt }),
       post: [

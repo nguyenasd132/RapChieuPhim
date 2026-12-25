@@ -35,13 +35,15 @@ export class StaffOperations {
       c.ma_nhan_vien AS "staffId", n.ho_ten AS "staffName", r.ten_rap AS "cinemaName",
       c.quay AS counter, c.ten_ca AS name, c.gio_bat_dau_ca AS "startedAt",
       c.gio_ket_thuc_ca AS "endsAt", c.tien_dau_ca AS "openingCash",
-      c.tien_mat_he_thong AS "systemCash", c.tien_mat_kiem_dem AS "countedCash",
-      c.chenh_lech AS variance, c.trang_thai AS status,
+      coalesce(c.tien_mat_he_thong, v.tien_mat_trong_ket, c.tien_dau_ca)::int AS "systemCash",
+      c.tien_mat_kiem_dem AS "countedCash",
+      c.chenh_lech AS variance, c.ghi_chu_chenh_lech AS "cashierNote", c.trang_thai AS status,
       c.ma_truong_ca_xac_nhan AS "confirmedBy", c.xac_nhan_luc AS "confirmedAt",
       c.ghi_chu_truong_ca AS "supervisorNote"
       FROM ca_lam c
+      LEFT JOIN v_doi_soat_ca v ON v.ma_ca = c.ma_ca
       JOIN nguoi_dung n ON n.ma_nguoi_dung = c.ma_nhan_vien
-      JOIN rap_chieu_phim r USING(ma_rap)
+      JOIN rap_chieu_phim r ON r.ma_rap = c.ma_rap
       WHERE fn_thuoc_rap($1, c.ma_rap)
       ORDER BY c.ma_ca DESC LIMIT 50`, [actor]);
     return { shifts: rows };
@@ -132,7 +134,7 @@ export class StaffOperations {
     if(!data.cashCount || typeof data.cashCount!=='object' || Array.isArray(data.cashCount)) throw new ApiError(422,'Bảng kê tiền mặt không hợp lệ.');
     const counts:Record<string,number>={};
     for(const [denom,count] of Object.entries(data.cashCount as Record<string,unknown>)) {
-      if(!/^(1000|2000|5000|10000|20000|50000|100000|200000|500000)$/.test(denom)) throw new ApiError(422,'Mệnh giá tiền không hợp lệ.');
+      if(!/^(500|1000|2000|5000|10000|20000|50000|100000|200000|500000)$/.test(denom)) throw new ApiError(422,'Mệnh giá tiền không hợp lệ.');
       counts[denom]=money(count,'Số tờ tiền');
     }
     return transaction(actor,async db=>{
@@ -175,12 +177,47 @@ export class StaffOperations {
   async products(actor: Actor) {
     await this.assertStaff(actor,'ve:ban_tai_quay');
     const {rows:[shift]}=await pool.query(`SELECT ma_rap FROM ca_lam WHERE ma_nhan_vien=$1 AND trang_thai='DANG_MO' AND fn_thuoc_rap($1,ma_rap) ORDER BY ma_ca DESC LIMIT 1`,[actor]);
-    if(!shift) return [];
+    let cinemaId = shift?.ma_rap;
+    if (!cinemaId) {
+      const {rows:[assigned]}=await pool.query(`SELECT ma_rap FROM phan_cong_nv WHERE ma_nguoi_dung=$1 ORDER BY ngay_phan_cong DESC LIMIT 1`,[actor]);
+      cinemaId = assigned?.ma_rap;
+    }
+    if(!cinemaId) return [];
     const {rows}=await pool.query(`SELECT ma_san_pham AS id,ten_san_pham AS name,mo_ta AS description,
-      don_gia AS price,la_combo AS combo,thanh_phan AS components
+      don_gia AS price,la_combo AS combo,thanh_phan AS components,ton_kho AS stock
       FROM san_pham_ban_kem WHERE dang_ban AND deleted_at IS NULL AND (cinema_id IS NULL OR cinema_id=$1)
-      ORDER BY la_combo DESC,ten_san_pham`,[shift.ma_rap]);
+      ORDER BY la_combo DESC,ma_san_pham`,[cinemaId]);
     return rows;
+  }
+  async updateProductStock(actor: Actor, data: Record<string, unknown>) {
+    await this.assertStaff(actor, 've:ban_tai_quay');
+    const productId = numericId(data.productId, 'Sản phẩm');
+    const hasDelta = data.delta !== undefined && data.delta !== null;
+    const hasStock = data.stock !== undefined && data.stock !== null;
+    if (!hasDelta && !hasStock) throw new ApiError(422, 'Cần truyền delta hoặc stock để cập nhật tồn kho.');
+    const delta = hasDelta ? Number(data.delta) : null;
+    const stock = hasStock ? Number(data.stock) : null;
+    if (delta !== null && (!Number.isSafeInteger(delta) || Math.abs(delta) > 500)) {
+      throw new ApiError(422, 'Mức thay đổi tồn kho không hợp lệ.');
+    }
+    if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0 || stock > 9999)) {
+      throw new ApiError(422, 'Số lượng tồn kho không hợp lệ.');
+    }
+    return transaction(actor, async db => {
+      const { rows: [updated] } = await db.query(
+        `UPDATE san_pham_ban_kem
+         SET ton_kho = CASE
+           WHEN $2::int IS NOT NULL THEN GREATEST(0, LEAST(9999, ton_kho + $2::int))
+           ELSE $3::int
+         END
+         WHERE ma_san_pham = $1 AND deleted_at IS NULL
+           AND (cinema_id IS NULL OR fn_thuoc_rap($4, cinema_id))
+         RETURNING ma_san_pham AS id, ten_san_pham AS name, ton_kho AS stock`,
+        [productId, delta, stock, actor]
+      );
+      if (!updated) throw new ApiError(404, 'Không tìm thấy sản phẩm tại rạp của bạn.');
+      return { product: updated };
+    });
   }
   async createOrder(actor: Actor,data:Record<string,unknown>) {
     await this.assertStaff(actor,'ve:ban_tai_quay');
@@ -242,25 +279,45 @@ export class StaffOperations {
     if(!['pending','claimed','all'].includes(filter)) throw new ApiError(422,'Bộ lọc trạng thái không hợp lệ.');
     const scope=query.get('scope')||'all';
     if(!['active','all'].includes(scope)) throw new ApiError(422,'Phạm vi lọc đơn bắp nước không hợp lệ.');
-    const search=(query.get('q')||'').trim().slice(0,60);
+    const rawSearch=(query.get('q')||'').trim().slice(0,60);
+    const search = rawSearch.replace(/[\\%_]/g, '\\$&');
+    const hasRealSearch = rawSearch.replace(/[%_\\]/g, '').trim().length > 0;
     const {rows}=await pool.query(`SELECT d.ma_don AS "orderId",d.ma_dat_cho AS "bookingCode",d.so_don AS "orderCode",
       d.ngay_dat AS "createdAt",p.ten_phim AS movie,s.gio_bat_dau AS starts,pc.ten_phong AS room,
       string_agg(DISTINCT g.ten_ghe,', ' ORDER BY g.ten_ghe) AS seats,
       n.ho_ten AS customer, jsonb_agg(DISTINCT jsonb_build_object('productId',ct.ma_san_pham,'name',sp.ten_san_pham,
-        'quantity',ct.so_luong,'claimedAt',ct.claimed_at)) AS items,
-      bool_and(ct.claimed_at IS NOT NULL) AS claimed
+        'quantity',ct.so_luong,'readyAt',ct.ready_at,'claimedAt',ct.claimed_at)) AS items,
+      bool_and(ct.claimed_at IS NOT NULL) AS claimed,
+      bool_or(ct.ready_at IS NOT NULL) AND bool_or(ct.claimed_at IS NULL) AS ready
       FROM don_dat_ve d JOIN chi_tiet_combo ct USING(ma_don) JOIN san_pham_ban_kem sp USING(ma_san_pham)
       JOIN suat_chieu s USING(ma_suat) JOIN phim p USING(ma_phim) JOIN phong_chieu pc USING(ma_phong)
       JOIN rap_chieu_phim r USING(ma_rap) LEFT JOIN nguoi_dung n USING(ma_nguoi_dung)
       LEFT JOIN ve_dien_tu v USING(ma_don) LEFT JOIN ghe g USING(ma_ghe)
       WHERE d.trang_thai='DA_THANH_TOAN' AND fn_thuoc_rap($1,r.ma_rap)
-        AND ($4='all' OR $2<>'' OR s.gio_bat_dau >= (date_trunc('day', now() AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh'))
-        AND ($2='' OR d.ma_dat_cho ILIKE '%'||$2||'%' OR EXISTS(
-          SELECT 1 FROM ve_dien_tu vx WHERE vx.ma_don=d.ma_don AND vx.so_ve ILIKE '%'||$2||'%'))
+        AND ($4='all' OR $5::boolean OR s.gio_bat_dau >= (date_trunc('day', now() AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh'))
+        AND ($2='' OR d.ma_dat_cho ILIKE '%'||$2||'%' ESCAPE '\\' OR EXISTS(
+          SELECT 1 FROM ve_dien_tu vx WHERE vx.ma_don=d.ma_don AND vx.so_ve ILIKE '%'||$2||'%' ESCAPE '\\'))
       GROUP BY d.ma_don,p.ten_phim,s.gio_bat_dau,pc.ten_phong,n.ho_ten
       HAVING ($3='all' OR ($3='pending' AND bool_or(ct.claimed_at IS NULL)) OR ($3='claimed' AND bool_and(ct.claimed_at IS NOT NULL)))
-      ORDER BY CASE WHEN $4='active' THEN s.gio_bat_dau END ASC NULLS LAST, d.ngay_dat DESC LIMIT 200`,[actor,search,filter,scope]);
+      ORDER BY CASE WHEN $4='active' THEN s.gio_bat_dau END ASC NULLS LAST, d.ngay_dat DESC LIMIT 200`,[actor,search,filter,scope,hasRealSearch]);
     return rows;
+  }
+  async markComboReady(actor: Actor, data: Record<string, unknown>) {
+    await this.assertStaff(actor, 've:ban_tai_quay');
+    const order = numericId(data.orderId, 'Đơn hàng');
+    return transaction(actor, async db => {
+      const { rows } = await db.query(
+        `UPDATE chi_tiet_combo ct SET ready_at = COALESCE(ct.ready_at, now())
+         FROM don_dat_ve d JOIN suat_chieu s USING(ma_suat) JOIN phong_chieu p USING(ma_phong)
+         WHERE ct.ma_don = $1 AND d.ma_don = ct.ma_don
+           AND d.trang_thai = 'DA_THANH_TOAN' AND fn_thuoc_rap($2, p.ma_rap)
+           AND ct.claimed_at IS NULL
+         RETURNING ct.ma_don AS "orderId", ct.ma_san_pham AS "productId", ct.ready_at AS "readyAt"`,
+        [order, actor]
+      );
+      if (!rows.length) throw new ApiError(409, 'Đơn không tồn tại, đã giao hết hoặc không thuộc rạp của bạn.');
+      return { items: rows };
+    });
   }
   async verifyTicket(actor: Actor, rawCode: unknown, rawDocType: unknown) {
     await this.assertStaff(actor,'ve:xac_thuc');

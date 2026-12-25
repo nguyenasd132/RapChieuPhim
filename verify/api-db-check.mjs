@@ -109,6 +109,18 @@ const staff = new SessionClient('staff-ha');
   const badScope = await staff.req('GET', '/api/tv2/staff/combos?status=pending&scope=invalid');
   check('Staff GET /combos invalid scope (422)', badScope.status === 422, `status=${badScope.status}`);
 
+  const pctWildcard = await staff.req('GET', '/api/tv2/staff/combos?status=all&scope=active&q=%25');
+  check('Staff GET /combos q=% does not bypass active scope', pctWildcard.status === 200 && Array.isArray(pctWildcard.data) && pctWildcard.data.length === 0, `rows=${pctWildcard.data?.length}`);
+
+  const prods = await staff.req('GET', '/api/tv2/staff/pos/products');
+  const firstProd = prods.data?.[0];
+  check('Staff GET /pos/products returns live DB stock', prods.status === 200 && firstProd && typeof firstProd.stock === 'number', `sample=${firstProd?.name}:${firstProd?.stock}`);
+  if (firstProd) {
+    const inc = await staff.req('POST', '/api/tv2/staff/pos/products/stock', { productId: firstProd.id, delta: 1 });
+    const dec = await staff.req('POST', '/api/tv2/staff/pos/products/stock', { productId: firstProd.id, delta: -1 });
+    check('Staff POST /pos/products/stock persists delta to DB', inc.status === 200 && dec.status === 200 && inc.data?.product?.stock === firstProd.stock + 1 && dec.data?.product?.stock === firstProd.stock, `orig=${firstProd.stock}, inc=${inc.data?.product?.stock}, dec=${dec.data?.product?.stock}`);
+  }
+
   // Planted invalid inputs for Staff (must return 4xx, never 500)
   const badLookup = await staff.req('POST', '/api/tv2/staff/lookup', { code: 'INVALID-CODE-999999' });
   check('Staff POST /lookup unknown code (4xx/200 no 500)', badLookup.status < 500, `status=${badLookup.status} msg=${badLookup.data?.message || badLookup.data?.ticket?.issue || ''}`);
@@ -126,7 +138,10 @@ const lead = new SessionClient('shift-lead');
   const l = await lead.login('truongca.q1@xitrum.vn');
   check('Shift Lead (QUAN_LY_CA) login (200)', l.status === 200, `status=${l.status}`);
   const allShifts = await lead.req('GET', '/api/tv2/staff/shift/all');
-  check('Shift Lead GET /staff/shift/all (200)', allShifts.status === 200, `status=${allShifts.status}, count=${Array.isArray(allShifts.data?.shifts) ? allShifts.data.shifts.length : Array.isArray(allShifts.data) ? allShifts.data.length : '?'}`);
+  const shiftsArr = allShifts.data?.shifts || [];
+  const openWithCash = shiftsArr.find(s => s.status === 'DANG_MO' && Number(s.systemCash) > 0);
+  const withCashierNote = shiftsArr.find(s => Boolean(s.cashierNote));
+  check('Shift Lead GET /staff/shift/all (200 + live cash & notes)', allShifts.status === 200 && Boolean(openWithCash) && Boolean(withCashierNote), `count=${shiftsArr.length}, openCash=${openWithCash?.systemCash}, note=${Boolean(withCashierNote)}`);
   const badConfirm = await lead.req('POST', '/api/tv2/staff/shift/confirm', { shiftId: '999999' });
   check('Shift Lead POST /shift/confirm unknown (404 clean msg)', badConfirm.status === 404 && !String(badConfirm.data?.message || '').includes('#999999s'), `status=${badConfirm.status} msg=${badConfirm.data?.message}`);
 }
@@ -161,6 +176,17 @@ const admin = new SessionClient('admin-q1');
   }
 
   // Planted invalid inputs for Admin (must return 4xx, never 500)
+  const revRange = await admin.req('GET', '/api/tv2/manager/revenue?from=2026-12-01&to=2026-12-26');
+  const trendFirst = revRange.data?.trend?.[0]?.date;
+  const trendLast = revRange.data?.trend?.[revRange.data?.trend?.length - 1]?.date;
+  check('Admin GET /revenue trend dates exact VN YYYY-MM-DD', revRange.status === 200 && trendFirst === '2026-12-01' && trendLast === '2026-12-26', `first=${trendFirst}, last=${trendLast}`);
+
+  const badShrink = await admin.req('PATCH', '/api/tv2/manager/admin/rooms', { id: '5', capacity: 5 });
+  check('Admin PATCH /rooms shrink below seats (409)', badShrink.status === 409, `status=${badShrink.status} msg=${badShrink.data?.message}`);
+
+  const badImax2d = await admin.req('POST', '/api/tv2/manager/admin/screenings', { movie: '1', room: '5', format: '1', starts: '2027-02-01T10:00:00Z', ends: '2027-02-01T12:00:00Z', clean_until: '2027-02-01T12:15:00Z', regular_price: 90000, vip_price: 110000, sweetbox_price: 200000 });
+  check('Admin POST /screenings IMAX in 2D room blocked (422)', badImax2d.status === 422, `status=${badImax2d.status} msg=${badImax2d.data?.message}`);
+
   const badRev = await admin.req('GET', '/api/tv2/manager/revenue?from=2026-12-30&to=2026-12-01');
   check('Admin GET /revenue invalid range (422)', badRev.status >= 400 && badRev.status < 500, `status=${badRev.status} msg=${badRev.data?.message}`);
 

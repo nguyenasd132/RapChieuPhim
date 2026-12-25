@@ -2,42 +2,42 @@
 # command: node verify/ops-check.mjs
 # defect: GiaoDien/assets/ops-core.js:14 number: 500000 becomes 500001
 # exit: 1
-# digest: 86f54f2040f301d0
+# digest: 6a05c6d00c2c1920
 FAIL  shift-ops-state. a planted defect made the check fail at GiaoDien/assets/ops-core.js:14: number: 500000 becomes 500001 (exit 1)
-Model XiTrum Staff Shift lifecycle, cash reconciliation & POS change state machine. 68 states, 81 transitions, deepest path 9.
+Model XiTrum Staff Shift lifecycle, cash reconciliation & POS change state machine. 64 states, 75 transitions, deepest path 9.
 Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
   assumes single shift lifecycle per staff member without concurrent database writers
-  assumes cash amounts are explored over representative VND multiples of 1,000 (0..600,000) to keep the explicit state space finite
+  assumes cash amounts are explored over representative VND multiples of 500 (0..605,500) to keep the explicit state space finite while covering 500 VND bills
   assumes every step that stays possible is eventually taken (strong fairness)
   assumes openShift is not tried with every kind of value: Only representative roles (staff, shift lead, customer) and openingCash values (0, 100k, 500k, -1k) are enumerated.
-  assumes recordCashSale is not tried with every kind of value: Positive cash sales stop at 600,000 VND to bound the state space; zero and negative sale amounts are refused.
+  assumes recordCashSale is not tried with every kind of value: Positive cash sales (105,500 VND covering 500 VND increments) stop at >= 600,000 VND to bound the state space; zero and negative sale amounts are refused.
   assumes closeShiftExact is not tried with every kind of value: Only cashier, shift lead, and customer roles are tried; exact counts are computed via decomposeVndDenominations.
   assumes closeShiftShort is not tried with every kind of value: Only zero-drawer short counts with note vs empty note are enumerated.
   assumes confirmShift is not tried with every kind of value: Only shift lead, cashier, and customer roles are tried.
-pass  inv:non-negative cash and monotonic systemCash. 68 states checked, exhaustive
-pass  inv:exact variance identity. 68 states checked, exhaustive
-pass  inv:reconciliation badge never falsely reports MATCHED. 68 states checked, exhaustive
-FAIL  inv:denomination round-trip and POS change accuracy. VND decomposition lost remainder (and 8 more). Steps: openShift({"role":"NHAN_VIEN_BAN_VE","openingCash":500000}), recordCashSale(100000).
-pass  inv:supervisor confirmation exists iff CONFIRMED. 68 states checked, exhaustive
-FAIL  inv:formatting, reconciliation tones, and error boundaries hold. MATCHED tone/note broken (and 67 more).
-pass  guard:openShift. 340 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
+pass  inv:non-negative cash and monotonic systemCash. 64 states checked, exhaustive
+pass  inv:exact variance identity. 64 states checked, exhaustive
+pass  inv:reconciliation badge never falsely reports MATCHED. 64 states checked, exhaustive
+FAIL  inv:denomination round-trip and POS change accuracy. VND decomposition lost remainder (and 14 more). Steps: openShift({"role":"NHAN_VIEN_BAN_VE","openingCash":500000}), recordCashSale(105500).
+pass  inv:supervisor confirmation exists iff CONFIRMED. 64 states checked, exhaustive
+FAIL  inv:formatting, reconciliation tones, and error boundaries hold. MATCHED tone/note broken (and 63 more).
+pass  guard:openShift. 320 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
 pass  post:openShift. 3 transitions checked, exhaustive
 pass  pinned:openShift. every transition was already rejected by a postcondition or an invariant, so no field was asked about
 pass  values:openShift. tried [{"role":"NHAN_VIEN_BAN_VE","openingCash":0},{"role":"NHAN_VIEN_BAN_VE","openingCash":500000},{"role":"QUAN_LY_CA","openingCash":100000},{"role":"K.... Some kinds of value are left out on purpose: Only representative roles (staff, shift lead, customer) and openingCash values (0, 100k, 500k, -1k) are enumerated.
-pass  guard:recordCashSale. 195 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
+pass  guard:recordCashSale. 183 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
 pass  post:recordCashSale. 12 transitions checked, exhaustive
 pass  pinned:recordCashSale. every transition was already rejected by a postcondition or an invariant, so no field was asked about
-pass  values:recordCashSale. tried [100000,0,-50000]. Some kinds of value are left out on purpose: Positive cash sales stop at 600,000 VND to bound the state space; zero and negative sale amounts are refused.
-FAIL  guard:closeShiftExact. the model allows closeShiftExact("NHAN_VIEN_BAN_VE") but the implementation refused it: Bắt buộc ghi chú khi số tiền kiểm đếm lệch hệ thống. (and 5 more). Steps: openShift({"role":"NHAN_VIEN_BAN_VE","openingCash":500000}), recordCashSale(100000), closeShiftExact("NHAN_VIEN_BAN_VE").
-pass  post:closeShiftExact. 24 transitions checked, exhaustive
+pass  values:recordCashSale. tried [105500,0,-50000]. Some kinds of value are left out on purpose: Positive cash sales (105,500 VND covering 500 VND increments) stop at >= 600,000 VND to bound the state space; zero and negative sale amounts are refused.
+FAIL  guard:closeShiftExact. the model allows closeShiftExact("NHAN_VIEN_BAN_VE") but the implementation refused it: Bắt buộc ghi chú khi số tiền kiểm đếm lệch hệ thống. (and 9 more). Steps: openShift({"role":"NHAN_VIEN_BAN_VE","openingCash":500000}), recordCashSale(105500), closeShiftExact("NHAN_VIEN_BAN_VE").
+pass  post:closeShiftExact. 20 transitions checked, exhaustive
 pass  pinned:closeShiftExact. every transition was already rejected by a postcondition or an invariant, so no field was asked about
 pass  values:closeShiftExact. tried ["NHAN_VIEN_BAN_VE","QUAN_LY_CA","KHACH_HANG"]. Some kinds of value are left out on purpose: Only cashier, shift lead, and customer roles are tried; exact counts are computed via decomposeVndDenominations.
-pass  guard:closeShiftShort. 204 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
+pass  guard:closeShiftShort. 192 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
 pass  post:closeShiftShort. 16 transitions checked, exhaustive
 pass  pinned:closeShiftShort. every transition was already rejected by a postcondition or an invariant, so no field was asked about
 pass  values:closeShiftShort. tried [{"role":"NHAN_VIEN_BAN_VE","note":"Trả nhầm tiền thừa"},{"role":"NHAN_VIEN_BAN_VE","note":""},{"role":"KHACH_HANG","note":"Không có quyền"}]. Some kinds of value are left out on purpose: Only zero-drawer short counts with note vs empty note are enumerated.
-pass  guard:confirmShift. 204 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
-pass  post:confirmShift. 26 transitions checked, exhaustive
+pass  guard:confirmShift. 192 enabled and refused cases agree with the implementation, every refusal an error, exhaustive
+pass  post:confirmShift. 24 transitions checked, exhaustive
 pass  pinned:confirmShift. every transition was already rejected by a postcondition or an invariant, so no field was asked about
 pass  values:confirmShift. tried ["QUAN_LY_CA","NHAN_VIEN_BAN_VE","KHACH_HANG"]. Some kinds of value are left out on purpose: Only shift lead, cashier, and customer roles are tried.
 pass  pure. no apply changed its input

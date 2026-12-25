@@ -18,8 +18,14 @@ export class ManagerService {
       }
       return v;
     };
-    const from = parseDate(params.get('from'), new Date().toISOString().slice(0, 8) + '01');
-    const to = parseDate(params.get('to'), new Date().toISOString().slice(0, 10));
+    const vnToday = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+    const from = parseDate(params.get('from'), vnToday.slice(0, 8) + '01');
+    const to = parseDate(params.get('to'), vnToday);
     if (from > to) throw new ApiError(422, 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.');
     const movie = params.get('movie');
     const format = params.get('format');

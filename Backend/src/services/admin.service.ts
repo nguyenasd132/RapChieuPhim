@@ -199,7 +199,7 @@ export class AdminService {
           vipRows.push(letters[i]);
         }
         const sweetbox = rowsCount >= 4 && cols % 2 === 0;
-        await this.repo.bulkGenerateSeats(actor, String(created.id), rowsCount, cols, vipRows, sweetbox);
+        await this.repo.bulkGenerateSeats(actor, String(created.id), rowsCount, cols, vipRows, sweetbox, capacity);
       }
       return { status: 201, body: created };
     }
@@ -217,9 +217,10 @@ export class AdminService {
       if ((type !== null && !['IMAX', '2D', '3D', '4DX', 'GOLD_CLASS'].includes(type)) || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 500))) {
         throw new ApiError(422, 'Thông tin phòng không hợp lệ.');
       }
-      const updated = await this.repo.updateRoom(actor, room, active, name, type, capacity);
-      if (!updated) throw new ApiError(404, 'Không tìm thấy phòng thuộc rạp.');
-      return { status: 200, body: updated };
+      const result = await this.repo.updateRoom(actor, room, active, name, type, capacity);
+      if (result.status === 'NOT_FOUND') throw new ApiError(404, 'Không tìm thấy phòng thuộc rạp.');
+      if (result.status === 'CAPACITY_TOO_SMALL') throw new ApiError(409, 'Sức chứa mới nhỏ hơn số ghế hiện có trong phòng.');
+      return { status: 200, body: result.row };
     }
     if (entity === 'promotions' && method === 'PATCH') {
       const status = typeof data.status === 'string' ? data.status : 'DANG_CHAY';
@@ -229,9 +230,10 @@ export class AdminService {
       if (!['DANG_CHAY', 'TAM_DUNG', 'KET_THUC'].includes(status) || (value !== null && (!Number.isInteger(value) || value < 1 || value > 10000000)) || (limit !== null && (!Number.isInteger(limit) || limit < 1))) {
         throw new ApiError(422, 'Dữ liệu khuyến mãi không hợp lệ.');
       }
-      const updated = await this.repo.updatePromotion(actor, id(data.id), status, name, value, limit);
-      if (!updated) throw new ApiError(404, 'Không tìm thấy khuyến mãi.');
-      return { status: 200, body: updated };
+      const result = await this.repo.updatePromotion(actor, id(data.id), status, name, value, limit);
+      if (result.status === 'NOT_FOUND') throw new ApiError(404, 'Không tìm thấy khuyến mãi.');
+      if (result.status === 'PERCENT_OVER_100') throw new ApiError(422, 'Mức giảm theo phần trăm phải nằm trong khoảng 1% đến 100%.');
+      return { status: 200, body: result.row };
     }
     if (entity === 'promotions' && method === 'POST') {
       const code = field(data.code, 30).toUpperCase();
@@ -276,13 +278,18 @@ export class AdminService {
         throw new ApiError(422, 'Ngôn ngữ suất chiếu không hợp lệ.');
       }
       const created = await this.repo.createScreening(actor, room, movie, format, starts, ends, clean, prices, language);
-      if (!created) throw new ApiError(403, 'Phòng hoặc phim không tồn tại hay nằm ngoài rạp được phân công.');
-      return { status: 201, body: created };
+      if (created.status === 'INCOMPATIBLE_FORMAT') {
+        throw new ApiError(422, 'Định dạng chiếu không tương thích với loại phòng đã chọn (VD: IMAX cần phòng IMAX).');
+      }
+      if (created.status === 'FORBIDDEN') {
+        throw new ApiError(403, 'Phòng hoặc phim không tồn tại hay nằm ngoài rạp được phân công.');
+      }
+      return { status: 201, body: created.row };
     }
     if (entity === 'screenings' && method === 'PATCH') {
       const status = typeof data.status === 'string' ? data.status : 'MO_BAN';
       if (!['NHAP', 'MO_BAN', 'CLOSED'].includes(status)) {
-        throw new ApiError(422, 'Trạng thái suất không hợp lệ; dùng chức năng hủy suất để hủy và hoàn vé.');
+        throw new ApiError(422, 'Trạng thái suất chỉ nhận Bản nháp (NHAP), Mở bán (MO_BAN) hoặc Đã đóng (CLOSED).');
       }
       const start = typeof data.starts === 'string' ? data.starts : null;
       const end = typeof data.ends === 'string' ? data.ends : null;

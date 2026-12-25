@@ -269,7 +269,8 @@ export class AdminRepository {
     rowsCount: number,
     colsCount: number,
     vipRows: string[],
-    sweetboxLastRow: boolean
+    sweetboxLastRow: boolean,
+    maxSeats?: number
   ) {
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     return transaction(actor, async db => {
@@ -280,15 +281,17 @@ export class AdminRepository {
       if (!roomRes.rowCount) return null;
       const vipSet = new Set(vipRows.map(r => r.toUpperCase()));
       let created = 0;
+      const limit = maxSeats && Number.isInteger(maxSeats) && maxSeats > 0 ? maxSeats : rowsCount * colsCount;
       const lastRowLabel = letters[rowsCount - 1];
       const sweetboxSeats: number[] = [];
 
-      for (let r = 0; r < rowsCount; r++) {
+      outer: for (let r = 0; r < rowsCount; r++) {
         const rowLabel = letters[r];
         const isSweetbox = sweetboxLastRow && rowLabel === lastRowLabel && colsCount >= 2;
         const seatType = isSweetbox ? 'SWEETBOX' : vipSet.has(rowLabel) ? 'VIP' : 'THUONG';
         const effectiveCols = isSweetbox && colsCount % 2 === 1 ? colsCount - 1 : colsCount;
         for (let c = 1; c <= effectiveCols; c++) {
+          if (created >= limit) break outer;
           const ins = await db.query(
             `INSERT INTO ghe(ma_phong,hang_ghe,so_ghe,loai_ghe,dang_hoat_dong,pos_x,pos_y)
              VALUES($1,$2,$3::smallint,$4,true,$3::int,$5::int)
@@ -420,19 +423,39 @@ export class AdminRepository {
   }
 
   async updateRoom(actor: string, roomId: string, active: boolean | null, name: string | null, type: string | null, capacity: number | null) {
-    const r = await transaction(actor, db => db.query(
-      `UPDATE phong_chieu SET dang_hoat_dong=coalesce($3,dang_hoat_dong),ten_phong=coalesce($4,ten_phong),loai_phong=coalesce($5,loai_phong),suc_chua=coalesce($6,suc_chua) WHERE ma_phong=$1 AND fn_thuoc_rap($2,ma_rap) AND coalesce($6,suc_chua)>=(SELECT count(*) FROM ghe WHERE ma_phong=$1) RETURNING ma_phong AS id`,
-      [roomId, actor, active, name, type, capacity]
-    ));
-    return r.rowCount ? r.rows[0] : null;
+    return transaction(actor, async db => {
+      const found = await db.query(
+        'SELECT ma_phong,(SELECT count(*)::int FROM ghe WHERE ma_phong=$1) AS seat_count FROM phong_chieu WHERE ma_phong=$1 AND fn_thuoc_rap($2,ma_rap) FOR UPDATE',
+        [roomId, actor]
+      );
+      if (!found.rowCount) return { status: 'NOT_FOUND' as const };
+      if (capacity !== null && capacity < Number(found.rows[0].seat_count)) {
+        return { status: 'CAPACITY_TOO_SMALL' as const };
+      }
+      const r = await db.query(
+        `UPDATE phong_chieu SET dang_hoat_dong=coalesce($2,dang_hoat_dong),ten_phong=coalesce($3,ten_phong),loai_phong=coalesce($4,loai_phong),suc_chua=coalesce($5,suc_chua) WHERE ma_phong=$1 RETURNING ma_phong AS id`,
+        [roomId, active, name, type, capacity]
+      );
+      return { status: 'OK' as const, row: r.rows[0] };
+    });
   }
 
   async updatePromotion(actor: string, promoId: string, status: string, name: string | null, value: number | null, limit: number | null) {
-    const r = await transaction(actor, db => db.query(
-      'UPDATE khuyen_mai SET trang_thai=$3,ten_chuong_trinh=coalesce($4,ten_chuong_trinh),gia_tri_giam=coalesce($5,gia_tri_giam),gioi_han_luot=greatest(coalesce($6,gioi_han_luot),so_luot_da_dung) WHERE ma_km=$1 AND (ma_rap_ap_dung IS NULL OR fn_thuoc_rap($2,ma_rap_ap_dung)) RETURNING ma_km AS id',
-      [promoId, actor, status, name, value, limit]
-    ));
-    return r.rowCount ? r.rows[0] : null;
+    return transaction(actor, async db => {
+      const found = await db.query(
+        'SELECT ma_km,loai_giam FROM khuyen_mai WHERE ma_km=$1 AND (ma_rap_ap_dung IS NULL OR fn_thuoc_rap($2,ma_rap_ap_dung)) FOR UPDATE',
+        [promoId, actor]
+      );
+      if (!found.rowCount) return { status: 'NOT_FOUND' as const };
+      if (found.rows[0].loai_giam === 'PHAN_TRAM' && value !== null && value > 100) {
+        return { status: 'PERCENT_OVER_100' as const };
+      }
+      const r = await db.query(
+        'UPDATE khuyen_mai SET trang_thai=$2,ten_chuong_trinh=coalesce($3,ten_chuong_trinh),gia_tri_giam=coalesce($4,gia_tri_giam),gioi_han_luot=greatest(coalesce($5,gioi_han_luot),so_luot_da_dung) WHERE ma_km=$1 RETURNING ma_km AS id',
+        [promoId, status, name, value, limit]
+      );
+      return { status: 'OK' as const, row: r.rows[0] };
+    });
   }
 
   async createPromotion(actor: string, code: string, name: string, kind: string, value: number, limit: number, starts: string, ends: string) {
@@ -442,16 +465,35 @@ export class AdminRepository {
   }
 
   async createScreening(actor: string, room: string, movie: string, format: string, starts: string, ends: string, clean: string, prices: number[], language: string) {
-    const r = await transaction(actor, db => db.query(`INSERT INTO suat_chieu(ma_phim,ma_phong,ma_dinh_dang,gio_bat_dau,gio_ket_thuc,gio_don_xong,gia_thuong,gia_vip,gia_sweetbox,ma_nguoi_tao,language_mode)
-      SELECT $3,$2,$4,$5::timestamptz,$6::timestamptz,$7::timestamptz,$8,$9,$10,$1,$11 FROM phong_chieu p
-      WHERE p.ma_phong=$2 AND fn_thuoc_rap($1,p.ma_rap) AND p.dang_hoat_dong AND EXISTS(SELECT FROM phim WHERE ma_phim=$3 AND deleted_at IS NULL)
-      RETURNING ma_suat AS id`, [actor, room, movie, format, starts, ends, clean, ...prices, language]));
-    return r.rowCount ? r.rows[0] : null;
+    return transaction(actor, async db => {
+      const check = await db.query(
+        `SELECT p.loai_phong, d.ky_hieu, d.ten_dinh_dang
+         FROM phong_chieu p
+         CROSS JOIN dinh_dang_chieu d
+         WHERE p.ma_phong=$2 AND fn_thuoc_rap($1,p.ma_rap) AND p.dang_hoat_dong
+           AND d.ma_dinh_dang=$4
+           AND EXISTS(SELECT 1 FROM phim WHERE ma_phim=$3 AND deleted_at IS NULL)`,
+        [actor, room, movie, format]
+      );
+      if (!check.rowCount) return { status: 'FORBIDDEN' as const };
+      const roomType = String(check.rows[0].loai_phong || '').toUpperCase();
+      const fmtText = `${check.rows[0].ky_hieu || ''} ${check.rows[0].ten_dinh_dang || ''}`.toUpperCase();
+      if ((fmtText.includes('IMAX') && roomType !== 'IMAX') || (fmtText.includes('4DX') && roomType !== '4DX')) {
+        return { status: 'INCOMPATIBLE_FORMAT' as const };
+      }
+      const r = await db.query(
+        `INSERT INTO suat_chieu(ma_phim,ma_phong,ma_dinh_dang,gio_bat_dau,gio_ket_thuc,gio_don_xong,gia_thuong,gia_vip,gia_sweetbox,ma_nguoi_tao,language_mode)
+         VALUES($3,$2,$4,$5::timestamptz,$6::timestamptz,$7::timestamptz,$8,$9,$10,$1,$11)
+         RETURNING ma_suat AS id`,
+        [actor, room, movie, format, starts, ends, clean, ...prices, language]
+      );
+      return { status: 'OK' as const, row: r.rows[0] };
+    });
   }
 
   async updateScreening(actor: string, screeningId: string, status: string, start: string | null, end: string | null, clean: string | null, price: (number | null)[]) {
     const r = await transaction(actor, db => db.query(
-      `UPDATE suat_chieu s SET trang_thai=$3,gio_bat_dau=coalesce($4::timestamptz,gio_bat_dau),gio_ket_thuc=coalesce($5::timestamptz,gio_ket_thuc),gio_don_xong=coalesce($6::timestamptz,gio_don_xong),gia_thuong=coalesce($7,gia_thuong),gia_vip=coalesce($8,gia_vip),gia_sweetbox=coalesce($9,gia_sweetbox) FROM phong_chieu p WHERE s.ma_suat=$1 AND p.ma_phong=s.ma_phong AND fn_thuoc_rap($2,p.ma_rap) RETURNING s.ma_suat AS id`,
+      `UPDATE suat_chieu s SET trang_thai=$3,gio_bat_dau=coalesce($4::timestamptz,gio_bat_dau),gio_ket_thuc=coalesce($5::timestamptz,gio_ket_thuc),gio_don_xong=coalesce($6::timestamptz,gio_don_xong),gia_thuong=coalesce($7,gia_thuong),gia_vip=coalesce($8,gia_vip),gia_sweetbox=coalesce($9,gia_sweetbox) FROM phong_chieu p WHERE s.ma_suat=$1 AND p.ma_phong=s.ma_phong AND fn_thuoc_rap($2,p.ma_rap) RETURNING s.ma_suat AS id,s.gio_bat_dau AS starts,s.gio_ket_thuc AS ends,s.gio_don_xong AS clean_until,s.trang_thai AS status`,
       [screeningId, actor, status, start, end, clean, ...price]
     ));
     return r.rowCount ? r.rows[0] : null;

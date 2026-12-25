@@ -495,7 +495,7 @@ textarea:focus-visible,
 .xt-toast-region {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  top: 76px;
   z-index: 95;
   display: flex;
   flex-direction: column;
@@ -615,8 +615,531 @@ textarea:focus-visible,
   font-weight: 700;
 }
 
+/* Hero Spotlight Slideshow (web/trang-chu.html) */
+.xt-hero-stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.xt-hero-ambient {
+  position: absolute;
+  inset: -48px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.xt-hero-ambient.is-active {
+  opacity: 1;
+}
+
+.xt-hero-ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(56px) saturate(1.55) brightness(0.62);
+  transform: scale(1.18);
+}
+
+.xt-hero-ambient-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 90% at 36% 50%, var(--xt-ambient-primary, rgba(217, 119, 6, 0.28)) 0%, transparent 68%),
+    radial-gradient(ellipse 65% 80% at 78% 45%, var(--xt-ambient-secondary, rgba(180, 62, 36, 0.18)) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(11, 14, 20, 0.42) 0%, rgba(11, 14, 20, 0.24) 50%, rgba(11, 14, 20, 0.72) 100%);
+}
+
+.xt-hero-stage > .max-w-7xl {
+  position: relative;
+  z-index: 2;
+}
+
+.xt-hero-carousel {
+  box-shadow: 0 24px 64px -20px var(--xt-ambient-shadow, rgba(0, 0, 0, 0.65));
+  transition: box-shadow 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xt-hero-slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), visibility 560ms;
+}
+
+.xt-hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.xt-hero-slide img {
+  transform: scale(1.04);
+  transition: transform 6.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xt-hero-slide.is-active img {
+  transform: scale(1);
+}
+
+.xt-hero-slide .xt-hero-content {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) 100ms,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+}
+
+.xt-hero-slide.is-active .xt-hero-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.xt-hero-dot {
+  position: relative;
+  height: 8px;
+  width: 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.4);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+}
+
+.xt-hero-dot:hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.xt-hero-dot.is-active {
+  width: 30px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.xt-hero-dot.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--xt-accent);
+  border-radius: 9999px;
+  transform-origin: left center;
+  animation: xt-hero-progress var(--xt-slide-duration, 5500ms) linear forwards;
+}
+
+.xt-hero-carousel.is-paused .xt-hero-dot.is-active::after {
+  animation-play-state: paused;
+}
+
+@keyframes xt-hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.xt-top-movie.is-active {
+  background: rgba(39, 42, 48, 0.9);
+  box-shadow: inset 3px 0 0 var(--xt-accent);
+}
+
+.xt-top-movie.is-active .xt-top-rank {
+  color: var(--xt-accent);
+}
+
+/* Fun parody floating side banners (web/trang-chu.html) */
+.xt-fun-ad {
+  position: fixed;
+  top: 126px;
+  z-index: 25;
+  width: clamp(110px, calc((100vw - 1296px) / 2 - 14px), 172px);
+  display: none;
+  flex-direction: column;
+  border-radius: 14px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 18px rgba(250, 204, 21, 0.25);
+  animation: xt-fun-ad-float 3.4s ease-in-out infinite;
+}
+
+.xt-fun-ad--left {
+  left: 10px;
+}
+
+.xt-fun-ad--right {
+  right: 10px;
+  animation-delay: 1.7s;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 18px rgba(56, 189, 248, 0.28);
+}
+
+@media (min-width: 1540px) {
+  .xt-fun-ad {
+    display: flex;
+  }
+}
+
+.xt-fun-ad-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 180ms ease;
+}
+
+.xt-fun-ad-btn:hover {
+  transform: scale(1.03);
+}
+
+.xt-fun-ad-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.xt-fun-ad-close {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: #0B0E14;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.xt-fun-ad-close:hover {
+  background: #DC2626;
+  transform: scale(1.08);
+}
+
+.xt-fun-ad-badge {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: #DC2626;
+  color: #FEF08A;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  animation: xt-fun-ad-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes xt-fun-ad-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes xt-fun-ad-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Big Combo Promo Popup Modal (web/trang-chu.html) */
+.xt-promo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 14, 20, 0.76);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 260ms ease, visibility 260ms ease;
+}
+
+.xt-promo-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.xt-promo-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #111520;
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 74, 198, 0.3);
+  transform: scale(0.95) translateY(12px);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xt-promo-modal.is-open .xt-promo-dialog {
+  transform: scale(1) translateY(0);
+}
+
+.xt-promo-slides {
+  position: relative;
+}
+
+.xt-promo-slide {
+  display: none;
+}
+
+.xt-promo-slide.is-active {
+  display: grid;
+  animation: xt-promo-fade-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes xt-promo-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.xt-promo-thumb {
+  border: 2px solid transparent;
+  opacity: 0.65;
+  transition: border-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+}
+
+.xt-promo-thumb:hover {
+  opacity: 0.92;
+}
+
+.xt-promo-thumb.is-active {
+  border-color: var(--xt-accent);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Moveek-inspired Snowfall Canvas + Galaxy/Moveek Homepage Polish
+   ========================================================================== */
+#xt-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 320ms ease;
+}
+
+#xt-snow.is-paused {
+  opacity: 0;
+}
+
+.xt-snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(180, 197, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: #E0E2EA;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.xt-snow-toggle:hover {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: rgba(180, 197, 255, 0.65);
+  color: #FFFFFF;
+}
+
+.xt-snow-toggle[aria-pressed="true"] {
+  background: rgba(0, 74, 198, 0.35);
+  border-color: rgba(147, 197, 253, 0.7);
+  color: #FFFFFF;
+}
+
+.xt-snow-toggle__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #64748B;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.xt-snow-toggle[aria-pressed="true"] .xt-snow-toggle__dot {
+  background: #93C5FD;
+  box-shadow: 0 0 8px rgba(147, 197, 253, 0.9);
+}
+
+/* Galaxy-inspired vertical blue accent bar on section titles */
+.xt-section-accent {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.xt-section-accent::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 1.15em;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, var(--xt-primary) 0%, var(--xt-secondary) 100%);
+  flex-shrink: 0;
+}
+
+.xt-section-accent--amber::before {
+  background: linear-gradient(180deg, var(--xt-accent) 0%, #F59E0B 100%);
+}
+
+/* Galaxy-inspired poster hover overlay (Mua vé + Trailer) */
+.xt-poster-card .xt-poster-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: rgba(11, 14, 20, 0.68);
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.xt-poster-card:hover .xt-poster-overlay,
+.xt-poster-card:focus-within .xt-poster-overlay {
+  opacity: 1;
+}
+
+.xt-poster-overlay__btn {
+  transform: translateY(8px);
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, border-color 140ms ease;
+}
+
+.xt-poster-card:hover .xt-poster-overlay__btn,
+.xt-poster-card:focus-within .xt-poster-overlay__btn {
+  transform: translateY(0);
+}
+
+/* Galaxy-inspired rating & age badges at bottom-right of poster */
+.xt-age-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.xt-age-badge--t18 { background: #DC2626; }
+.xt-age-badge--t16 { background: #EA580C; }
+.xt-age-badge--t13 { background: #004AC6; }
+.xt-age-badge--p { background: #15803D; }
+
+/* Moveek-inspired giant outlined rank numbers for Top Tuần Này */
+.xt-rank-card {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 26px;
+}
+
+.xt-rank-num {
+  position: absolute;
+  left: -2px;
+  bottom: 44px;
+  z-index: 12;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 74px;
+  font-weight: 800;
+  line-height: 0.85;
+  color: rgba(11, 14, 20, 0.85);
+  -webkit-text-stroke: 2.5px rgba(147, 197, 253, 0.88);
+  text-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  user-select: none;
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), -webkit-text-stroke-color 220ms ease;
+}
+
+.xt-rank-card:hover .xt-rank-num {
+  transform: translateY(-4px) scale(1.04);
+  -webkit-text-stroke-color: #FACC15;
+}
+
+@media (max-width: 639px) {
+  .xt-rank-card {
+    padding-left: 20px;
+  }
+  .xt-rank-num {
+    font-size: 56px;
+    bottom: 48px;
+  }
+}
+
+/* Moveek-inspired dark upcoming showtime card */
+.xt-quick-show-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(24, 28, 33, 0.82);
+  color: #E0E2EA;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.xt-quick-show-card:hover {
+  border-color: rgba(147, 197, 253, 0.72);
+  background: rgba(31, 41, 55, 0.94);
+  transform: translateY(-2px);
+}
+
+/* Galaxy-style floating numbered badge for Quick Booking Bar */
+.xt-qb-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--xt-primary);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
 /* Respect user reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+  #xt-snow {
+    display: none !important;
+  }
   [hidden] {
   display: none !important;
 }

@@ -193,7 +193,7 @@
   const display = (key, value, row) => {
     if (value === null || value === undefined) return key === 'max_discount' ? 'Không giới hạn' : '—';
     if (key === 'status' || key === 'role' || key === 'type' || key === 'active') return badge(value);
-    if (key === 'used') return `${number(value)} / ${row.usage_limit == null ? 'Không giới hạn' : number(row.usage_limit)}`;
+    if (key === 'used') return `<span class="whitespace-nowrap font-mono">${number(value)} / ${row.usage_limit == null ? '∞' : number(row.usage_limit)}</span>`;
     if (['starts', 'ends', 'clean_until', 'release_date'].includes(key)) {
       return key === 'release_date'
         ? new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value))
@@ -227,7 +227,10 @@
     };
     const roleShortLabels = { NHAN_VIEN_BAN_VE: 'NV Bán vé', QUAN_LY_CA: 'Trưởng ca' };
     const roles = ['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'];
-    return `${keys[tab]?.length ? `<select aria-label="Trạng thái" data-status="${tab}" data-id="${esc(row.id)}" class="admin-select-xs">${keys[tab].map(k => `<option value="${k}" ${row.status === k ? 'selected' : ''}>${enumLabels[k]}</option>`).join('')}</select>` : ''}${tab === 'staff' ? `<select aria-label="Vai trò" data-role="staff" data-id="${esc(row.id)}" class="admin-select-xs">${roles.map(k => `<option value="${k}" ${row.role === k ? 'selected' : ''}>${roleShortLabels[k] || enumLabels[k]}</option>`).join('')}</select>` : ''}`;
+    if (tab === 'staff') {
+      return `<select aria-label="Vai trò" data-role="staff" data-id="${esc(row.id)}" class="admin-select-xs">${roles.map(k => `<option value="${k}" ${row.role === k ? 'selected' : ''}>${roleShortLabels[k] || enumLabels[k]}</option>`).join('')}</select><select aria-label="Trạng thái" data-status="${tab}" data-id="${esc(row.id)}" class="admin-select-xs">${keys[tab].map(k => `<option value="${k}" ${row.status === k ? 'selected' : ''}>${enumLabels[k]}</option>`).join('')}</select>`;
+    }
+    return `${keys[tab]?.length ? `<select aria-label="Trạng thái" data-status="${tab}" data-id="${esc(row.id)}" class="admin-select-xs">${keys[tab].map(k => `<option value="${k}" ${row.status === k ? 'selected' : ''}>${enumLabels[k]}</option>`).join('')}</select>` : ''}`;
   };
 
   const rowActions = (tab, row) => {
@@ -363,7 +366,9 @@
           const value = Number(row[key] || 0), height = Math.max(value ? 3 : 0, value / max * 165), x = gx + j * 22, y = 210 - height;
           bars += `<rect class="admin-chart-bar" rx="3" data-movie-filter="${esc(row.ma_phim ?? row.id ?? '')}" data-movie-title="${esc(row.ten_phim || row.movie || '')}" x="${x}" y="${y}" width="17" height="${height}" fill="${colors[j]}"><title>${esc(row.ten_phim || row.movie || 'Phim')}: ${names[j]} · ${esc(money(value))} (nhấn để lọc)</title></rect>`;
         });
-        bars += `<text x="${gx + 40}" y="232" text-anchor="middle" class="admin-svg-label">${esc((row.ten_phim || row.movie || '').slice(0, 15))}</text>`;
+        const fullTitle = String(row.ten_phim || row.movie || '');
+        const shortTitle = fullTitle.length > 14 ? fullTitle.slice(0, 13).trimEnd() + '…' : fullTitle;
+        bars += `<text x="${gx + 40}" y="232" text-anchor="middle" class="admin-svg-label">${esc(shortTitle)}</text>`;
       });
     }
     bars += '</svg></div>';
@@ -481,10 +486,14 @@
         ${sortedDays.map(dk => `<button type="button" class="admin-sched-day-btn ${selectedScheduleDay === dk ? 'is-active' : ''}" data-sched-day="${esc(dk)}">${esc(vnShortDate(dk))} <span>${dayCounts.get(dk)}</span></button>`).join('')}
         <button type="button" class="admin-sched-day-btn ${selectedScheduleDay === 'ALL' ? 'is-active' : ''}" data-sched-day="ALL">Tất cả <span>${rows.length}</span></button>
       </div>
-      <select class="admin-select-xs" data-sched-room aria-label="Lọc theo phòng" style="min-height:36px;padding:0 0.65rem">
-        <option value="">Tất cả phòng (${roomNames.size})</option>
-        ${[...roomNames].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })).map(rn => `<option value="${esc(rn)}" ${selectedScheduleRoom === rn ? 'selected' : ''}>${esc(rn)}</option>`).join('')}
-      </select>
+      <div class="flex flex-wrap items-center gap-2">
+        <select class="admin-select-xs" data-sched-room aria-label="Lọc theo phòng" style="min-height:36px;padding:0 0.65rem">
+          <option value="">Tất cả phòng (${roomNames.size})</option>
+          ${[...roomNames].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })).map(rn => `<option value="${esc(rn)}" ${selectedScheduleRoom === rn ? 'selected' : ''}>${esc(rn)}</option>`).join('')}
+        </select>
+        <button type="button" data-sched-view="board" class="admin-btn-xs admin-btn-xs--primary">Dạng lịch</button>
+        <button type="button" data-sched-view="table" class="admin-btn-xs">Dạng bảng</button>
+      </div>
     </div>`;
 
     const showRuler = selectedScheduleDay !== 'ALL';
@@ -498,18 +507,22 @@
 
           let rulerHtml = '';
           if (showRuler) {
-            // 08:00 (480) to 24:00 (1440) = 960 minutes window
-            const winStart = 480, winLen = 960;
+            const earliestMin = Math.min(...slotsWithConflict.map(x => minutesOfVnDay(x.starts)));
+            const winStart = earliestMin < 480 ? 0 : 480;
+            const winLen = 1440 - winStart;
             const segs = slotsWithConflict.map(x => {
               const sMin = Math.max(winStart, minutesOfVnDay(x.starts));
               const eRaw = Math.max(sMin + 30, sMin + Math.round((Date.parse(x.clean_until || x.ends) - Date.parse(x.starts)) / 60000));
-              const eMin = Math.min(winStart + winLen, eRaw);
+              const eMin = Math.min(1440, eRaw);
               const leftPct = ((sMin - winStart) / winLen * 100).toFixed(2);
               const widthPct = Math.max(2, (eMin - sMin) / winLen * 100).toFixed(2);
               return `<span class="admin-sched-ruler__seg ${x._conflict ? 'is-conflict' : ''}" style="left:${leftPct}%;width:${widthPct}%" title="${esc(x.movie)} (${vnTimeOnly(x.starts)} – ${vnTimeOnly(x.ends)})"></span>`;
             }).join('');
+            const tickLabels = winStart === 0
+              ? ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00']
+              : ['08:00', '11:00', '14:00', '17:00', '20:00', '24:00'];
             rulerHtml = `<div class="admin-sched-ruler" aria-hidden="true">${segs}</div>
-              <div class="admin-sched-ruler__ticks" aria-hidden="true"><span>08:00</span><span>11:00</span><span>14:00</span><span>17:00</span><span>20:00</span><span>24:00</span></div>`;
+              <div class="admin-sched-ruler__ticks" aria-hidden="true">${tickLabels.map(t => `<span>${t}</span>`).join('')}</div>`;
           }
 
           return `<section class="admin-sched-room">
@@ -575,13 +588,20 @@
         row.created_at || row.createdAt ? `Gửi lúc ${formatDateTime(row.created_at || row.createdAt)}` : null
       ].filter(Boolean).join(' · ');
       const searchText = [row.code, row.booking, row.customer, row.phone, row.movie, row.title, row.reason, row.id].filter(Boolean).join(' ').toLocaleLowerCase('vi');
+      const isExchange = kind === 'request' && row.type === 'DOI_SUAT';
+      const reqTypeBadge = kind === 'request'
+        ? `<span class="admin-badge admin-badge--info">${isExchange ? 'Đổi suất' : 'Hủy vé'}</span>`
+        : '';
+      const amountHtml = isExchange
+        ? '<span class="text-xs font-medium text-light-on-surface-variant whitespace-nowrap">Không hoàn tiền</span>'
+        : (row.amount != null ? `<strong class="admin-queue-amount">${money(row.amount)}</strong>` : '');
       return `<article class="admin-queue-card" data-queue-card data-status="${esc(status)}" data-search="${esc(searchText)}">
-        <div class="admin-queue-card__top"><h3>${esc(row.code || row.booking || 'Yêu cầu')}</h3>${badge(status)}</div>
+        <div class="admin-queue-card__top"><h3>${esc(row.code || row.booking || 'Yêu cầu')}</h3><div class="flex items-center gap-1.5">${reqTypeBadge}${badge(status)}</div></div>
         <div class="admin-queue-info">
           ${customerLine ? `<div class="admin-queue-info__row"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>${esc(row.customer || 'Khách hàng')}</strong>${row.phone ? ` · <span class="font-mono">${esc(row.phone)}</span>` : ''}</span></div>` : ''}
           ${row.movie ? `<div class="admin-queue-info__row"><span class="material-symbols-outlined" aria-hidden="true">movie</span><span><strong>${esc(row.movie)}</strong>${showtimeMeta ? ` <span class="text-light-on-surface-variant">(${esc(showtimeMeta)})</span>` : ''}</span></div>` : ''}
         </div>
-        <div class="admin-queue-card__summary"><p>${esc(enumLabels[row.title] || enumLabels[row.reason] || row.title || row.reason || row.details || '—')}</p>${row.amount != null ? `<strong class="admin-queue-amount">${money(row.amount)}</strong>` : ''}</div>
+        <div class="admin-queue-card__summary"><p>${esc(enumLabels[row.title] || enumLabels[row.reason] || row.title || row.reason || row.details || '—')}</p>${amountHtml}</div>
         ${kind === 'complaint' && row.details && row.details !== row.title ? `<p class="admin-queue-detail">${esc(row.details)}</p>` : ''}
         ${row.reply || row.note ? `<p class="admin-queue-reply"><strong>Phản hồi:</strong> ${esc(row.reply || row.note)}</p>` : ''}
         ${meta ? `<small class="admin-queue-meta">${esc(meta)}</small>` : ''}
@@ -1256,15 +1276,15 @@
         : [];
 
       const cinemaSelectHtml = (name = 'cinema') => cinemas.length
-        ? `<select name="${name}" required>${cinemas.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (#${esc(c.id)})</option>`).join('')}</select>`
+        ? `<select name="${name}" required>${cinemas.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>`
         : `<input name="${name}" value="1" required inputmode="numeric">`;
       const movieSelectHtml = availableMovies.length
         ? `<select name="movie" required>${availableMovies.map(m => `<option value="${esc(m.id)}" data-minutes="${esc(m.minutes)}">${esc(m.name)} (${esc(m.minutes)}p)</option>`).join('')}</select>`
         : '<input name="movie" required inputmode="numeric" placeholder="VD: 1">';
       const roomSelectHtml = availableRooms.length
-        ? `<select name="room" required>${availableRooms.filter(r => r.active).map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.type)} (${esc(r.total_seats ?? r.seats)}/${esc(r.capacity)} ghế)</option>`).join('')}</select>`
+        ? `<select name="room" required>${availableRooms.filter(r => r.active).map(r => `<option value="${esc(r.id)}" data-room-type="${esc(r.type)}">${esc(r.name)} · ${esc(r.type)} (${esc(r.total_seats ?? r.seats)}/${esc(r.capacity)} ghế)</option>`).join('')}</select>`
         : '<input name="room" required inputmode="numeric" placeholder="VD: 1">';
-      const formatSelectHtml = `<select name="format" required>${knownFormats.map(([id, name]) => `<option value="${esc(id)}">${esc(name)} (#${esc(id)})</option>`).join('')}</select>`;
+      const formatSelectHtml = `<select name="format" required>${knownFormats.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select>`;
 
       // Default screening start time: next whole hour in VN time
       const nextHour = new Date(Math.ceil((Date.now() + 3600000) / 3600000) * 3600000);
@@ -1277,7 +1297,7 @@
       let roomsViewMode = 'cards';
       if (tab === 'rooms') {
         const roomCardsHtml = rows.length
-          ? `<div id="rooms-cards-view"><div class="admin-rooms-toolbar"><div class="admin-rooms-toolbar__left"><input type="search" id="rooms-card-search" placeholder="Tìm tên phòng, loại phòng…" aria-label="Tìm phòng chiếu"><select id="rooms-card-status" aria-label="Lọc trạng thái phòng"><option value="all">Tất cả (${rows.length})</option><option value="active">Đang hoạt động (${rows.filter(r => r.active).length})</option><option value="inactive">Tạm tắt (${rows.filter(r => !r.active).length})</option></select></div><div class="admin-rooms-toolbar__right"><button type="button" data-rooms-view="cards" class="admin-btn-xs admin-btn-xs--primary">Dạng thẻ</button><button type="button" data-rooms-view="table" class="admin-btn-xs">Dạng bảng</button></div></div><div class="admin-room-cards">${rows.map(r => {
+          ? `<div id="rooms-cards-view"><div class="admin-rooms-toolbar"><div class="admin-rooms-toolbar__left"><input type="search" id="rooms-card-search" placeholder="Tìm phòng chiếu…" aria-label="Tìm phòng chiếu"><select id="rooms-card-status" aria-label="Lọc trạng thái phòng"><option value="all">Tất cả (${rows.length})</option><option value="active">Đang hoạt động (${rows.filter(r => r.active).length})</option><option value="inactive">Tạm tắt (${rows.filter(r => !r.active).length})</option></select></div><div class="admin-rooms-toolbar__right"><button type="button" data-rooms-view="cards" class="admin-btn-xs admin-btn-xs--primary">Dạng thẻ</button><button type="button" data-rooms-view="table" class="admin-btn-xs">Dạng bảng</button></div></div><div class="admin-room-cards">${rows.map(r => {
             const totalS = Number(r.total_seats ?? r.seats ?? 0);
             const activeS = Number(r.seats ?? 0);
             const maintS = Number(r.maintenance_seats ?? 0);
@@ -1431,7 +1451,9 @@
       const titles = { movies: 'Danh mục phim', rooms: 'Phòng chiếu & Sơ đồ ghế', screenings: 'Lịch chiếu theo phòng', promotions: 'Khuyến mãi', staff: 'Nhân viên & phân quyền' };
       const tableBlock = tab === 'rooms'
         ? `<div id="rooms-table-view" hidden><div class="admin-rooms-toolbar"><div class="admin-rooms-toolbar__left"><span class="text-sm font-semibold text-light-on-surface">Chế độ xem dạng bảng</span></div><div class="admin-rooms-toolbar__right"><button type="button" data-rooms-view="cards" class="admin-btn-xs">Dạng thẻ</button><button type="button" data-rooms-view="table" class="admin-btn-xs admin-btn-xs--primary">Dạng bảng</button></div></div>${table(rows, tab)}</div>`
-        : table(rows, tab);
+        : tab === 'screenings'
+          ? `<div id="sched-table-view" hidden><div class="admin-rooms-toolbar"><div class="admin-rooms-toolbar__left"><span class="text-sm font-semibold text-light-on-surface">Danh sách tất cả suất chiếu (${rows.length} suất)</span></div><div class="admin-rooms-toolbar__right"><button type="button" data-sched-view="board" class="admin-btn-xs">Dạng lịch</button><button type="button" data-sched-view="table" class="admin-btn-xs admin-btn-xs--primary">Dạng bảng</button></div></div>${table(rows, tab)}</div>`
+          : table(rows, tab);
       target.innerHTML = box(
         titles[tab],
         extra +
@@ -1465,7 +1487,13 @@
 
       const bindScheduleBoard = () => {
         const host = target.querySelector('#sched-board-host');
+        const tblWrap = target.querySelector('#sched-table-view');
         if (!host) return;
+        const setSchedView = mode => {
+          host.hidden = mode !== 'board';
+          if (tblWrap) tblWrap.hidden = mode !== 'table';
+        };
+        target.querySelectorAll('[data-sched-view]').forEach(btn => btn.onclick = () => setSchedView(btn.dataset.schedView));
         host.querySelectorAll('[data-sched-day]').forEach(btn => btn.onclick = () => {
           selectedScheduleDay = btn.dataset.schedDay;
           host.innerHTML = timeline(rows);
@@ -1481,13 +1509,28 @@
       };
       bindScheduleBoard();
 
-      // Auto-calculate screening ends & clean_until from movie duration + start time
+      // Auto-calculate screening ends & clean_until from movie duration + filter compatible formats by room type
       const screeningForm = target.querySelector('#create-screening');
       if (screeningForm) {
         const movieSel = screeningForm.elements.namedItem('movie');
+        const roomSel = screeningForm.elements.namedItem('room');
+        const fmtSel = screeningForm.elements.namedItem('format');
         const startsIn = screeningForm.elements.namedItem('starts');
         const endsIn = screeningForm.elements.namedItem('ends');
         const cleanIn = screeningForm.elements.namedItem('clean_until');
+        const syncRoomFormats = () => {
+          if (!roomSel || roomSel.tagName !== 'SELECT' || !fmtSel || fmtSel.tagName !== 'SELECT') return;
+          const rType = String(roomSel.selectedOptions[0]?.dataset.roomType || '').toUpperCase();
+          let firstValid = '';
+          [...fmtSel.options].forEach(opt => {
+            const txt = opt.textContent.toUpperCase();
+            const incompat = (txt.includes('IMAX') && rType !== 'IMAX') || (txt.includes('4DX') && rType !== '4DX');
+            opt.disabled = incompat;
+            opt.hidden = incompat;
+            if (!incompat && !firstValid) firstValid = opt.value;
+          });
+          if (fmtSel.selectedOptions[0]?.disabled && firstValid) fmtSel.value = firstValid;
+        };
         const recalc = () => {
           const isoStart = vietnamInputToISO(startsIn.value);
           if (!isoStart) return;
@@ -1498,8 +1541,10 @@
           endsIn.value = localInput(new Date(startMs + mins * 60000));
           cleanIn.value = localInput(new Date(startMs + (mins + 15) * 60000));
         };
+        roomSel?.addEventListener('change', syncRoomFormats);
         movieSel?.addEventListener('change', recalc);
         startsIn?.addEventListener('change', recalc);
+        syncRoomFormats();
       }
 
       // Schedule handlers

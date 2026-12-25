@@ -26,3 +26,9 @@ ts	id	event	commit	hash	note	result
 2026-12-25T19:05:43Z	waived-backend-src-services-admin-service-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
 2026-12-25T19:05:43Z	waived-backend-src-repositories-admin-repo-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
 2026-12-25T19:05:43Z	waived-backend-src-services-staff-operations-ts	waive	ac9da44		HTTP routing and PostgreSQL SQL adapter layer verified live against Postgres 16 by 50/50 checks in verify/api-db-check.mjs	waived
+2026-12-25T19:21:37Z	shift-ops-state	run	e931203	b894094c30599d4a	exit 0, 0.2 s	holds
+2026-12-25T19:21:37Z	shift-ops-state	sync	e931203	b894094c30599d4a	Added 500 VND denomination support and tested 105,500 VND increments per Judge Round 1 F1	holds
+2026-12-25T19:21:49Z	shift-ops-state	mutate	e931203	b894094c30599d4a	killed 38, survived 12, invalid 0. 50 planted of 461 possible, seed 1. Report in verify/mutation/shift-ops-state.txt	killed 38 of 50
+2026-12-25T19:24:33Z	waived-backend-src-repositories-manager-repo-ts	waive	e931203		HTTP routing and PostgreSQL query adapter layer verified live by 56/56 checks in verify/api-db-check.mjs	waived
+2026-12-25T19:24:33Z	waived-backend-src-services-manager-service-ts	waive	e931203		HTTP routing and PostgreSQL query adapter layer verified live by 56/56 checks in verify/api-db-check.mjs	waived
+2026-12-25T19:24:33Z	waived-backend-src-routes-staff-routes-ts	waive	e931203		HTTP routing and PostgreSQL query adapter layer verified live by 56/56 checks in verify/api-db-check.mjs	waived
