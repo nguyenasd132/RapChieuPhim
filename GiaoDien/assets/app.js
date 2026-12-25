@@ -1,54 +1,32 @@
 (function () {
-  var core = window.XiTrumCore || (function () {
-    var VALID_ROLES = ['all', 'web', 'mobile', 'admin', 'staff'];
-    function normalizeText(value) {
-      if (typeof value !== 'string') return '';
-      return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().trim();
-    }
-    function createInitialState() {
-      return { drawerOpen: false, searchOpen: false, searchQuery: '', portalRole: 'all', portalQuery: '' };
-    }
-    function openDrawer(s) { return { drawerOpen: true, searchOpen: false, searchQuery: s.searchQuery || '', portalRole: s.portalRole || 'all', portalQuery: s.portalQuery || '' }; }
-    function closeDrawer(s) { return { drawerOpen: false, searchOpen: Boolean(s.searchOpen), searchQuery: s.searchQuery || '', portalRole: s.portalRole || 'all', portalQuery: s.portalQuery || '' }; }
-    function openSearch(s) { return { drawerOpen: false, searchOpen: true, searchQuery: s.searchQuery || '', portalRole: s.portalRole || 'all', portalQuery: s.portalQuery || '' }; }
-    function closeSearch(s) { return { drawerOpen: Boolean(s.drawerOpen), searchOpen: false, searchQuery: '', portalRole: s.portalRole || 'all', portalQuery: s.portalQuery || '' }; }
-    function closeAllOverlays(s) { return { drawerOpen: false, searchOpen: false, searchQuery: '', portalRole: s.portalRole || 'all', portalQuery: s.portalQuery || '' }; }
-    function setSearchQuery(s, q) { return { drawerOpen: false, searchOpen: true, searchQuery: String(q || '').slice(0, 80), portalRole: s.portalRole || 'all', portalQuery: s.portalQuery || '' }; }
-    function setPortalRole(s, r) { return { drawerOpen: Boolean(s.drawerOpen), searchOpen: Boolean(s.searchOpen), searchQuery: s.searchQuery || '', portalRole: VALID_ROLES.indexOf(r) !== -1 ? r : 'all', portalQuery: s.portalQuery || '' }; }
-    function setPortalQuery(s, q) { return { drawerOpen: Boolean(s.drawerOpen), searchOpen: Boolean(s.searchOpen), searchQuery: s.searchQuery || '', portalRole: s.portalRole || 'all', portalQuery: String(q || '').slice(0, 80) }; }
-    function filterMovies(catalog, query) {
-      var needle = normalizeText(query || '');
-      if (!needle) return catalog.slice();
-      return catalog.filter(function (m) {
-        return normalizeText([m.title, m.genre, m.format, m.rating, m.age].join(' ')).indexOf(needle) !== -1;
-      });
-    }
-    function filterPortalScreens(screens, role, query) {
-      var needle = normalizeText(query || '');
-      return screens.filter(function (item) {
-        if (role !== 'all' && item.role !== role) return false;
-        if (!needle) return true;
-        return normalizeText([item.title, item.path, item.role, item.keywords || ''].join(' ')).indexOf(needle) !== -1;
-      });
-    }
-    return {
-      normalizeText: normalizeText,
-      createInitialState: createInitialState,
-      openDrawer: openDrawer,
-      closeDrawer: closeDrawer,
-      openSearch: openSearch,
-      closeSearch: closeSearch,
-      closeAllOverlays: closeAllOverlays,
-      setSearchQuery: setSearchQuery,
-      setPortalRole: setPortalRole,
-      setPortalQuery: setPortalQuery,
-      filterMovies: filterMovies,
-      filterPortalScreens: filterPortalScreens
-    };
-  })();
+  var core = window.XiTrumCore;
+  if (!core) {
+    throw new Error('XiTrumCore (assets/ui-core.js) must be loaded before assets/app.js');
+  }
 
   var uiState = core.createInitialState();
   var lastTriggerEl = null;
+  var backdropEl = null;
+  var drawerEl = null;
+  var searchModalEl = null;
+  var searchInputEl = null;
+  var toastRegion = null;
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function safeHref(href) {
+    var trimmed = String(href || '').trim();
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
+    return trimmed || '#';
+  }
+
+  function slugify(text) {
+    return core.normalizeText(text).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'phim';
+  }
 
   // 1. Existing password visibility toggles
   document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
@@ -107,20 +85,21 @@
   });
 
   // 3. Skip-to-content accessibility link
-  var mainEl = document.querySelector('main');
-  if (mainEl && !document.querySelector('.xt-skip-link')) {
-    if (!mainEl.id) mainEl.id = 'main-content';
-    var skipLink = document.createElement('a');
-    skipLink.href = '#' + mainEl.id;
-    skipLink.className = 'xt-skip-link';
-    skipLink.textContent = 'Bỏ qua điều hướng';
-    document.body.insertBefore(skipLink, document.body.firstChild);
+  function ensureSkipLink() {
+    var mainEl = document.querySelector('main');
+    if (mainEl && !document.querySelector('.xt-skip-link')) {
+      if (!mainEl.id) mainEl.id = 'main-content';
+      var skipLink = document.createElement('a');
+      skipLink.href = '#' + mainEl.id;
+      skipLink.className = 'xt-skip-link';
+      skipLink.textContent = 'Bỏ qua điều hướng';
+      document.body.insertBefore(skipLink, document.body.firstChild);
+    }
   }
 
   // 4. Shared backdrop & toast region
-  var backdropEl = null;
   function ensureBackdrop() {
-    if (backdropEl) return backdropEl;
+    if (backdropEl && document.body.contains(backdropEl)) return backdropEl;
     backdropEl = document.createElement('div');
     backdropEl.className = 'xt-overlay-backdrop';
     backdropEl.setAttribute('aria-hidden', 'true');
@@ -131,9 +110,8 @@
     return backdropEl;
   }
 
-  var toastRegion = null;
   function toast(message, variant) {
-    if (!toastRegion) {
+    if (!toastRegion || !document.body.contains(toastRegion)) {
       toastRegion = document.createElement('div');
       toastRegion.className = 'xt-toast-region';
       toastRegion.setAttribute('aria-live', 'polite');
@@ -149,28 +127,33 @@
     }, 3200);
   }
 
-  // 5. Universal Responsive Navigation Drawer (for web, admin, staff pages with hidden desktop nav)
-  var drawerEl = null;
-  var searchModalEl = null;
-  var searchInputEl = null;
+  function getFocusable(container) {
+    if (!container) return [];
+    return Array.prototype.slice.call(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) { return !el.hidden && el.offsetParent !== null; });
+  }
 
   function syncOverlays(nextState) {
     uiState = nextState;
     var anyOpen = uiState.drawerOpen || uiState.searchOpen;
-    if (backdropEl) {
+    if (backdropEl && document.body.contains(backdropEl)) {
       backdropEl.classList.toggle('is-open', anyOpen);
       backdropEl.setAttribute('aria-hidden', anyOpen ? 'false' : 'true');
     }
-    if (drawerEl) {
+    if (drawerEl && document.body.contains(drawerEl)) {
       drawerEl.classList.toggle('is-open', uiState.drawerOpen);
       drawerEl.setAttribute('aria-hidden', uiState.drawerOpen ? 'false' : 'true');
     }
-    if (searchModalEl) {
+    if (searchModalEl && document.body.contains(searchModalEl)) {
       searchModalEl.classList.toggle('is-open', uiState.searchOpen);
       searchModalEl.setAttribute('aria-hidden', uiState.searchOpen ? 'false' : 'true');
     }
+    document.querySelectorAll('[data-nav-toggle]').forEach(function (btn) {
+      btn.setAttribute('aria-expanded', uiState.drawerOpen ? 'true' : 'false');
+    });
     document.body.style.overflow = anyOpen ? 'hidden' : '';
-    if (!anyOpen && lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+    if (!anyOpen && lastTriggerEl && typeof lastTriggerEl.focus === 'function' && document.body.contains(lastTriggerEl)) {
       lastTriggerEl.focus();
       lastTriggerEl = null;
     }
@@ -185,6 +168,17 @@
     return { id: 'portal', label: 'XiTrum Cinemas', sub: 'Danh mục giao diện', icon: 'theaters', portalHref: 'index.html' };
   }
 
+  function inferWebIcon(href, label) {
+    var h = (href + ' ' + label).toLowerCase();
+    if (h.indexOf('phim') !== -1) return 'movie';
+    if (h.indexOf('lich-chieu') !== -1 || h.indexOf('lịch chiếu') !== -1) return 'schedule';
+    if (h.indexOf('cum-rap') !== -1 || h.indexOf('cụm rạp') !== -1) return 'location_on';
+    if (h.indexOf('ve-cua-toi') !== -1 || h.indexOf('vé') !== -1) return 'confirmation_number';
+    if (h.indexOf('khieu-nai') !== -1 || h.indexOf('hỗ trợ') !== -1) return 'support_agent';
+    return 'chevron_right';
+  }
+
+  // 5. Universal Responsive Navigation Drawer (for web, admin, staff pages with hidden desktop nav)
   function initResponsiveDrawer() {
     var surface = detectSurface();
     if (surface.id === 'portal' || surface.id === 'mobile') return;
@@ -201,26 +195,41 @@
     var links = Array.prototype.slice.call(sourceNav.querySelectorAll('a[href]')).map(function (a) {
       var iconEl = a.querySelector('.material-symbols-outlined');
       var text = a.textContent.replace(iconEl ? iconEl.textContent : '', '').trim();
-      var href = a.getAttribute('href') || '#';
+      var href = safeHref(a.getAttribute('href'));
       var isActive = a.getAttribute('aria-current') === 'page' || a.className.indexOf('bg-light-primary') !== -1 || a.className.indexOf('border-light-primary') !== -1;
-      return { href: href, label: text, icon: iconEl ? iconEl.textContent.trim() : 'chevron_right', active: isActive };
+      var icon = iconEl ? iconEl.textContent.trim() : inferWebIcon(href, text);
+      return { href: href, label: text, icon: icon, active: isActive };
     });
 
     if (!links.length) return;
 
+    var usesLg = Boolean(hiddenAside) || (hiddenHeaderNav && hiddenHeaderNav.className.indexOf('lg:flex') !== -1);
     var trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.setAttribute('data-nav-toggle', 'true');
     trigger.setAttribute('aria-label', 'Mở menu điều hướng');
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.className = 'xt-nav-trigger ' + (hiddenAside ? 'xt-nav-trigger--lg' : 'xt-nav-trigger--md');
+    trigger.className = 'xt-nav-trigger ' + (usesLg ? 'xt-nav-trigger--lg' : 'xt-nav-trigger--md');
     trigger.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>';
 
     var headerInner = header.firstElementChild;
     var insertionHost = (headerInner && headerInner.tagName === 'DIV' && header.children.length === 1) ? headerInner : header;
-    insertionHost.insertBefore(trigger, insertionHost.firstChild);
+    var firstChild = insertionHost.firstElementChild;
+
+    // Wrap [trigger, title/brand] in a flex lead container so justify-between never crushes <h1> or splits them apart
+    if (firstChild) {
+      var lead = document.createElement('div');
+      lead.className = 'xt-header-lead';
+      insertionHost.insertBefore(lead, firstChild);
+      lead.appendChild(trigger);
+      lead.appendChild(firstChild);
+    } else {
+      insertionHost.appendChild(trigger);
+    }
 
     ensureBackdrop();
+    if (drawerEl && document.body.contains(drawerEl)) drawerEl.remove();
+
     drawerEl = document.createElement('aside');
     drawerEl.id = 'xt-mobile-drawer';
     drawerEl.className = 'xt-drawer';
@@ -230,23 +239,23 @@
     drawerEl.setAttribute('aria-hidden', 'true');
 
     var navHtml = links.map(function (item) {
-      return '<a href="' + item.href + '" class="xt-drawer__link' + (item.active ? ' is-active' : '') + '">' +
-        '<span class="material-symbols-outlined text-title-md" aria-hidden="true">' + item.icon + '</span>' +
-        '<span>' + item.label + '</span>' +
+      return '<a href="' + escapeHtml(item.href) + '" class="xt-drawer__link' + (item.active ? ' is-active' : '') + '">' +
+        '<span class="material-symbols-outlined text-title-md" aria-hidden="true">' + escapeHtml(item.icon) + '</span>' +
+        '<span>' + escapeHtml(item.label) + '</span>' +
         '</a>';
     }).join('');
 
     drawerEl.innerHTML =
       '<div class="xt-drawer__head">' +
         '<div class="xt-drawer__brand">' +
-          '<span class="xt-drawer__logo"><span class="material-symbols-outlined text-title-md icon-filled" aria-hidden="true">' + surface.icon + '</span></span>' +
-          '<div><div class="xt-drawer__title">' + surface.label + '</div><div class="xt-drawer__sub">' + surface.sub + '</div></div>' +
+          '<span class="xt-drawer__logo"><span class="material-symbols-outlined text-title-md icon-filled" aria-hidden="true">' + escapeHtml(surface.icon) + '</span></span>' +
+          '<div><div class="xt-drawer__title">' + escapeHtml(surface.label) + '</div><div class="xt-drawer__sub">' + escapeHtml(surface.sub) + '</div></div>' +
         '</div>' +
         '<button type="button" class="xt-drawer__close" data-drawer-close aria-label="Đóng menu"><span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span></button>' +
       '</div>' +
       '<nav class="xt-drawer__nav" aria-label="Điều hướng di động">' + navHtml + '</nav>' +
       '<div class="xt-drawer__foot">' +
-        '<a href="' + surface.portalHref + '" class="xt-drawer__portal"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">apps</span><span>Danh mục 34 màn hình</span></a>' +
+        '<a href="' + escapeHtml(surface.portalHref) + '" class="xt-drawer__portal"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">apps</span><span>Danh mục 34 màn hình</span></a>' +
       '</div>';
 
     document.body.appendChild(drawerEl);
@@ -254,56 +263,66 @@
     trigger.addEventListener('click', function () {
       lastTriggerEl = trigger;
       syncOverlays(core.openDrawer(uiState));
-      trigger.setAttribute('aria-expanded', 'true');
       var closeBtn = drawerEl.querySelector('[data-drawer-close]');
       if (closeBtn) closeBtn.focus();
     });
 
     drawerEl.querySelector('[data-drawer-close]').addEventListener('click', function () {
       syncOverlays(core.closeDrawer(uiState));
-      trigger.setAttribute('aria-expanded', 'false');
     });
 
     drawerEl.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', function () {
         syncOverlays(core.closeDrawer(uiState));
-        trigger.setAttribute('aria-expanded', 'false');
       });
     });
   }
 
   // 6. Live Movie Search Modal (wires all "Tìm kiếm phim" buttons on web & mobile)
   var FALLBACK_MOVIES = [
-    { title: 'Biên Niên Sử Hành Tinh Cát', genre: 'Viễn tưởng • 154 phút', format: 'IMAX Laser', age: 'T16', rating: '9.2', detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Biệt Đội Sấm Sét', genre: 'Hành động • 128 phút', format: '2D Phụ đề', age: 'T13', rating: '8.7', detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Mật Danh Bóng Đêm', genre: 'Trinh thám • 118 phút', format: '4DX', age: 'T16', rating: '8.5', detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Khu Rừng Phép Thuật', genre: 'Hoạt hình • 104 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
-    { title: 'Chuyến Tàu Hoàng Hôn', genre: 'Tâm lý • 112 phút', format: '2D Phụ đề', age: 'T13', rating: '8.4', detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' }
+    { title: 'Biên Niên Sử Hành Tinh Cát', genre: 'Viễn tưởng • 154 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
+    { title: 'Mùa Đông Hà Nội 1946', genre: 'Lịch sử • 128 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
+    { title: 'Mật Mã Đêm Mưa', genre: 'Hành động • 118 phút', format: '4DX', age: 'T16', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' },
+    { title: 'Đảo Rồng Thức Giấc', genre: 'Hoạt hình • 106 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html', seatHref: 'chon-ghe.html' }
   ];
 
   function extractMoviesFromDom() {
     var seen = {};
     var items = [];
-    document.querySelectorAll('article').forEach(function (card) {
-      var h = card.querySelector('h2, h3');
-      if (!h) return;
-      var title = h.textContent.trim();
-      if (!title || title.length < 3 || seen[title]) return;
-      var hasPoster = Boolean(card.querySelector('img'));
-      if (!hasPoster) return;
-      seen[title] = true;
-      var metaEl = card.querySelector('p');
-      items.push({
-        title: title,
-        genre: metaEl ? metaEl.textContent.trim() : 'Đang chiếu tại XiTrum',
-        format: card.textContent.indexOf('IMAX') !== -1 ? 'IMAX' : (card.textContent.indexOf('4DX') !== -1 ? '4DX' : '2D'),
-        age: (card.textContent.match(/\b(T18|T16|T13|P|K)\b/) || [''])[0] || 'T13',
-        rating: (card.textContent.match(/\b([789]\.\d)\b/) || [''])[0] || '8.8',
-        detailHref: 'chi-tiet-phim.html',
-        seatHref: 'chon-ghe.html'
+    // Prefer canonical movie poster panels (now showing first, then upcoming) before generic articles
+    var containers = [
+      { el: document.querySelector('#panel-now-showing, #m-panel-now'), upcoming: false },
+      { el: document.querySelector('#panel-coming-soon, #m-panel-soon'), upcoming: true }
+    ];
+
+    containers.forEach(function (entry) {
+      if (!entry.el) return;
+      entry.el.querySelectorAll('article').forEach(function (card) {
+        var h = card.querySelector('h2, h3');
+        if (!h) return;
+        var title = h.textContent.trim();
+        if (!title || title.length < 3 || seen[title]) return;
+        seen[title] = true;
+        var metaEl = card.querySelector('p');
+        var rawText = card.textContent || '';
+        var formatMatch = rawText.match(/\b(IMAX Laser|IMAX 2D|IMAX|4DX|2D Lồng tiếng|2D Phụ đề|2D)\b/);
+        var ageMatch = rawText.match(/\b(T18|T16|T13|P|K)\b/);
+        var ratingMatch = rawText.match(/\b([789]\.\d)\b/);
+        var slug = slugify(title);
+        items.push({
+          title: title,
+          genre: metaEl ? metaEl.textContent.trim() : (entry.upcoming ? 'Sắp khởi chiếu' : ''),
+          format: formatMatch ? formatMatch[1] : '',
+          age: ageMatch ? ageMatch[1] : '',
+          rating: ratingMatch ? ratingMatch[1] : '',
+          upcoming: entry.upcoming,
+          detailHref: 'chi-tiet-phim.html?movie=' + encodeURIComponent(slug),
+          seatHref: 'chon-ghe.html?movie=' + encodeURIComponent(slug)
+        });
       });
     });
-    return items.length >= 2 ? items : FALLBACK_MOVIES;
+
+    return items.length ? items : FALLBACK_MOVIES;
   }
 
   function initMovieSearch() {
@@ -327,7 +346,7 @@
           '<span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">search</span>' +
           '<input id="xt-movie-search-input" type="search" placeholder="Tìm tên phim, thể loại, định dạng (VD: IMAX, Hành Tinh Cát)..." autocomplete="off">' +
           '<span class="xt-search-kbd">ESC</span>' +
-          '<button type="button" data-search-close aria-label="Đóng tìm kiếm" class="inline-flex items-center justify-center w-8 h-8 rounded hover:bg-light-surface-container text-light-on-surface-variant">' +
+          '<button type="button" data-search-close aria-label="Đóng tìm kiếm" class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-light-surface-container text-light-on-surface-variant">' +
             '<span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>' +
           '</button>' +
         '</div>' +
@@ -341,18 +360,28 @@
     function renderResults(query) {
       var list = core.filterMovies(catalog, query);
       if (!list.length) {
-        resultsEl.innerHTML = '<div class="xt-search-empty">Không tìm thấy phim phù hợp với "' + query.replace(/</g, '&lt;') + '". Thử từ khóa khác nhé.</div>';
+        resultsEl.innerHTML = '<div class="xt-search-empty">Không tìm thấy phim phù hợp với "' + escapeHtml(query) + '". Thử từ khóa khác nhé.</div>';
         return;
       }
       resultsEl.innerHTML = list.map(function (m) {
+        var metaParts = [];
+        if (m.upcoming) metaParts.push('Sắp chiếu');
+        if (m.format) metaParts.push(m.format);
+        if (m.age) metaParts.push(m.age);
+        if (m.rating) metaParts.push('★ ' + m.rating);
+        if (m.genre) metaParts.push(m.genre);
+        var ctaHtml = m.upcoming
+          ? '<span class="px-3 py-1.5 rounded bg-light-surface-container text-light-on-surface-variant text-label-sm font-label whitespace-nowrap">Sắp chiếu</span>'
+          : '<a href="' + escapeHtml(safeHref(m.seatHref)) + '" class="px-3 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container text-label-sm font-label whitespace-nowrap">Chọn ghế</a>';
+
         return '<div class="xt-search-item">' +
           '<div class="xt-search-item__info">' +
-            '<p class="xt-search-item__title">' + m.title + '</p>' +
-            '<p class="xt-search-item__meta">' + m.format + ' • ' + m.age + ' • ★ ' + m.rating + ' • ' + m.genre + '</p>' +
+            '<p class="xt-search-item__title">' + escapeHtml(m.title) + '</p>' +
+            '<p class="xt-search-item__meta">' + escapeHtml(metaParts.join(' • ')) + '</p>' +
           '</div>' +
           '<div class="xt-search-item__actions">' +
-            '<a href="' + m.detailHref + '" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary text-label-sm font-label whitespace-nowrap">Chi tiết</a>' +
-            '<a href="' + m.seatHref + '" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container text-label-sm font-label whitespace-nowrap">Chọn ghế</a>' +
+            '<a href="' + escapeHtml(safeHref(m.detailHref)) + '" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary text-label-sm font-label whitespace-nowrap">Chi tiết</a>' +
+            ctaHtml +
           '</div>' +
         '</div>';
       }).join('');
@@ -458,21 +487,40 @@
     applyPortalFilter();
   }
 
-  // Global Escape handler
+  // Global keyboard handlers: Escape + Tab focus trap inside open dialog
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && (uiState.drawerOpen || uiState.searchOpen)) {
       syncOverlays(core.closeAllOverlays(uiState));
-      var trigger = document.querySelector('[data-nav-toggle]');
-      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (e.key === 'Tab' && (uiState.drawerOpen || uiState.searchOpen)) {
+      var activeDialog = uiState.searchOpen ? searchModalEl : drawerEl;
+      var focusables = getFocusable(activeDialog);
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
-  initResponsiveDrawer();
+  function mountShell() {
+    ensureSkipLink();
+    initResponsiveDrawer();
+  }
+
+  mountShell();
   initMovieSearch();
   initPortalFilter();
 
   window.XiTrumUI = {
     getState: function () { return Object.assign({}, uiState); },
+    mountShell: mountShell,
     openDrawer: function () { syncOverlays(core.openDrawer(uiState)); },
     closeDrawer: function () { syncOverlays(core.closeDrawer(uiState)); },
     openSearch: function () { syncOverlays(core.openSearch(uiState)); },

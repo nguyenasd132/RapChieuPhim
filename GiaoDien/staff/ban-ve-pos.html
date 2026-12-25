@@ -48,6 +48,10 @@
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
             <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Ca trực &amp; Bàn giao</span>
           </a>
+                  <a href="../index.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change mt-2 border-t border-dark-outline-variant/60 pt-3">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">apps</span>
+            <span class="font-label text-label-sm truncate">Danh mục giao diện</span>
+          </a>
         </nav>
       </div>
 
@@ -67,7 +71,7 @@
     <div class="flex-1 flex flex-col min-w-0">
 
       <!-- Top Header -->
-      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-3 sm:px-gutter-lg md:px-gutter-xl h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
         <div class="flex flex-col min-w-0">
           <h1 class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">
             Bán vé &amp; Combo tại quầy (POS)
@@ -78,12 +82,12 @@
         </div>
 
         <div class="flex items-center gap-gutter-sm shrink-0">
-          <button type="button" id="pos-reset-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-sm transition-colors">
+          <button type="button" id="pos-reset-btn" class="inline-flex items-center gap-1 sm:gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-sm transition-colors">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">refresh</span>
-            <span>Làm mới đơn</span>
+            <span class="hidden sm:inline">Làm mới đơn</span>
           </button>
 
-          <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">point_of_sale</span>
             <span>Quầy 02 • Sẵn sàng</span>
           </span>
@@ -118,12 +122,12 @@
 
               <!-- Movie 2 -->
               <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex items-center gap-gutter-sm">
-                <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đỏ" class="w-12 h-16 rounded object-cover shrink-0">
+                <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="w-12 h-16 rounded object-cover shrink-0">
                 <div class="flex flex-col gap-1.5 min-w-0 flex-1">
-                  <span class="font-headline text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Mật Mã Đỏ</span>
+                  <span class="font-headline text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">Mật Mã Đêm Mưa</span>
                   <div class="flex flex-wrap gap-1.5">
-                    <button type="button" data-movie="Mật Mã Đỏ" data-time="19:15 • Phòng 03 (2D)" class="pos-showtime-btn px-2 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums">19:15 2D</button>
-                    <button type="button" data-movie="Mật Mã Đỏ" data-time="21:30 • Phòng 03 (2D)" class="pos-showtime-btn px-2 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums">21:30 2D</button>
+                    <button type="button" data-movie="Mật Mã Đêm Mưa" data-time="19:15 • Phòng 03 (2D)" class="pos-showtime-btn px-2 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums">19:15 2D</button>
+                    <button type="button" data-movie="Mật Mã Đêm Mưa" data-time="21:30 • Phòng 03 (2D)" class="pos-showtime-btn px-2 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums">21:30 2D</button>
                   </div>
                 </div>
               </div>
@@ -149,7 +153,7 @@
             </div>
 
             <!-- 8-col Seat Grid -->
-            <div class="flex flex-col items-center gap-gutter-xs overflow-x-auto py-1">
+            <div class="flex flex-col items-center gap-1 sm:gap-gutter-xs overflow-x-auto py-1">
               <!-- Row A -->
               <div class="flex items-center gap-2">
                 <span class="w-5 font-mono text-label-sm text-light-on-surface-variant text-center">A</span>
@@ -218,7 +222,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
               <div data-name="Combo Couple" data-price="115000" class="pos-snack rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-2">
                 <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Combo Couple</span>
-                <div class="flex items-center justify-between gap-gutter-xs">
+                <div class="flex items-center justify-between gap-1 sm:gap-gutter-xs">
                   <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">115.000đ</span>
                   <div class="inline-flex items-center gap-1.5 shrink-0">
                     <button type="button" class="pos-s-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Combo Couple">
@@ -234,7 +238,7 @@
 
               <div data-name="Combo Solo" data-price="85000" class="pos-snack rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-2">
                 <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Combo Solo</span>
-                <div class="flex items-center justify-between gap-gutter-xs">
+                <div class="flex items-center justify-between gap-1 sm:gap-gutter-xs">
                   <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">85.000đ</span>
                   <div class="inline-flex items-center gap-1.5 shrink-0">
                     <button type="button" class="pos-s-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Combo Solo">
@@ -250,7 +254,7 @@
 
               <div data-name="Bắp Caramel" data-price="65000" class="pos-snack rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-2">
                 <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Bắp Caramel</span>
-                <div class="flex items-center justify-between gap-gutter-xs">
+                <div class="flex items-center justify-between gap-1 sm:gap-gutter-xs">
                   <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">65.000đ</span>
                   <div class="inline-flex items-center gap-1.5 shrink-0">
                     <button type="button" class="pos-s-minus w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface inline-flex items-center justify-center" aria-label="Giảm Bắp Caramel">
@@ -281,7 +285,7 @@
           <!-- Receipt Body -->
           <div class="p-gutter-md flex flex-col gap-gutter-md">
             <!-- Line items -->
-            <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-col gap-1 sm:gap-gutter-xs">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span id="pos-seat-label" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Ghế C04, C05 (2x VIP)</span>
                 <span id="pos-seat-price" class="font-mono text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">330.000đ</span>
@@ -332,7 +336,7 @@
               <span id="pos-grand-total" class="font-mono text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">445.000đ</span>
             </div>
 
-            <button type="button" id="pos-print-btn" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
+            <button type="button" id="pos-print-btn" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-1 sm:gap-gutter-xs shadow-sm transition-colors">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
               <span id="pos-print-label" data-design-text-token="label-lg">In vé &amp; Thu tiền</span>
             </button>

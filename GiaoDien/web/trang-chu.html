@@ -12,7 +12,7 @@
   <script src="../assets/ui-core.js" defer></script>
   <script src="../assets/app.js" defer></script>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<body id="top" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-screen flex flex-col">
 
     <!-- Top Utility Bar -->
@@ -30,18 +30,18 @@
 
     <!-- Main Navigation Header -->
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant shadow-sm">
-      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <div class="max-w-7xl mx-auto px-3 sm:px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-2 sm:gap-gutter-md">
         <a href="#top" class="flex items-center gap-gutter-sm text-light-on-surface shrink-0">
           <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary shrink-0 shadow-sm">
             <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">theaters</span>
           </span>
           <div class="flex flex-col">
             <span class="font-headline text-title-lg leading-none tracking-tight whitespace-nowrap" data-design-text-token="title-lg">XiTrum Cinemas</span>
-            <span class="font-label text-label-sm text-light-primary leading-none mt-0.5 whitespace-nowrap" data-design-text-token="label-sm">Hệ thống rạp chiếu phim</span>
+            <span class="hidden sm:block font-label text-label-sm text-light-primary leading-none mt-0.5 whitespace-nowrap" data-design-text-token="label-sm">Hệ thống rạp chiếu phim</span>
           </div>
         </a>
 
-        <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-gutter-xl">
+        <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-gutter-xl">
           <a href="#phim" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1 whitespace-nowrap" data-design-text-token="label-lg">Phim đang chiếu</a>
           <a href="#lich-chieu" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg">Lịch chiếu</a>
           <a href="#cum-rap" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg">Cụm rạp</a>
@@ -463,9 +463,9 @@
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Viễn tưởng • 154 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <button type="button" class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html"  class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
-                </button>
+                </a>
                 <button type="button" aria-label="Xem trailer" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </button>
@@ -492,9 +492,9 @@
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lịch sử, Tâm lý • 108 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <button type="button" class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html"  class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
-                </button>
+                </a>
                 <button type="button" aria-label="Xem trailer" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </button>
@@ -521,9 +521,9 @@
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Hình sự, Giật gân • 118 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <button type="button" class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html"  class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
-                </button>
+                </a>
                 <button type="button" aria-label="Xem trailer" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </button>
@@ -550,9 +550,9 @@
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Hoạt hình, Gia đình • 96 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <button type="button" class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html"  class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
-                </button>
+                </a>
                 <button type="button" aria-label="Xem trailer" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </button>
@@ -605,13 +605,13 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-light-surface-container-low border-t border-light-outline-variant">
+    <footer id="cum-rap" class="bg-light-surface-container-low border-t border-light-outline-variant">
       <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-light-on-surface-variant">
         <span class="font-body text-body-md" data-design-text-token="body-md">© 2026 XiTrum Cinemas. Hệ thống rạp chiếu phim Việt Nam.</span>
         <div class="flex items-center gap-gutter-lg">
-          <a href="#ho-tro" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
-          <a href="#dieu-khoan" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Điều khoản</a>
-          <a href="#lien-he" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hotline: 1900 6868</a>
+          <a href="khieu-nai.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
+          <a href="khieu-nai.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Điều khoản</a>
+          <a href="khieu-nai.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hotline: 1900 6868</a>
         </div>
       </div>
     </footer>

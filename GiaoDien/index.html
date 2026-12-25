@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23004AC6'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='16' fill='%23fff'%3EX%3C/text%3E%3C/svg%3E">
   <title>XiTrum Cinemas — Danh mục giao diện</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="assets/tailwind.config.js"></script>
@@ -40,19 +41,19 @@
   <main class="max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg flex flex-col gap-gutter-xl">
     <!-- Quick Filter & Search Bar -->
     <section aria-label="Lọc nhanh màn hình" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/80 p-gutter-md shadow-sm flex flex-col gap-gutter-md">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
         <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Lọc theo phân hệ">
-          <button type="button" data-portal-role="all" aria-pressed="true" class="px-gutter-md py-1.5 rounded-full border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">Tất cả (34)</button>
-          <button type="button" data-portal-role="web" aria-pressed="false" class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm transition-colors duration-state-change">Web (10)</button>
-          <button type="button" data-portal-role="mobile" aria-pressed="false" class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-secondary font-label text-label-sm transition-colors duration-state-change">Mobile (11)</button>
-          <button type="button" data-portal-role="admin" aria-pressed="false" class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-tertiary font-label text-label-sm transition-colors duration-state-change">Admin (9)</button>
-          <button type="button" data-portal-role="staff" aria-pressed="false" class="px-gutter-md py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-success font-label text-label-sm transition-colors duration-state-change">Staff (4)</button>
+          <button type="button" data-portal-role="all" aria-pressed="true" class="min-h-[44px] px-gutter-md py-2 rounded-full border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">Tất cả (34)</button>
+          <button type="button" data-portal-role="web" aria-pressed="false" class="min-h-[44px] px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm transition-colors duration-state-change">Web (10)</button>
+          <button type="button" data-portal-role="mobile" aria-pressed="false" class="min-h-[44px] px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-secondary font-label text-label-sm transition-colors duration-state-change">Mobile (11)</button>
+          <button type="button" data-portal-role="admin" aria-pressed="false" class="min-h-[44px] px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-tertiary font-label text-label-sm transition-colors duration-state-change">Admin (9)</button>
+          <button type="button" data-portal-role="staff" aria-pressed="false" class="min-h-[44px] px-gutter-md py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-success font-label text-label-sm transition-colors duration-state-change">Staff (4)</button>
         </div>
 
-        <div class="flex items-center gap-gutter-sm w-full md:w-80">
-          <div class="relative flex-1">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-sm w-full lg:w-auto">
+          <div class="relative flex-1 sm:w-80">
             <span class="material-symbols-outlined text-title-md text-light-outline absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
-            <input id="portal-search" type="search" placeholder="Tìm màn hình (VD: chọn ghế, POS, doanh thu)..." aria-label="Tìm kiếm màn hình" class="w-full pl-10 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+            <input id="portal-search" type="search" placeholder="Tìm màn hình, POS, doanh thu..." aria-label="Tìm kiếm màn hình" class="w-full min-h-[44px] pl-10 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
           </div>
           <span id="portal-visible-count" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">34 / 34 màn hình</span>
         </div>

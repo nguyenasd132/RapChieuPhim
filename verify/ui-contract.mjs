@@ -1,5 +1,5 @@
 /* UI contract & integrity verifier across all 35 HTML files in GiaoDien/
- * Also tests filterMovies & filterPortalScreens from GiaoDien/assets/ui-core.js.
+ * Also tests filterMovies, filterPortalScreens, and Vietnamese đ/Đ normalizeText.
  * Usage: node verify/ui-contract.mjs [targetDir]
  */
 import fs from 'node:fs';
@@ -32,8 +32,16 @@ if (!fs.existsSync(indexPath)) {
   if (cardCount !== 34) errors.push(`index.html expected 34 portal cards, found ${cardCount}`);
 }
 
-// 2. Verify all 34 HTML pages across 4 surfaces
-const REQUIRED_STAFF_LINKS = ['soat-ve.html', 'ban-ve-pos.html', 'bap-nuoc.html', 'ca-truc.html'];
+// 2. Verify tv4.js guards non-JSON responses and remounts shell
+const tv4Path = path.join(root, 'admin', 'tv4.js');
+if (fs.existsSync(tv4Path)) {
+  const tv4 = fs.readFileSync(tv4Path, 'utf8');
+  if (!tv4.includes('application/json')) errors.push('admin/tv4.js must check content-type before r.json()');
+  if (!tv4.includes('mountShell')) errors.push('admin/tv4.js must re-mount XiTrumUI shell after replaceChildren');
+}
+
+// 3. Verify all 34 HTML pages across 4 surfaces
+const REQUIRED_STAFF_LINKS = ['soat-ve.html', 'ban-ve-pos.html', 'bap-nuoc.html', 'ca-truc.html', '../index.html'];
 const REQUIRED_SOAT_VE_IDS = [
   'staff-account',
   'staff-name',
@@ -73,6 +81,14 @@ for (const [dir, expectedCount] of Object.entries(dirs)) {
     if (dir === 'mobile' && html.includes('backdrop-blur')) {
       errors.push(`${dir}/${file} contains forbidden backdrop-blur`);
     }
+    if (dir === 'admin' && html.includes('aria-label="Điều hướng quản trị"')) {
+      if (!html.includes('href="nhan-vien.html"')) {
+        errors.push(`admin/${file} sidebar missing nhan-vien.html`);
+      }
+      if (!html.includes('href="../index.html"')) {
+        errors.push(`admin/${file} sidebar missing ../index.html portal link`);
+      }
+    }
     if (dir === 'staff') {
       for (const reqLink of REQUIRED_STAFF_LINKS) {
         if (!html.includes(`href="${reqLink}"`)) {
@@ -85,6 +101,11 @@ for (const [dir, expectedCount] of Object.entries(dirs)) {
             errors.push(`staff/soat-ve.html missing required JS hook id="${id}"`);
           }
         }
+      }
+    }
+    if (dir === 'web' && file === 'trang-chu.html') {
+      if (/<button[^>]*type="button"[^>]*>\s*(?:<span[^>]*>)?Mua vé(?:<\/span>)?\s*<\/button>/.test(html)) {
+        errors.push('web/trang-chu.html still contains dead <button>Mua vé</button>');
       }
     }
     // Check relative .html links
@@ -100,12 +121,16 @@ for (const [dir, expectedCount] of Object.entries(dirs)) {
   }
 }
 
-// 3. Verify pure filter functions (diacritic-insensitive Vietnamese matching + role filtering)
+// 4. Verify pure filter functions including Vietnamese đ/Đ normalization
+assert.equal(uiCore.normalizeText('Đảo Rồng Thức Giấc'), 'dao rong thuc giac');
+assert.equal(uiCore.normalizeText('đăng nhập'), 'dang nhap');
+
 const sampleMovies = [
   { title: 'Biên Niên Sử Hành Tinh Cát', genre: 'Viễn tưởng', format: 'IMAX Laser', rating: '9.2', age: 'T16' },
-  { title: 'Khu Rừng Phép Thuật', genre: 'Hoạt hình', format: '2D Lồng tiếng', rating: '9.0', age: 'P' },
+  { title: 'Đảo Rồng Thức Giấc', genre: 'Hoạt hình', format: '2D Lồng tiếng', rating: '9.0', age: 'P' },
 ];
 assert.equal(uiCore.filterMovies(sampleMovies, 'hanh tinh cat').length, 1);
+assert.equal(uiCore.filterMovies(sampleMovies, 'dao rong').length, 1);
 assert.equal(uiCore.filterMovies(sampleMovies, 'IMAX').length, 1);
 assert.equal(uiCore.filterMovies(sampleMovies, '').length, 2);
 assert.equal(uiCore.filterMovies(sampleMovies, 'khong-ton-tai').length, 0);
@@ -126,4 +151,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`UI CONTRACT PASS: ${totalChecked} screens + index.html verified, 0 violations, filter checks passed.`);
+console.log(`UI CONTRACT PASS: ${totalChecked} screens + index.html + tv4.js verified, 0 violations, filter & đ/Đ checks passed.`);

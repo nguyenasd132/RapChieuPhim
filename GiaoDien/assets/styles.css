@@ -129,12 +129,20 @@ textarea:focus-visible,
 }
 
 /* Universal Responsive Drawer (injected by app.js on web/admin/staff) */
+.xt-header-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .xt-nav-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid var(--xt-outline-variant);
   background: var(--xt-surface-lowest);
@@ -247,8 +255,8 @@ textarea:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid var(--xt-dark-outline);
   background: var(--xt-dark-low);
@@ -379,6 +387,7 @@ textarea:focus-visible,
 }
 
 .xt-search-kbd {
+  display: none;
   padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid var(--xt-outline-variant);
@@ -387,6 +396,12 @@ textarea:focus-visible,
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .xt-search-kbd {
+    display: inline-block;
+  }
 }
 
 .xt-search-results {
