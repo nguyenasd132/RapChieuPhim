@@ -693,7 +693,7 @@
         });
         var ct = res.headers.get('content-type') || '';
 
-        if (ct.indexOf('application/json') !== -1) {
+        if (ct.indexOf('application/json') !== -1 && res.status !== 404) {
           var payload = await res.json().catch(function () { return {}; });
           if (!res.ok) {
             showLoginError(payload.message || 'Email hoặc mật khẩu không đúng.');
@@ -739,12 +739,12 @@
     try {
       var res = await fetch('/api/tv2/session', { credentials: 'same-origin' });
       var ct = res.headers.get('content-type') || '';
-      if (ct.indexOf('application/json') !== -1) {
+      if (ct.indexOf('application/json') !== -1 && res.status !== 404) {
         if (res.ok) {
           user = await res.json();
           writeDemoUser(null);
         } else {
-          // Real backend says not logged in -> clear any stale demo user
+          // Real backend says 401/403 not logged in -> clear any stale demo user
           writeDemoUser(null);
           user = null;
         }
