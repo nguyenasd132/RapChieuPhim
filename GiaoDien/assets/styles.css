@@ -53,8 +53,11 @@ textarea:focus-visible,
 .xt-skip-link {
   position: fixed;
   top: -100px;
-  left: 16px;
+  left: max(16px, env(safe-area-inset-left));
   z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 8px;
   background: var(--xt-primary);
@@ -67,7 +70,7 @@ textarea:focus-visible,
 }
 
 .xt-skip-link:focus {
-  top: 12px;
+  top: max(12px, env(safe-area-inset-top));
 }
 
 /* Material Symbols alignment */
@@ -76,11 +79,10 @@ textarea:focus-visible,
 .material-symbols-sharp,
 .material-icons {
   display: inline-block;
-  width: 1em;
+  min-width: 1em;
   height: 1em;
   line-height: 1 !important;
   box-sizing: content-box;
-  overflow: hidden;
   white-space: nowrap;
   direction: ltr;
   vertical-align: middle;
@@ -219,13 +221,17 @@ textarea:focus-visible,
   color: #E0E2EA;
   border-right: 1px solid var(--xt-dark-outline);
   box-shadow: 16px 0 40px rgba(11, 14, 20, 0.36);
+  visibility: hidden;
+  pointer-events: none;
   transform: translateX(-104%);
-  transition: transform var(--xt-ease-exit);
+  transition: transform var(--xt-ease-exit), visibility 0s linear 150ms;
 }
 
 .xt-drawer.is-open {
+  visibility: visible;
+  pointer-events: auto;
   transform: translateX(0);
-  transition: transform var(--xt-ease-enter);
+  transition: transform var(--xt-ease-enter), visibility 0s linear 0s;
 }
 
 .xt-drawer__head {
@@ -356,15 +362,17 @@ textarea:focus-visible,
   align-items: flex-start;
   justify-content: center;
   padding: min(10vh, 72px) 16px 24px;
+  visibility: hidden;
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--xt-ease-exit);
+  transition: opacity var(--xt-ease-exit), visibility 0s linear 150ms;
 }
 
 .xt-search-modal.is-open {
+  visibility: visible;
   pointer-events: auto;
   opacity: 1;
-  transition: opacity var(--xt-ease-enter);
+  transition: opacity var(--xt-ease-enter), visibility 0s linear 0s;
 }
 
 .xt-search-dialog {
@@ -414,7 +422,7 @@ textarea:focus-visible,
   background: var(--xt-surface-lowest);
   color: var(--xt-on-surface-variant);
   font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
