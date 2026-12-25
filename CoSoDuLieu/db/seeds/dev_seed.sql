@@ -39,7 +39,8 @@ INSERT INTO vai_tro (ma_vai_tro, ten_vai_tro, quyen) VALUES
 ('KHACH_HANG', 'Khách hàng', '["phim:xem","lich_chieu:xem","ve:dat_online","thanh_toan:tao","ve:xem_cua_toi","ve:yeu_cau_huy","khieu_nai:gui","tai_khoan:sua"]'),
 ('NHAN_VIEN_BAN_VE', 'Nhân viên bán vé', '["phim:xem","lich_chieu:xem","ca:mo","ca:chot","ve:ban_tai_quay","ve:tra_cuu","ve:in","ve:kiem_tra","ve:xac_thuc"]'),
 ('QUAN_LY_CA', 'Quản lý ca (Trưởng ca)', '["phim:xem","lich_chieu:xem","ca:mo","ca:chot","ca:doi_soat_tat_ca","ca:duyet_chot","su_co:ghi_nhan","ve:ban_tai_quay","ve:tra_cuu","ve:in","ve:kiem_tra","ve:xac_thuc"]'),
-('QUAN_LY_RAP', 'Quản lý rạp', '["phim:xem","lich_chieu:xem","phim:quan_ly","phong:quan_ly","lich_chieu:quan_ly","khuyen_mai:quan_ly","doanh_thu:xem","khieu_nai:duyet","hoan_ve:duyet","nhan_vien:quan_ly","ve:tra_cuu"]');
+('QUAN_LY_RAP', 'Quản lý rạp', '["phim:xem","lich_chieu:xem","phim:quan_ly","phong:quan_ly","lich_chieu:quan_ly","khuyen_mai:quan_ly","doanh_thu:xem","khieu_nai:duyet","hoan_ve:duyet","nhan_vien:quan_ly","ve:tra_cuu"]')
+ON CONFLICT (ma_vai_tro) DO NOTHING;
 
 -- ---------------------------------------------------------------------
 INSERT INTO vai_tro VALUES ('ADMIN','Quản trị hệ thống',
@@ -214,6 +215,7 @@ FROM (VALUES
   ('QUAN_LY_CA',       'Nguyễn Hoàng Minh',  'truongca.q1@xitrum.vn','0901500001', 'Q1', NULL, '1996-06-15'),
   ('NHAN_VIEN_BAN_VE', 'Lê Thu Hà',          'thuha.nv@xitrum.vn',   '0902000001', 'Q1', NULL, '2002-02-14'),
   ('NHAN_VIEN_BAN_VE', 'Trần Quốc Việt',     'quocviet.nv@xitrum.vn','0902000002', 'Q1', NULL, '2001-07-08'),
+  ('NHAN_VIEN_BAN_VE', 'Phạm Gia Huy',       'giahuy.fb@xitrum.vn',  '0902000004', 'Q1', NULL, '2002-08-19'),
   ('NHAN_VIEN_BAN_VE', 'Võ Ngọc Ánh',        'ngocanh.nv@xitrum.vn', '0902000003', 'Q7', NULL, '2003-11-21'),
   ('KHACH_HANG',       'Trung Nguyên',       'khach.demo@example.com','0909123482','Q1', 'XT0000001', '2004-05-20'),
   ('KHACH_HANG',       'Lan Phương',         'lanphuong@example.com','0909234567', 'Q7', 'XT0000002', '2003-03-03'),
@@ -235,7 +237,7 @@ SELECT ma_nguoi_dung, 1100, 'DIEU_CHINH', now() - interval '30 days' FROM nguoi_
 INSERT INTO phan_cong_nv (ma_nguoi_dung, ma_rap, ngay_phan_cong)
 SELECT n.ma_nguoi_dung, r.ma_rap, now()::date - 60
 FROM nguoi_dung n JOIN rap_chieu_phim r ON
-   (n.email IN ('quanly.q1@xitrum.vn','truongca.q1@xitrum.vn','thuha.nv@xitrum.vn','quocviet.nv@xitrum.vn') AND r.ma_code = 'Q1')
+   (n.email IN ('quanly.q1@xitrum.vn','truongca.q1@xitrum.vn','thuha.nv@xitrum.vn','quocviet.nv@xitrum.vn','giahuy.fb@xitrum.vn') AND r.ma_code = 'Q1')
 OR (n.email = 'quanly.q7@xitrum.vn' AND r.ma_code IN ('Q7','TD'))
 OR (n.email = 'ngocanh.nv@xitrum.vn' AND r.ma_code = 'Q7');
 
@@ -361,7 +363,10 @@ CREATE FUNCTION _seed_ghe_ngau_nhien(p_ma_suat bigint, p_so int) RETURNS int[] L
         WHERE gs.ma_suat = p_ma_suat AND gs.trang_thai = 'TRONG'
           AND (s.gio_bat_dau < now() OR g.loai_ghe <> 'SWEETBOX')
           AND NOT EXISTS (SELECT FROM seed_reserved_seats r WHERE r.ma_suat=gs.ma_suat AND r.ma_ghe=gs.ma_ghe)
-        ORDER BY random() LIMIT p_so) x
+        ORDER BY CASE WHEN s.gio_bat_dau >= now() THEN g.hang_ghe END,
+                 CASE WHEN s.gio_bat_dau >= now() THEN g.so_ghe END,
+                 random()
+        LIMIT p_so) x
 $$;
 
 CREATE FUNCTION _seed_ghe(p_ma_suat bigint, p_ten text[]) RETURNS int[] LANGUAGE sql AS $$
@@ -520,12 +525,20 @@ BEGIN
     PERFORM fn_xac_nhan_thanh_toan(d.ma_don, 'GD-56093511', 'MOMO', 'THANH_CONG');
     PERFORM fn_gui_yeu_cau_huy(d.ma_don, v_lan, 'HUY_VE', 'Thay đổi lịch trình cá nhân');
 
-    -- Minh Khôi: đặt nhầm 2D, xin đổi sang IMAX -> chờ duyệt
+    -- Minh Khôi: đặt nhầm suất 2D, xin đổi sang suất khác cùng phim & cùng rạp -> chờ duyệt
     v_s := _seed_suat('Q1','Phòng 04', now()::date + 2, '19:00');
     d := fn_tao_don('ONLINE', v_s, _seed_ghe(v_s, '{F07,F08}'), v_khoi, '[]', NULL, NULL, NULL, 'WEB');
     PERFORM fn_xac_nhan_thanh_toan(d.ma_don, 'GD-56093620', 'THE_ATM_VISA', 'THANH_CONG');
-    PERFORM fn_gui_yeu_cau_huy(d.ma_don, v_khoi, 'DOI_SUAT', 'Đặt nhầm suất chiếu 2D thay vì IMAX',
-                               _seed_suat('Q1','Phòng 01', now()::date + 2, '18:30'));
+    PERFORM fn_gui_yeu_cau_huy(d.ma_don, v_khoi, 'DOI_SUAT', 'Đặt nhầm suất chiếu, xin đổi sang khung giờ khác',
+                               (SELECT sc2.ma_suat
+                                  FROM suat_chieu sc1
+                                  JOIN phong_chieu pc1 ON pc1.ma_phong = sc1.ma_phong
+                                  JOIN suat_chieu sc2 ON sc2.ma_phim = sc1.ma_phim AND sc2.ma_suat <> sc1.ma_suat
+                                  JOIN phong_chieu pc2 ON pc2.ma_phong = sc2.ma_phong AND pc2.ma_rap = pc1.ma_rap
+                                 WHERE sc1.ma_suat = v_s
+                                   AND sc2.trang_thai = 'MO_BAN'
+                                   AND sc2.gio_bat_dau > now()
+                                 ORDER BY sc2.gio_bat_dau LIMIT 1));
 
     -- Khách demo: thanh toán thất bại (mã 51) rồi hết giờ giữ ghế, sau đó cổng báo đã trừ tiền -> chờ đối soát (gắn khiếu nại CS-40918)
     v_s := _seed_suat('Q1','Phòng 01', now()::date + 1, '21:30');

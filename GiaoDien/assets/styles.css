@@ -175,9 +175,9 @@ textarea:focus-visible,
 }
 
 .xt-nav-trigger:hover {
-  background: var(--xt-surface-low);
-  border-color: var(--xt-primary);
-  color: var(--xt-primary);
+  background: var(--xt-surface-container);
+  border-color: var(--xt-outline);
+  color: var(--xt-on-surface);
 }
 
 @media (min-width: 768px) {
@@ -962,8 +962,8 @@ textarea:focus-visible,
 }
 
 .xt-snow-toggle:hover {
-  background: rgba(37, 99, 235, 0.28);
-  border-color: rgba(180, 197, 255, 0.65);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.45);
   color: #FFFFFF;
 }
 
@@ -1078,7 +1078,7 @@ textarea:focus-visible,
   font-weight: 800;
   line-height: 0.85;
   color: rgba(11, 14, 20, 0.85);
-  -webkit-text-stroke: 2.5px rgba(147, 197, 253, 0.88);
+  -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.58);
   text-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
   pointer-events: none;
   user-select: none;
@@ -1087,7 +1087,7 @@ textarea:focus-visible,
 
 .xt-rank-card:hover .xt-rank-num {
   transform: translateY(-4px) scale(1.04);
-  -webkit-text-stroke-color: #FACC15;
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.96);
 }
 
 @media (max-width: 639px) {
@@ -1115,8 +1115,8 @@ textarea:focus-visible,
 }
 
 .xt-quick-show-card:hover {
-  border-color: rgba(147, 197, 253, 0.72);
-  background: rgba(31, 41, 55, 0.94);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(39, 44, 54, 0.96);
   transform: translateY(-2px);
 }
 
@@ -1135,10 +1135,173 @@ textarea:focus-visible,
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   Moveek-inspired Noel Festive Decorations (Lights, Santa Hat, Snow Caps, Mascot)
+   ========================================================================== */
+.xt-noel-topbar {
+  background: linear-gradient(90deg, #0B192C 0%, #0F3D2E 48%, #102B5C 100%) !important;
+  border-bottom-color: rgba(147, 197, 253, 0.24) !important;
+}
+
+.xt-noel-off .xt-noel-topbar {
+  background: var(--xt-dark-lowest) !important;
+}
+
+/* Hanging twinkling Christmas string lights along top of header */
+.xt-noel-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 280ms ease;
+}
+
+.xt-noel-lights svg {
+  display: block;
+  width: 100%;
+  min-width: 960px;
+  height: 26px;
+}
+
+.xt-noel-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.xt-noel-bulb--a { animation: xt-twinkle-a 2.4s ease-in-out infinite; }
+.xt-noel-bulb--b { animation: xt-twinkle-b 2.9s ease-in-out infinite 0.5s; }
+.xt-noel-bulb--c { animation: xt-twinkle-c 2.6s ease-in-out infinite 1.1s; }
+
+@keyframes xt-twinkle-a {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+  50% { opacity: 0.42; filter: drop-shadow(0 0 1px currentColor); }
+}
+
+@keyframes xt-twinkle-b {
+  0%, 100% { opacity: 0.48; filter: drop-shadow(0 0 1px currentColor); }
+  45% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+}
+
+@keyframes xt-twinkle-c {
+  0%, 100% { opacity: 0.88; filter: drop-shadow(0 0 4px currentColor); }
+  35% { opacity: 0.35; filter: none; }
+  70% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+}
+
+/* Santa hat perched on XiTrum brand icon */
+.xt-header-lead > a.xt-noel-brand-link {
+  overflow: visible;
+}
+
+.xt-noel-logo-wrap {
+  position: relative;
+  overflow: visible !important;
+}
+
+.xt-noel-hat {
+  position: absolute;
+  top: -10px;
+  left: -7px;
+  width: 26px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 6;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 4px rgba(11, 14, 20, 0.35));
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+/* Subtle snowdrift cap along top edge of Quick Booking Bar */
+.xt-noel-cap-host {
+  position: relative;
+}
+
+.xt-noel-snowcap {
+  position: absolute;
+  top: -9px;
+  left: 20px;
+  right: 20px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+  transition: opacity 280ms ease;
+}
+
+.xt-noel-snowcap svg {
+  width: 100%;
+  height: 16px;
+  display: block;
+}
+
+/* Moveek-inspired waving Noel Mascot perched on top edge of footer */
+.xt-noel-footer {
+  position: relative;
+}
+
+.xt-noel-mascot {
+  position: absolute;
+  right: clamp(16px, 6vw, 96px);
+  bottom: 100%;
+  width: 78px;
+  height: 72px;
+  pointer-events: none;
+  z-index: 15;
+  transform-origin: bottom center;
+  animation: xt-mascot-bob 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 10px rgba(11, 14, 20, 0.22));
+  transition: opacity 280ms ease;
+}
+
+@media (max-width: 639px) {
+  .xt-noel-mascot {
+    width: 64px;
+    height: 59px;
+    right: 16px;
+  }
+}
+
+.xt-noel-mascot-arm {
+  transform-box: fill-box;
+  transform-origin: 18% 85%;
+  animation: xt-mascot-wave 2.1s ease-in-out infinite;
+}
+
+@keyframes xt-mascot-bob {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes xt-mascot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(16deg); }
+  50% { transform: rotate(-6deg); }
+  75% { transform: rotate(12deg); }
+}
+
+/* Hide all Noel decorations cleanly when toggled off */
+.xt-noel-off .xt-noel-lights,
+.xt-noel-off .xt-noel-hat,
+.xt-noel-off .xt-noel-snowcap,
+.xt-noel-off .xt-noel-mascot,
+.xt-noel-off .xt-noel-badge {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* Respect user reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   #xt-snow {
     display: none !important;
+  }
+  .xt-noel-bulb,
+  .xt-noel-mascot,
+  .xt-noel-mascot-arm {
+    animation: none !important;
   }
   [hidden] {
   display: none !important;

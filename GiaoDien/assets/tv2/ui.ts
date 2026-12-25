@@ -96,11 +96,10 @@ namespace TV2Client {
   export function shell(ctx: Context, title: string, html: string) {
     window.clearInterval(ctx.clock);
     const nav = ctx.page === 'manager'
-      ? '<a href="../web/ve-cua-toi.html">Trang khách</a>'
-      : ([['orders', 've-cua-toi.html', 'Vé của tôi'], ['seats', 'chon-ghe.html', 'Mua vé'], ['complaints', 'khieu-nai.html', 'Hỗ trợ']]
-        .map(([key, url, name]) => `<a href="${url}"${ctx.page === key ? ' aria-current="page"' : ''}>${name}</a>`).join(''));
+      ? '<a href="../web/trang-chu.html">Trang khách</a>'
+      : '';
     ctx.root.classList.add('tv2-shell');
-    ctx.root.innerHTML = `<header class="tv2-header"><h1>${title}</h1><nav aria-label="Tác vụ đặt vé">${nav}</nav></header>
+    ctx.root.innerHTML = `<header class="tv2-header"><h1>${title}</h1>${nav ? `<nav aria-label="Tác vụ đặt vé">${nav}</nav>` : ''}</header>
       <div class="tv2-notice" data-notice role="status" aria-live="polite" hidden></div>${html}`;
   }
 
@@ -118,15 +117,13 @@ namespace TV2Client {
       <strong class="tv2-mono">${money(r.amount)}</strong><span>${label(r.reason)}</span></div>`).join('');
 
   export function login(ctx: Context) {
-    document.body.classList.add('tv2-login');
-    shell(ctx, 'Đăng nhập', `<div class="tv2-signin">
-      <form class="tv2-card tv2-form"><h2>Đăng nhập XiTrum</h2><label>Email <input name="email" type="email" autocomplete="username" required></label>
-      <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label><button>Đăng nhập</button></form>
-      <div class="tv2-signin-art" aria-hidden="true"></div></div>`);
-    action(ctx, ctx.root.querySelector('form')!, async data => {
-      await api('/login', { email: data.get('email'), password: data.get('password') });
-      await ctx.start();
-    });
+    const pathname = window.location.pathname.replace(/\\/g, '/');
+    const isAdmin = pathname.toLowerCase().includes('/admin/');
+    const loginBase = isAdmin ? '../web/dang-nhap.html' : 'dang-nhap.html';
+    const nextPath = (isAdmin ? '../admin/' : '') + (pathname.split('/').pop() || 've-cua-toi.html') + window.location.search;
+    const target = `${loginBase}?next=${encodeURIComponent(nextPath)}`;
+    shell(ctx, 'Yêu cầu đăng nhập', `<div class="tv2-card"><p>Đang chuyển sang trang đăng nhập XiTrum...</p><p><a href="${safe(target)}">Bấm vào đây nếu trình duyệt không tự chuyển</a></p></div>`);
+    window.location.replace(target);
   }
 
   export function native(ctx: Context) {

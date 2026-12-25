@@ -36,14 +36,42 @@ export class CustomerRepository {
   }
 
   listScreenings(actor: string, exchange: string | null) {
-    return queryRows(`SELECT l.ma_suat AS id,l.ten_phim AS film,l.ten_rap AS cinema,
-      l.ten_phong AS room,l.gio_bat_dau AS starts,t.object_key AS poster FROM fn_lich_chieu(
+    return queryRows(`SELECT l.ma_suat AS id,l.ma_phim AS "movieId",f.slug,l.ten_phim AS film,l.ten_rap AS cinema,
+      l.ten_phong AS room,l.dinh_dang AS format,l.gio_bat_dau AS starts,t.object_key AS poster FROM fn_lich_chieu(
       (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+14) l
       JOIN phim f ON f.ma_phim=l.ma_phim LEFT JOIN tep_tin t ON t.ma_tep=f.ma_tep_poster AND t.cong_khai
       WHERE l.trang_thai='MO_BAN' AND l.gio_bat_dau>now() AND l.ghe_trong>0
       AND ($2::bigint IS NULL OR EXISTS(SELECT FROM don_dat_ve d ${screeningJoin} WHERE d.ma_nguoi_dung=$1
         AND d.ma_don=$2 AND d.ma_suat<>l.ma_suat AND s.ma_phim=l.ma_phim AND p.ma_rap=l.ma_rap))
       ORDER BY l.gio_bat_dau,l.ma_suat LIMIT 180`, [actor, exchange]);
+  }
+
+  async publicCatalog() {
+    const [movies, cinemas, screenings] = await Promise.all([
+      queryRows(`SELECT p.ma_phim AS id,p.ten_phim AS title,p.slug,p.the_loai AS genres,p.thoi_luong AS duration,
+        p.phan_loai_tuoi AS "ratingAge",p.mo_ta AS description,p.dao_dien AS director,p.dien_vien AS "cast",
+        p.diem_danh_gia AS score,p.rating_count AS "ratingCount",p.ngay_khoi_chieu AS "releaseDate",
+        p.trang_thai AS status,p.original_title AS "originalTitle",
+        tp.object_key AS poster,tb.object_key AS banner
+        FROM phim p
+        LEFT JOIN tep_tin tp ON tp.ma_tep=p.ma_tep_poster AND tp.cong_khai
+        LEFT JOIN tep_tin tb ON tb.ma_tep=p.ma_tep_banner AND tb.cong_khai
+        WHERE p.deleted_at IS NULL AND p.trang_thai IN ('DANG_CHIEU','SAP_CHIEU')
+        ORDER BY CASE p.trang_thai WHEN 'DANG_CHIEU' THEN 0 ELSE 1 END,p.ma_phim`),
+      queryRows(`SELECT ma_rap AS id,ma_code AS code,ten_rap AS name,dia_chi AS address
+        FROM rap_chieu_phim WHERE dang_hoat_dong ORDER BY ma_rap`),
+      queryRows(`SELECT l.ma_suat AS id,l.ma_phim AS "movieId",f.slug,l.ten_phim AS film,
+        l.ma_rap AS "cinemaId",l.ten_rap AS cinema,l.ten_phong AS room,l.dinh_dang AS format,
+        l.ten_dinh_dang AS "formatName",l.gio_bat_dau AS starts,l.gia_thuong AS "priceStd",
+        l.gia_vip AS "priceVip",l.gia_sweetbox AS "priceSweetbox",l.ghe_trong AS "availableSeats",
+        t.object_key AS poster
+        FROM fn_lich_chieu((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+14) l
+        JOIN phim f ON f.ma_phim=l.ma_phim
+        LEFT JOIN tep_tin t ON t.ma_tep=f.ma_tep_poster AND t.cong_khai
+        WHERE l.trang_thai='MO_BAN' AND l.gio_bat_dau>now() AND l.ghe_trong>0
+        ORDER BY l.gio_bat_dau,l.ma_suat LIMIT 240`)
+    ]);
+    return { movies, cinemas, screenings };
   }
 
   listSeats(screeningId: string, fullMap: boolean) {
@@ -115,8 +143,8 @@ export class CustomerRepository {
   createRequest(actor: string, order: string, type: string, reason: string, target: string | null) {
     return transaction(actor, async db => {
       await this.owned(db, order, actor);
-      if ((await db.query('SELECT FROM yeu_cau_huy_ve WHERE ma_don=$1', [order])).rowCount) {
-        throw new ApiError(409, 'Đơn đã có yêu cầu.');
+      if ((await db.query("SELECT FROM yeu_cau_huy_ve WHERE ma_don=$1 AND trang_thai IN ('CHO_DUYET','DA_DUYET','DA_HOAN_TIEN')", [order])).rowCount) {
+        throw new ApiError(409, 'Đơn đã có yêu cầu đang chờ duyệt hoặc đã được xử lý.');
       }
       if (target) {
         const valid = await db.query(`SELECT FROM don_dat_ve d ${screeningJoin} JOIN suat_chieu t ON t.ma_suat=$2 AND t.ma_phim=s.ma_phim
@@ -129,8 +157,18 @@ export class CustomerRepository {
     });
   }
 
+  async findQrOrder(orderId: string, actor: string) {
+    const [order] = await queryRows(`SELECT d.ma_dat_cho AS code FROM don_dat_ve d
+      JOIN suat_chieu s ON s.ma_suat=d.ma_suat
+      WHERE d.ma_don=$1 AND d.ma_nguoi_dung=$2 AND d.trang_thai='DA_THANH_TOAN'
+        AND s.trang_thai<>'DA_HUY' AND s.gio_ket_thuc>=now()
+        AND EXISTS(SELECT 1 FROM ve_dien_tu v WHERE v.ma_don=d.ma_don AND v.trang_thai='CHUA_SU_DUNG')`,
+      [orderId, actor]);
+    return order || null;
+  }
+
   async findQrTicket(ticketId: string, actor: string) {
-    const [ticket] = await queryRows(`SELECT v.ma_qr FROM ve_dien_tu v JOIN don_dat_ve d USING(ma_don)
+    const [ticket] = await queryRows(`SELECT d.ma_dat_cho AS code, v.ma_qr FROM ve_dien_tu v JOIN don_dat_ve d USING(ma_don)
       JOIN suat_chieu s ON s.ma_suat=v.ma_suat WHERE v.ma_ve=$1 AND d.ma_nguoi_dung=$2
       AND v.trang_thai='CHUA_SU_DUNG' AND d.trang_thai='DA_THANH_TOAN' AND s.trang_thai<>'DA_HUY' AND s.gio_ket_thuc>=now()`,
       [ticketId, actor]);

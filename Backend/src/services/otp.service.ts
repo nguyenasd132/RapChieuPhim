@@ -1,5 +1,6 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import nodemailer, { Transporter } from 'nodemailer';
+import type { Pool } from 'pg';
 
 export type OtpChannel = 'EMAIL' | 'SMS';
 export type OtpPurpose = 'REGISTER' | 'RESET_PASSWORD';
@@ -436,6 +437,93 @@ export class InMemoryOtpStore implements OtpStore {
   }
 }
 
+/**
+ * Kho lưu trữ OTP trên PostgreSQL (bảng public.otp_codes).
+ */
+export class PostgresOtpStore implements OtpStore {
+  constructor(private readonly db: Pool, private readonly maxAttempts: number = DEFAULT_MAX_ATTEMPTS) {}
+
+  async save(record: OtpRecord): Promise<void> {
+    await this.db.query(
+      `INSERT INTO public.otp_codes (target, purpose, code_hash, attempts, expires_at, used_at, created_at)
+       VALUES ($1, $2, $3, $4, to_timestamp($5 / 1000.0), $6, to_timestamp($7 / 1000.0))`,
+      [
+        record.target,
+        record.purpose,
+        record.codeHash,
+        record.attempts,
+        record.expiresAt,
+        record.usedAt !== null ? new Date(record.usedAt) : null,
+        record.createdAt
+      ]
+    );
+  }
+
+  async findLatest(target: string, channel: OtpChannel, purpose: OtpPurpose): Promise<OtpRecord | null> {
+    const { rows } = await this.db.query(
+      `SELECT id::text AS id, target, purpose, code_hash AS "codeHash", attempts,
+              (extract(epoch FROM expires_at) * 1000)::bigint AS "expiresAt",
+              (extract(epoch FROM created_at) * 1000)::bigint AS "createdAt",
+              CASE WHEN used_at IS NULL THEN NULL ELSE (extract(epoch FROM used_at) * 1000)::bigint END AS "usedAt"
+       FROM public.otp_codes
+       WHERE target = $1 AND purpose = $2
+       ORDER BY id DESC
+       LIMIT 1`,
+      [target, purpose]
+    );
+    if (!rows.length) return null;
+    const row = rows[0];
+    return {
+      id: String(row.id),
+      target: String(row.target),
+      channel,
+      purpose: row.purpose as OtpPurpose,
+      codeHash: String(row.codeHash),
+      attempts: Number(row.attempts),
+      maxAttempts: this.maxAttempts,
+      expiresAt: Number(row.expiresAt),
+      createdAt: Number(row.createdAt),
+      usedAt: row.usedAt === null ? null : Number(row.usedAt)
+    };
+  }
+
+  async update(record: OtpRecord): Promise<void> {
+    await this.db.query(
+      `UPDATE public.otp_codes
+       SET attempts = $2,
+           code_hash = $3,
+           used_at = CASE WHEN $4::bigint IS NULL THEN NULL ELSE to_timestamp($4::bigint / 1000.0) END
+       WHERE id = $1::bigint`,
+      [record.id, record.attempts, record.codeHash, record.usedAt]
+    );
+  }
+
+  async invalidateActive(target: string, _channel: OtpChannel, purpose: OtpPurpose, usedAt: number): Promise<void> {
+    await this.db.query(
+      `UPDATE public.otp_codes
+       SET used_at = to_timestamp($3 / 1000.0),
+           code_hash = CASE WHEN code_hash LIKE 'CONSUMED:%' THEN code_hash ELSE 'CONSUMED:' || code_hash END
+       WHERE target = $1 AND purpose = $2 AND used_at IS NULL`,
+      [target, purpose, usedAt]
+    );
+  }
+
+  async remove(target: string, _channel: OtpChannel, purpose: OtpPurpose): Promise<void> {
+    await this.db.query(
+      `DELETE FROM public.otp_codes
+       WHERE id = (
+         SELECT id FROM public.otp_codes WHERE target = $1 AND purpose = $2 ORDER BY id DESC LIMIT 1
+       )`,
+      [target, purpose]
+    );
+  }
+
+  async cleanup(now: number): Promise<void> {
+    const cutoff = now - 24 * 60 * 60 * 1000;
+    await this.db.query(`DELETE FROM public.otp_codes WHERE expires_at < to_timestamp($1 / 1000.0)`, [cutoff]);
+  }
+}
+
 function readPositiveSecondsEnv(name: string, fallbackMs: number): number {
   const raw = process.env[name];
   if (!raw) return fallbackMs;
@@ -626,6 +714,34 @@ export class OtpService {
       verifiedAt: new Date(now).toISOString(),
       message: 'Xác minh mã OTP thành công.'
     };
+  }
+
+  async requireAndConsumeVerified(
+    targetInput: unknown,
+    channelInput: unknown,
+    purposeInput: unknown,
+    withinMs = 15 * 60 * 1000
+  ): Promise<{ target: string; channel: OtpChannel }> {
+    const channel = parseChannel(channelInput);
+    const purpose = parsePurpose(purposeInput);
+    const target = normalizeAndValidateTarget(targetInput, channel);
+    const record = await this.store.findLatest(target, channel, purpose);
+    const now = this.now();
+    if (
+      !record ||
+      record.usedAt === null ||
+      record.codeHash.startsWith('CONSUMED:') ||
+      now - record.usedAt > withinMs
+    ) {
+      throw new OtpError(
+        403,
+        'OTP_NOT_FOUND',
+        'Phiên xác minh OTP chưa hoàn tất hoặc đã hết hiệu lực. Vui lòng xác minh lại mã OTP.'
+      );
+    }
+    record.codeHash = 'CONSUMED:' + record.codeHash;
+    await this.store.update(record);
+    return { target, channel };
   }
 
   async cleanup(): Promise<void> {

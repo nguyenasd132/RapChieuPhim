@@ -53,9 +53,9 @@
     </div>
   </aside>
   <div class="admin-workspace flex-1 flex flex-col min-w-0">
-    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md md:px-gutter-lg min-h-16 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md md:px-gutter-lg min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-3">
       <div class="min-w-0 flex-1">
-        <h1 id="page-title" class="font-headline text-base sm:text-title-lg leading-tight text-light-on-surface">${pageTitle}</h1>
+        <h1 id="page-title" class="font-headline text-sm sm:text-title-lg leading-tight text-light-on-surface">${pageTitle}</h1>
         <nav class="hidden sm:block font-label text-label-sm text-light-on-surface-variant truncate" aria-label="Đường dẫn"><a href="dashboard.html" class="hover:underline">XiTrum</a> / <span>${pageTitle}</span></nav>
       </div>
       <div id="topbar-actions" class="admin-topbar-actions"></div>
@@ -237,7 +237,10 @@
     const id = esc(row.id);
     if (tab === 'movies') return `<button data-edit="movies" data-id="${id}" class="admin-btn-xs">Sửa</button>${statusSelect(tab, row)}<button data-save="movies" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button><button data-delete-movie="${id}" class="admin-btn-xs admin-btn-xs--danger">Ẩn</button>`;
     if (tab === 'rooms') return `<button data-config-seats="${id}" class="admin-btn-xs admin-btn-xs--primary">Sơ đồ ghế</button><button data-edit="rooms" data-id="${id}" class="admin-btn-xs">Sửa</button><button data-active="rooms" data-id="${id}" data-value="${!row.active}" class="admin-btn-xs">${row.active ? 'Tắt' : 'Mở'}</button><button data-delete-room="${id}" class="admin-btn-xs admin-btn-xs--danger">Xóa</button>`;
-    if (tab === 'screenings') return `<button data-edit="screenings" data-id="${id}" class="admin-btn-xs">Sửa</button>${statusSelect(tab, row)}<button data-save="screenings" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button>`;
+    if (tab === 'screenings') {
+      const canCancel = row.status !== 'DA_HUY' && Date.parse(row.starts) > Date.now();
+      return `<button data-edit="screenings" data-id="${id}" class="admin-btn-xs">Sửa</button>${statusSelect(tab, row)}<button data-save="screenings" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button>${canCancel ? `<button data-cancel-screening="${id}" class="admin-btn-xs admin-btn-xs--danger">Hủy suất</button>` : ''}`;
+    }
     if (tab === 'promotions') return `<button data-edit="promotions" data-id="${id}" class="admin-btn-xs">Sửa</button>${statusSelect(tab, row)}<button data-save="promotions" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button>`;
     if (tab === 'staff') return `${statusSelect(tab, row)}<button data-save="staff" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button>`;
     if (tab === 'seats') return `<select aria-label="Loại ghế" data-seat-type="${id}" class="admin-select-xs"><option value="THUONG" ${row.type === 'THUONG' ? 'selected' : ''}>Thường</option><option value="VIP" ${row.type === 'VIP' ? 'selected' : ''}>VIP</option><option value="SWEETBOX" ${row.type === 'SWEETBOX' ? 'selected' : ''}>Sweetbox</option></select><select aria-label="Trạng thái ghế" data-seat-active="${id}" class="admin-select-xs"><option value="true" ${row.active ? 'selected' : ''}>Hoạt động</option><option value="false" ${!row.active ? 'selected' : ''}>Bảo trì</option></select><button data-save-seat="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button><button data-delete-seat="${id}" class="admin-btn-xs admin-btn-xs--danger">Xóa</button>`;
@@ -487,12 +490,14 @@
         <button type="button" class="admin-sched-day-btn ${selectedScheduleDay === 'ALL' ? 'is-active' : ''}" data-sched-day="ALL">Tất cả <span>${rows.length}</span></button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select class="admin-select-xs" data-sched-room aria-label="Lọc theo phòng" style="min-height:36px;padding:0 0.65rem">
+        <select class="admin-select-xs" data-sched-room aria-label="Lọc theo phòng">
           <option value="">Tất cả phòng (${roomNames.size})</option>
           ${[...roomNames].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })).map(rn => `<option value="${esc(rn)}" ${selectedScheduleRoom === rn ? 'selected' : ''}>${esc(rn)}</option>`).join('')}
         </select>
-        <button type="button" data-sched-view="board" class="admin-btn-xs admin-btn-xs--primary">Dạng lịch</button>
-        <button type="button" data-sched-view="table" class="admin-btn-xs">Dạng bảng</button>
+        <div class="inline-flex flex-nowrap items-center gap-1.5 shrink-0">
+          <button type="button" data-sched-view="board" class="admin-btn-xs admin-btn-xs--primary">Dạng lịch</button>
+          <button type="button" data-sched-view="table" class="admin-btn-xs">Dạng bảng</button>
+        </div>
       </div>
     </div>`;
 
@@ -546,7 +551,10 @@
                   </div>
                   <div class="admin-sched-slot__meta">
                     <span class="admin-sched-slot__clean">${x._conflict ? '⚠ Trùng giờ hoặc chưa xong dọn phòng' : `Dọn xong ${esc(vnTimeOnly(x.clean_until || x.ends))} (+${cleanMins}p)`}</span>
-                    <button type="button" data-edit="screenings" data-id="${esc(x.id)}" class="admin-btn-xs">Sửa</button>
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-edit="screenings" data-id="${esc(x.id)}" class="admin-btn-xs">Sửa</button>
+                      ${x.status !== 'DA_HUY' && Date.parse(x.starts) > Date.now() ? `<button type="button" data-cancel-screening="${esc(x.id)}" class="admin-btn-xs admin-btn-xs--danger">Hủy</button>` : ''}
+                    </div>
                   </div>
                 </article>`;
               }).join('')}
@@ -578,6 +586,7 @@
       ...(q.complaints || []).map(row => ({ ...row, _kind: 'complaint' })),
       ...(q.refunds || []).map(row => ({ ...row, _kind: 'refund' }))
     ];
+    const refundBookings = new Set((q.refunds || []).map(r => r.booking).filter(Boolean));
     const card = row => {
       const kind = row._kind, id = esc(row.id), status = row.status;
       const active = (kind === 'request' && status === 'CHO_DUYET') || (kind === 'complaint' && ['CHO_XU_LY', 'DANG_XU_LY'].includes(status));
@@ -595,7 +604,11 @@
       const amountHtml = isExchange
         ? '<span class="text-xs font-medium text-light-on-surface-variant whitespace-nowrap">Không hoàn tiền</span>'
         : (row.amount != null ? `<strong class="admin-queue-amount">${money(row.amount)}</strong>` : '');
-      return `<article class="admin-queue-card" data-queue-card data-status="${esc(status)}" data-search="${esc(searchText)}">
+      const cardAnchor = kind === 'refund' && row.booking ? `id="refund-${esc(row.booking)}"` : '';
+      const linkedRefundHtml = kind === 'complaint' && row.booking && refundBookings.has(row.booking)
+        ? `<a href="#refund-${esc(row.booking)}" class="text-xs font-semibold text-light-primary hover:underline">Xem khoản hoàn đơn ${esc(row.booking)} ↓</a>`
+        : '';
+      return `<article ${cardAnchor} class="admin-queue-card" data-queue-card data-status="${esc(status)}" data-search="${esc(searchText)}">
         <div class="admin-queue-card__top"><h3>${esc(row.code || row.booking || 'Yêu cầu')}</h3><div class="flex items-center gap-1.5">${reqTypeBadge}${badge(status)}</div></div>
         <div class="admin-queue-info">
           ${customerLine ? `<div class="admin-queue-info__row"><span class="material-symbols-outlined" aria-hidden="true">person</span><span><strong>${esc(row.customer || 'Khách hàng')}</strong>${row.phone ? ` · <span class="font-mono">${esc(row.phone)}</span>` : ''}</span></div>` : ''}
@@ -604,6 +617,7 @@
         <div class="admin-queue-card__summary"><p>${esc(enumLabels[row.title] || enumLabels[row.reason] || row.title || row.reason || row.details || '—')}</p>${amountHtml}</div>
         ${kind === 'complaint' && row.details && row.details !== row.title ? `<p class="admin-queue-detail">${esc(row.details)}</p>` : ''}
         ${row.reply || row.note ? `<p class="admin-queue-reply"><strong>Phản hồi:</strong> ${esc(row.reply || row.note)}</p>` : ''}
+        ${linkedRefundHtml}
         ${meta ? `<small class="admin-queue-meta">${esc(meta)}</small>` : ''}
         ${kind === 'refund' && ['REQUESTED', 'PROCESSING'].includes(status) ? `<div class="admin-queue-actions"><button type="button" class="admin-approve" data-demo-refund="${id}">Hoàn tiền ngay (Demo)</button></div>` : ''}
         ${active ? `<div class="admin-queue-actions">${kind === 'complaint' ? `<button class="admin-approve" data-open-compose="reply" data-id="${id}" data-kind="complaint">Phản hồi</button>` : `<button class="admin-approve" data-decision data-id="${id}" data-kind="request" data-approve="true">Duyệt</button>`}<button class="admin-reject" data-open-compose="reject" data-id="${id}" data-kind="${kind}">Từ chối</button></div><div class="admin-queue-compose" data-compose="${id}" hidden><label>${kind === 'complaint' ? 'Nội dung phản hồi' : 'Lý do từ chối'}<textarea rows="2" maxlength="500"></textarea></label><div><button class="admin-approve" data-submit-compose data-id="${id}" data-kind="${kind}" data-action="reply">Gửi phản hồi</button><button class="admin-reject" data-submit-compose data-id="${id}" data-kind="${kind}" data-action="reject">Xác nhận từ chối</button><button class="admin-queue-cancel" data-cancel-compose>Hủy</button></div></div>` : ''}
@@ -1433,7 +1447,7 @@
             <summary><span class="material-symbols-outlined text-title-md" aria-hidden="true">event_available</span> Xếp ca trực mới</summary>
             <form id="create-schedule">
               <div class="admin-form-grid">
-                <label>Nhân viên<select name="staff_id" required>${rows.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(enumLabels[s.role] || s.role)})</option>`).join('')}</select></label>
+                <label>Nhân viên<select name="staff_id" required>${rows.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.role === 'QUAN_LY_CA' ? 'Trưởng ca' : 'NV Bán vé')})</option>`).join('')}</select></label>
                 <label>Rạp trực${cinemaSelectHtml('cinema')}</label>
                 <label>Ngày trực<input name="work_date" type="date" value="${vietnamDateInput()}" required></label>
                 <label>Ca trực<select name="shift"><option value="SANG">Ca Sáng</option><option value="CHIEU">Ca Chiều</option><option value="TOI">Ca Tối</option></select></label>
@@ -1445,7 +1459,7 @@
                 <button type="submit" class="admin-btn-primary">Xếp lịch trực</button>
               </div>
             </form>
-          </details>${schedules.length ? `<div class="admin-table-wrap"><table><thead><tr><th>Ngày trực</th><th>Ca</th><th>Nhân viên</th><th>Vị trí</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${schedules.map(sc => `<tr><td class="whitespace-nowrap font-mono">${esc(displayVietnamDate(String(sc.work_date).slice(0, 10)))}</td><td>${esc(shiftLbl[sc.shift] || sc.shift)}</td><td>${esc(sc.staff_name)} <small class="text-light-on-surface-variant">(${esc(enumLabels[sc.staff_role] || sc.staff_role)})</small></td><td>${esc(posLbl[sc.position] || sc.position)}</td><td>${esc(sc.note || '—')}</td><td><button type="button" data-del-schedule="${esc(sc.id)}" class="admin-btn-xs admin-btn-xs--danger">Xóa</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="admin-empty"><strong>Chưa có lịch trực nào</strong><span>Xếp ca cho nhân viên bằng biểu mẫu phía trên.</span></div>'}`)
+          </details>${schedules.length ? `<div class="admin-table-wrap"><table><thead><tr><th>Ngày trực</th><th>Ca</th><th>Nhân viên</th><th>Vị trí</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${schedules.map(sc => `<tr><td class="whitespace-nowrap font-mono">${esc(displayVietnamDate(String(sc.work_date).slice(0, 10)))}</td><td>${esc(shiftLbl[sc.shift] || sc.shift)}</td><td>${esc(sc.staff_name)} <small class="text-light-on-surface-variant">· ${esc(sc.staff_role === 'QUAN_LY_CA' ? 'Trưởng ca' : 'NV Bán vé')}</small></td><td>${esc(posLbl[sc.position] || sc.position)}</td><td>${esc(sc.note || '—')}</td><td><button type="button" data-del-schedule="${esc(sc.id)}" class="admin-btn-xs admin-btn-xs--danger">Xóa</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="admin-empty"><strong>Chưa có lịch trực nào</strong><span>Xếp ca cho nhân viên bằng biểu mẫu phía trên.</span></div>'}`)
         : '';
 
       const titles = { movies: 'Danh mục phim', rooms: 'Phòng chiếu & Sơ đồ ghế', screenings: 'Lịch chiếu theo phòng', promotions: 'Khuyến mãi', staff: 'Nhân viên & phân quyền' };
@@ -1499,12 +1513,14 @@
           host.innerHTML = timeline(rows);
           bindScheduleBoard();
           bindEditButtons();
+          bindCancelScreeningButtons();
         });
         host.querySelector('[data-sched-room]')?.addEventListener('change', ev => {
           selectedScheduleRoom = ev.target.value;
           host.innerHTML = timeline(rows);
           bindScheduleBoard();
           bindEditButtons();
+          bindCancelScreeningButtons();
         });
       };
       bindScheduleBoard();
@@ -1721,6 +1737,25 @@
           await load(tab);
         } catch (e) { setNotice(e.message, 'error'); }
       });
+
+      // Cancel upcoming screening (fn_huy_suat + auto refund cascade)
+      const bindCancelScreeningButtons = () => {
+        target.querySelectorAll('[data-cancel-screening]').forEach(b => b.onclick = async () => {
+          const sid = b.dataset.cancelScreening;
+          const row = rows.find(x => String(x.id) === sid);
+          const vals = await openEditModal('Hủy suất chiếu & hoàn vé tự động', [
+            { name: 'reason', label: `Lý do hủy suất #${sid}${row?.movie ? ' (' + row.movie + ')' : ''}`, value: 'Điều chỉnh lịch chiếu tại rạp' }
+          ]);
+          if (!vals) return;
+          try {
+            await api('/manager/admin/screenings', { method: 'DELETE', body: JSON.stringify({ id: sid, reason: vals.reason }) });
+            setNotice(`Đã hủy suất chiếu #${sid} và tạo yêu cầu hoàn tiền cho các vé đã thanh toán (nếu có).`, 'success');
+            window.XiTrumUI?.toast?.(`Đã hủy suất chiếu #${sid}.`, 'success');
+            await load(tab);
+          } catch (e) { setNotice(e.message, 'error'); }
+        });
+      };
+      bindCancelScreeningButtons();
 
       // Hide movie
       target.querySelectorAll('[data-delete-movie]').forEach(b => b.onclick = async () => {

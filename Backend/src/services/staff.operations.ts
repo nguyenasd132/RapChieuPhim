@@ -288,7 +288,7 @@ export class StaffOperations {
       n.ho_ten AS customer, jsonb_agg(DISTINCT jsonb_build_object('productId',ct.ma_san_pham,'name',sp.ten_san_pham,
         'quantity',ct.so_luong,'readyAt',ct.ready_at,'claimedAt',ct.claimed_at)) AS items,
       bool_and(ct.claimed_at IS NOT NULL) AS claimed,
-      bool_or(ct.ready_at IS NOT NULL) AND bool_or(ct.claimed_at IS NULL) AS ready
+      bool_or(ct.ready_at IS NOT NULL AND ct.claimed_at IS NULL) AS ready
       FROM don_dat_ve d JOIN chi_tiet_combo ct USING(ma_don) JOIN san_pham_ban_kem sp USING(ma_san_pham)
       JOIN suat_chieu s USING(ma_suat) JOIN phim p USING(ma_phim) JOIN phong_chieu pc USING(ma_phong)
       JOIN rap_chieu_phim r USING(ma_rap) LEFT JOIN nguoi_dung n USING(ma_nguoi_dung)

@@ -311,6 +311,10 @@ export class AdminService {
       if (!updated) throw new ApiError(404, 'Không tìm thấy suất thuộc rạp.');
       return { status: 200, body: updated };
     }
+    if (entity === 'screenings' && method === 'DELETE') {
+      const reason = typeof data.reason === 'string' && data.reason.trim() ? data.reason.trim().slice(0, 300) : 'Quản lý rạp hủy suất chiếu';
+      return { status: 200, body: await this.repo.cancelScreening(actor, id(data.id), reason) };
+    }
     throw new ApiError(405, 'Mục này hiện chỉ hỗ trợ xem dữ liệu' + (entity === 'seats' ? ' và cập nhật trạng thái ghế.' : '.'));
   }
 }

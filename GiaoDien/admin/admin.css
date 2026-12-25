@@ -395,6 +395,10 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0 0 1rem;
   background: #f8faff;
 }
+.admin-create:not([open]) {
+  width: fit-content;
+  max-width: 100%;
+}
 .admin-create summary {
   cursor: pointer;
   min-height: 44px;
@@ -450,6 +454,13 @@ html, body { max-width: 100%; overflow-x: clip; }
   font-variant-numeric: tabular-nums;
   align-self: center;
   white-space: nowrap;
+}
+.admin-table-pager {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
 }
 .admin-table-controls button {
   height: 36px;

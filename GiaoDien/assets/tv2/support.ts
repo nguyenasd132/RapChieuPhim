@@ -11,6 +11,8 @@ namespace TV2Client {
     const title = form.querySelector<HTMLInputElement>('#' + pref + 'issue-subject')!;
     const details = form.querySelector<HTMLTextAreaElement>('#' + pref + 'issue-desc')!;
 
+    const countBadge = ctx.root.querySelector<HTMLElement>('[data-complaints-count]');
+    if (countBadge) countBadge.textContent = (history.length < 10 ? '0' : '') + history.length + ' yêu cầu';
     ctx.root.querySelector('#m-requests-list,#my-requests-list')!.innerHTML = history.map(c =>
       `<article class="tv2-card"><h3>${safe(c.title)}</h3>
         <p class="tv2-history-status"><span class="tv2-mono">${safe(c.code)}</span>${chip(c.status)}</p>

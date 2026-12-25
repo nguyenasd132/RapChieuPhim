@@ -10,10 +10,43 @@ namespace TV2Client {
       message(ctx, 'Hiện không có suất mở bán.', true);
       return;
     }
-    select.innerHTML = choices(screenings);
+    const normSlug = (v: string) =>
+      String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const wantedScreening = ctx.params.get('screening');
+    const wantedMovie = normSlug(ctx.params.get('movie') || '');
+    const movieMatches = wantedMovie
+      ? screenings.filter(item => normSlug(item.slug || item.film) === wantedMovie)
+      : [];
+    const visibleScreenings = (!wantedScreening && movieMatches.length) ? movieMatches : screenings;
+    select.innerHTML = choices(visibleScreenings);
+
     const prior = readDraft();
-    const wanted = ctx.params.get('screening') || prior?.screening.id;
-    if (screenings.some(item => item.id === wanted)) select.value = wanted!;
+    if (wantedScreening && visibleScreenings.some(item => String(item.id) === String(wantedScreening))) {
+      select.value = String(wantedScreening);
+    } else if (movieMatches.length) {
+      select.value = String(movieMatches[0].id);
+    } else if (!wantedMovie && prior?.screening.id && visibleScreenings.some(item => String(item.id) === String(prior.screening.id))) {
+      select.value = String(prior.screening.id);
+    }
+
+    if (wantedMovie && movieMatches.length && movieMatches.length < screenings.length) {
+      const pickerWrap = select.closest('.tv2-screening-picker') || select.parentElement;
+      if (pickerWrap && !ctx.root.querySelector('[data-show-all-movies]')) {
+        const showAll = document.createElement('button');
+        showAll.type = 'button';
+        showAll.dataset.showAllMovies = 'true';
+        showAll.className = 'tv2-link-muted';
+        showAll.style.justifySelf = 'end';
+        showAll.textContent = `Đang lọc phim "${movieMatches[0].film}" (${movieMatches.length} suất) · Xem tất cả phim`;
+        showAll.addEventListener('click', () => {
+          const cur = select.value;
+          select.innerHTML = choices(screenings);
+          if (screenings.some(item => String(item.id) === cur)) select.value = cur;
+          showAll.remove();
+        });
+        pickerWrap.appendChild(showAll);
+      }
+    }
 
     let currentSeats: Seat[] = [];
     let version = 0;
@@ -31,15 +64,28 @@ namespace TV2Client {
       const checked = new Set(selectedIds());
       const selected = currentSeats.filter(seat => checked.has(seat.id));
       value('#total-price,#m-total-price', money(selected.reduce((sum, seat) => sum + Number(seat.price), 0)));
-      value('#seat-count', selected.length + ' ghế');
+      value('#seat-count', (selected.length > 0 && selected.length < 10 ? '0' : '') + selected.length + ' ghế');
       value(
-        '#selected-seats-list,#m-seat-summary',
+        '#m-seat-summary',
         selected.length > 8
           ? 'Mỗi đơn chọn tối đa 8 ghế.'
           : selected.length
             ? selected.map(seat => seat.label).join(', ')
             : 'Chưa chọn ghế'
       );
+      const desktopList = document.getElementById('selected-seats-list');
+      if (desktopList) {
+        if (selected.length > 8) {
+          desktopList.innerHTML = '<span class="tv2-seat-pill tv2-seat-pill--error">Mỗi đơn chọn tối đa 8 ghế.</span>';
+        } else if (!selected.length) {
+          desktopList.innerHTML = '<span class="tv2-seat-empty">Chưa chọn ghế nào</span>';
+        } else {
+          desktopList.innerHTML = selected.map(seat => {
+            const tag = seat.type === 'VIP' ? ' (VIP)' : seat.type === 'SWEETBOX' ? ' (Đôi)' : '';
+            return `<span class="tv2-seat-pill">${safe(seat.label + tag)}</span>`;
+          }).join('');
+        }
+      }
       setAvailable(reserve, selected.length > 0 && selected.length <= 8);
     }
 
@@ -63,27 +109,57 @@ namespace TV2Client {
           rows.get(seat.row)!.push(seat);
         }
         const columns = Math.max(1, ...seats.map(seat => seat.number));
-        seatPanel.innerHTML = `<legend>Chọn ghế người lớn</legend>
+        const fmtK = (price: number | string | null | undefined) => Number(price) > 0 ? Math.round(Number(price) / 1000) + 'k' : '';
+        const stdSample = seats.find(seat => seat.type !== 'VIP' && seat.type !== 'SWEETBOX' && Number(seat.price) > 0);
+        const vipSample = seats.find(seat => seat.type === 'VIP' && Number(seat.price) > 0);
+        const sbSample = seats.find(seat => seat.type === 'SWEETBOX' && Number(seat.price) > 0);
+        const sbPrice = sbSample
+          ? Number(sbSample.price) + Number((sbSample.pairId ? seatsById.get(sbSample.pairId)?.price : 0) ?? 0)
+          : 0;
+        const stdLabel = stdSample && fmtK(stdSample.price) ? `Ghế thường (${fmtK(stdSample.price)})` : 'Ghế thường';
+        const vipLabel = vipSample && fmtK(vipSample.price) ? `Ghế VIP (${fmtK(vipSample.price)})` : 'Ghế VIP';
+        const sbLabel = sbPrice > 0 ? `Sweetbox (${fmtK(sbPrice)})` : 'Sweetbox';
+        const screenTitle = `MÀN HÌNH • ${screening.cinema.toUpperCase()} • ${screening.room.toUpperCase()}`;
+        seatPanel.innerHTML = `<legend class="sr-only">Chọn ghế người lớn</legend>
+          <div class="tv2-screen-wrap">
+            <div class="tv2-screen-bar" aria-hidden="true"></div>
+            <span class="tv2-screen-label">${safe(screenTitle)}</span>
+          </div>
           <div class="tv2-seat-scroll"><div class="tv2-seats" style="--seat-columns:${columns}">
-            <div class="tv2-screen">Màn hình</div>
-            ${Array.from(rows.values()).map(items => `<div class="tv2-seat-row">
-              ${items.map(seat => {
-                const pair = seat.type === 'SWEETBOX' && seat.pairId ? seatsById.get(seat.pairId) : undefined;
-                const joined = pair?.type === 'SWEETBOX' && pair.pairId === seat.id && pair.row === seat.row && Math.abs(pair.number - seat.number) === 1 ? pair : undefined;
-                if (joined && seat.number > joined.number) return '';
-                const available = seat.available && (seat.type !== 'SWEETBOX' || joined?.available === true);
-                const code = joined ? seat.label + '–' + joined.label : seat.label;
-                const category = seat.type === 'VIP' ? 'VIP' : seat.type === 'SWEETBOX' ? 'Ghế đôi' : 'Ghế thường';
-                const description = [code, category, available ? money(Number(seat.price) + Number(joined?.price ?? 0)) : 'Không khả dụng'].join(' · ');
-                return `<label class="tv2-seat" data-seat-type="${safe(seat.type)}" title="${safe(description)}"
-                  style="grid-column:${seat.number}${joined ? ' / span 2' : ''}">
-                  <input name="seats" type="checkbox" value="${seat.id}" ${joined ? `data-pair="${joined.id}"` : ''}
-                    aria-label="${safe(description)}" ${available ? '' : 'disabled'}>
-                  <span aria-hidden="true">${safe(code)}</span></label>`;
-              }).join('')}</div>`).join('')}
-          </div></div><div class="tv2-seat-key"><span>Ghế thường</span><span>Đang chọn</span><span>Không khả dụng</span>
-            ${seats.some(seat => seat.type === 'VIP') ? '<span class="vip">VIP</span>' : ''}
-            ${seats.some(seat => seat.type === 'SWEETBOX') ? '<span class="pair">Ghế đôi</span>' : ''}</div>`;
+            ${Array.from(rows.entries()).map(([rowName, items]) => {
+              const rowType = items.every(s => s.type === 'SWEETBOX')
+                ? 'SWEETBOX'
+                : items.some(s => s.type === 'VIP')
+                  ? 'VIP'
+                  : 'STANDARD';
+              return `<div class="tv2-seat-row-wrap" data-row-type="${rowType}">
+                <span class="tv2-row-label" aria-hidden="true">${safe(rowName)}</span>
+                <div class="tv2-seat-row">
+                  ${items.map(seat => {
+                    const pair = seat.type === 'SWEETBOX' && seat.pairId ? seatsById.get(seat.pairId) : undefined;
+                    const joined = pair?.type === 'SWEETBOX' && pair.pairId === seat.id && pair.row === seat.row && Math.abs(pair.number - seat.number) === 1 ? pair : undefined;
+                    if (joined && seat.number > joined.number) return '';
+                    const available = seat.available && (seat.type !== 'SWEETBOX' || joined?.available === true);
+                    const code = joined ? seat.label + '–' + joined.label : seat.label;
+                    const category = seat.type === 'VIP' ? 'VIP' : seat.type === 'SWEETBOX' ? 'Sweetbox' : 'Ghế thường';
+                    const description = [code, category, available ? money(Number(seat.price) + Number(joined?.price ?? 0)) : 'Đã đặt'].join(' · ');
+                    return `<label class="tv2-seat" data-seat-type="${safe(seat.type)}" title="${safe(description)}"
+                      style="grid-column:${seat.number}${joined ? ' / span 2' : ''}">
+                      <input name="seats" type="checkbox" value="${seat.id}" ${joined ? `data-pair="${joined.id}"` : ''}
+                        aria-label="${safe(description)}" ${available ? '' : 'disabled'}>
+                      <span aria-hidden="true">${safe(code)}</span></label>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            }).join('')}
+          </div></div>
+          <div class="tv2-seat-key">
+            <span class="std">${stdLabel}</span>
+            ${seats.some(seat => seat.type === 'VIP') ? `<span class="vip">${vipLabel}</span>` : ''}
+            ${seats.some(seat => seat.type === 'SWEETBOX') ? `<span class="pair">${sbLabel}</span>` : ''}
+            <span class="selected">Đang chọn</span>
+            <span class="booked">Đã đặt</span>
+          </div>`;
         if (requested === 1 && prior?.screening.id === screening.id) {
           const saved = new Set(prior.seats.map(seat => seat.id));
           for (const input of seatPanel.querySelectorAll<HTMLInputElement>('input:not(:disabled)')) {

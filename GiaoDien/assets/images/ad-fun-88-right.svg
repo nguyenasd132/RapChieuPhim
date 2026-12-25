@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 560" width="180" height="560" role="img" aria-label="Quảng cáo chế BAPNUOC 88">
+  <defs>
+    <linearGradient id="bgR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#071330"/>
+      <stop offset="40%" stop-color="#1D4ED8"/>
+      <stop offset="75%" stop-color="#3B0764"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="burstR" cx="50%" cy="35%" r="54%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#A855F7" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#071330" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="50%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="btnR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="180" height="560" rx="14" fill="url(#bgR)"/>
+  <rect width="180" height="560" rx="14" fill="url(#burstR)"/>
+
+  <!-- Starburst rays -->
+  <g opacity="0.18" fill="#38BDF8">
+    <polygon points="90,190 0,65 30,45"/>
+    <polygon points="90,190 65,0 115,0"/>
+    <polygon points="90,190 150,45 180,65"/>
+    <polygon points="90,190 180,175 180,225"/>
+    <polygon points="90,190 155,345 118,360"/>
+    <polygon points="90,190 25,345 62,360"/>
+    <polygon points="90,190 0,175 0,225"/>
+  </g>
+
+  <!-- Outer neon frame -->
+  <rect x="4" y="4" width="172" height="552" rx="11" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+
+  <!-- Top parody pill -->
+  <rect x="16" y="16" width="148" height="24" rx="12" fill="#22D3EE"/>
+  <text x="90" y="32" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="10.5" font-weight="900" fill="#082F49">⚡ VIP RẠP PHIM 88 ⚡</text>
+
+  <!-- Brand title -->
+  <text x="90" y="76" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="24" font-weight="900" fill="#E0F2FE" stroke="#1E3A8A" stroke-width="1.2">BAPNUOC</text>
+  <text x="90" y="128" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="56" font-weight="900" fill="url(#goldR)" stroke="#1E1B4B" stroke-width="2.5">88</text>
+
+  <text x="90" y="148" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#7DD3FC" letter-spacing="1">SOI KÈO SUẤT CHIẾU</text>
+
+  <!-- Giant Neon Soda Cup + Golden VIP Ticket -->
+  <g transform="translate(90, 224)">
+    <circle cx="0" cy="0" r="56" fill="#38BDF8" opacity="0.22"/>
+    <!-- Straw -->
+    <path d="M6,-56 L16,-24" stroke="#FACC15" stroke-width="6" stroke-linecap="round"/>
+    <path d="M6,-56 L-12,-62" stroke="#FACC15" stroke-width="6" stroke-linecap="round"/>
+    <!-- Lid -->
+    <rect x="-32" y="-28" width="64" height="10" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+    <!-- Cup -->
+    <polygon points="-28,-18 28,-18 20,44 -20,44" fill="#0EA5E9" stroke="#FDE047" stroke-width="2"/>
+    <text x="0" y="16" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="18" font-weight="900" fill="#FEF08A">88</text>
+    <!-- Floating Golden VIP Ticket -->
+    <g transform="translate(24, 24) rotate(-14)">
+      <rect x="-26" y="-14" width="52" height="28" rx="5" fill="url(#goldR)" stroke="#78350F" stroke-width="1.6"/>
+      <text x="0" y="5" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="12" font-weight="900" fill="#450A0A">VIP 88</text>
+    </g>
+  </g>
+
+  <!-- Sparkles -->
+  <g fill="#7DD3FC">
+    <circle cx="24" cy="186" r="3"/>
+    <circle cx="156" cy="180" r="3.5"/>
+    <circle cx="26" cy="270" r="2.5"/>
+    <circle cx="156" cy="264" r="2.5"/>
+  </g>
+
+  <!-- Promo Cards -->
+  <rect x="14" y="294" width="152" height="58" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="90" y="317" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="12.5" font-weight="900" fill="#7DD3FC">HOÀN BẮP 88%</text>
+  <text x="90" y="339" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="15.5" font-weight="900" fill="#FDE047">GHẾ ĐÔI + NƯỚC</text>
+
+  <rect x="14" y="362" width="152" height="56" rx="10" fill="#1E1B4B" stroke="#A855F7" stroke-width="1.2"/>
+  <text x="90" y="384" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FDE047">ĐẶT GHẾ KHÔNG LO HẾT</text>
+  <text x="90" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#C4B5FD">FREESHIP TẬN PHÒNG IMAX</text>
+
+  <!-- CTA Button -->
+  <rect x="16" y="434" width="148" height="44" rx="22" fill="url(#btnR)" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="90" y="461" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="13.5" font-weight="900" fill="#082F49">CHỐT KÈO PHIM ▶</text>
+
+  <!-- Footer disclaimer -->
+  <rect x="18" y="494" width="144" height="44" rx="8" fill="#0B0E14" opacity="0.72"/>
+  <text x="90" y="512" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="800" fill="#38BDF8">BANNER CHẾ VUI 100%</text>
+  <text x="90" y="528" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" fill="#D1D5DB">Không phải quảng cáo thật</text>
+</svg>

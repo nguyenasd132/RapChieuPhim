@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XiTrum Cinemas (Mobile)</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="../assets/tailwind.config.js"></script>
+  <link rel="stylesheet" href="../assets/tailwind.built.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -50,7 +49,7 @@
           </h1>
           <div class="flex items-center justify-between gap-gutter-sm pt-1">
             <span class="font-body text-body-md text-light-on-primary" data-design-text-token="body-md">Suất chiếu đặc biệt • 18:30</span>
-            <a href="chon-ghe.html" class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded bg-accent text-light-on-surface font-label text-label-sm shadow-sm">
+            <a href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded bg-accent text-light-on-surface font-label text-label-sm shadow-sm">
               <span data-design-text-token="label-sm">Mua vé ngay</span>
             </a>
           </div>
@@ -58,7 +57,7 @@
       </section>
 
       <!-- Easy One-Thumb Date Filter -->
-      <section aria-label="Chọn ngày chiếu" class="flex flex-col gap-gutter-xs">
+      <section id="cum-rap" aria-label="Chọn ngày chiếu" class="flex flex-col gap-gutter-xs">
 
         <div class="grid grid-cols-3 gap-gutter-xs">
           <button type="button" class="m-date-btn min-h-[44px] py-2 px-1 rounded border-2 border-light-primary bg-light-surface-variant text-light-primary font-label text-label-sm text-center whitespace-nowrap overflow-hidden">Hôm nay 03/12</button>
@@ -114,7 +113,7 @@
               </button>
             </div>
 
-            <a href="chon-ghe.html" class="w-full h-11 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
+            <a href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" data-movie-buy="bien-nien-su-hanh-tinh-cat" class="w-full h-11 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_seat</span>
               <span data-design-text-token="label-lg">Chọn ghế ngay</span>
             </a>
@@ -153,7 +152,7 @@
               </button>
             </div>
           
-            <a href="chon-ghe.html" class="w-full h-11 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
+            <a href="chon-ghe.html?movie=mua-dong-ha-noi-1946" data-movie-buy="mua-dong-ha-noi-1946" class="w-full h-11 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_seat</span>
               <span data-design-text-token="label-lg">Chọn ghế ngay</span>
             </a>
@@ -192,7 +191,7 @@
               </button>
             </div>
           
-            <a href="chon-ghe.html" class="w-full h-11 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
+            <a href="chon-ghe.html?movie=mat-ma-dem-mua" data-movie-buy="mat-ma-dem-mua" class="w-full h-11 rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-1.5 shadow-sm">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_seat</span>
               <span data-design-text-token="label-lg">Chọn ghế ngay</span>
             </a>

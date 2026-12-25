@@ -117,11 +117,10 @@ var TV2Client;
     function shell(ctx, title, html) {
         window.clearInterval(ctx.clock);
         const nav = ctx.page === 'manager'
-            ? '<a href="../web/ve-cua-toi.html">Trang khách</a>'
-            : ([['orders', 've-cua-toi.html', 'Vé của tôi'], ['seats', 'chon-ghe.html', 'Mua vé'], ['complaints', 'khieu-nai.html', 'Hỗ trợ']]
-                .map(([key, url, name]) => `<a href="${url}"${ctx.page === key ? ' aria-current="page"' : ''}>${name}</a>`).join(''));
+            ? '<a href="../web/trang-chu.html">Trang khách</a>'
+            : '';
         ctx.root.classList.add('tv2-shell');
-        ctx.root.innerHTML = `<header class="tv2-header"><h1>${title}</h1><nav aria-label="Tác vụ đặt vé">${nav}</nav></header>
+        ctx.root.innerHTML = `<header class="tv2-header"><h1>${title}</h1>${nav ? `<nav aria-label="Tác vụ đặt vé">${nav}</nav>` : ''}</header>
       <div class="tv2-notice" data-notice role="status" aria-live="polite" hidden></div>${html}`;
     }
     TV2Client.shell = shell;
@@ -133,15 +132,13 @@ var TV2Client;
     TV2Client.refundLines = (rows) => (rows || []).map(r => `<div class="tv2-refund">${chip(r.status)}
       <strong class="tv2-mono">${TV2Client.money(r.amount)}</strong><span>${TV2Client.label(r.reason)}</span></div>`).join('');
     function login(ctx) {
-        document.body.classList.add('tv2-login');
-        shell(ctx, 'Đăng nhập', `<div class="tv2-signin">
-      <form class="tv2-card tv2-form"><h2>Đăng nhập XiTrum</h2><label>Email <input name="email" type="email" autocomplete="username" required></label>
-      <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label><button>Đăng nhập</button></form>
-      <div class="tv2-signin-art" aria-hidden="true"></div></div>`);
-        action(ctx, ctx.root.querySelector('form'), async (data) => {
-            await api('/login', { email: data.get('email'), password: data.get('password') });
-            await ctx.start();
-        });
+        const pathname = window.location.pathname.replace(/\\/g, '/');
+        const isAdmin = pathname.toLowerCase().includes('/admin/');
+        const loginBase = isAdmin ? '../web/dang-nhap.html' : 'dang-nhap.html';
+        const nextPath = (isAdmin ? '../admin/' : '') + (pathname.split('/').pop() || 've-cua-toi.html') + window.location.search;
+        const target = `${loginBase}?next=${encodeURIComponent(nextPath)}`;
+        shell(ctx, 'Yêu cầu đăng nhập', `<div class="tv2-card"><p>Đang chuyển sang trang đăng nhập XiTrum...</p><p><a href="${TV2Client.safe(target)}">Bấm vào đây nếu trình duyệt không tự chuyển</a></p></div>`);
+        window.location.replace(target);
     }
     TV2Client.login = login;
     function native(ctx) {
@@ -196,6 +193,7 @@ var TV2Client;
 var TV2Client;
 (function (TV2Client) {
     async function tickets(ctx) {
+        var _a;
         const orders = await TV2Client.api('/orders');
         const now = Date.now();
         const group = (o) => {
@@ -209,87 +207,246 @@ var TV2Client;
             return 'current';
         };
         TV2Client.native(ctx);
+        const counts = {
+            current: orders.filter(o => group(o) === 'current').length,
+            history: orders.filter(o => group(o) === 'history').length,
+            closed: orders.filter(o => group(o) === 'closed').length
+        };
+        const upcomingCountEl = ctx.root.querySelector('[data-upcoming-count]');
+        if (upcomingCountEl) {
+            upcomingCountEl.textContent = (counts.current < 10 ? '0' : '') + counts.current + ' vé';
+        }
+        const mobileSubEl = ctx.root.querySelector('[data-mobile-ticket-sub]');
+        if (mobileSubEl) {
+            mobileSubEl.textContent = `${ctx.session.name} • ${counts.current} vé sắp chiếu`;
+        }
         const filtered = orders.filter(o => group(o) === ctx.ticketFilter);
         const tabsByGroup = { current: 'upcoming', history: 'watched', closed: 'cancelled' };
+        const tabLabels = {
+            current: `Sắp chiếu (${counts.current})`,
+            history: `Đã xem (${counts.history})`,
+            closed: `Đã huỷ (${counts.closed})`
+        };
         const pref = ctx.mobile ? 'm-' : '';
         for (const [grp, key] of Object.entries(tabsByGroup)) {
             const btn = ctx.root.querySelector('#' + pref + 'tab-' + key);
             const panel = ctx.root.querySelector('#' + pref + 'panel-' + key);
+            if (!btn || !panel)
+                continue;
             btn.dataset.tickets = grp;
-            btn.setAttribute('aria-pressed', String(ctx.ticketFilter === grp));
             const visible = ctx.ticketFilter === grp;
+            btn.setAttribute('aria-pressed', String(visible));
+            btn.setAttribute('aria-selected', String(visible));
+            btn.classList.toggle('border-light-primary', visible);
+            btn.classList.toggle('text-light-primary', visible);
+            btn.classList.toggle('border-transparent', !visible);
+            btn.classList.toggle('text-light-on-surface-variant', !visible);
+            const labelSpan = btn.querySelector('span');
+            if (labelSpan)
+                labelSpan.textContent = tabLabels[grp];
+            else
+                btn.textContent = tabLabels[grp];
             panel.hidden = !visible;
             panel.classList.toggle('hidden', !visible);
         }
         const target = ctx.root.querySelector('#' + pref + 'panel-' + tabsByGroup[ctx.ticketFilter]);
         target.insertAdjacentHTML('beforebegin', TV2Client.policy(ctx) + '<dialog class="tv2-dialog" aria-labelledby="tv2-request-title" data-request-form></dialog>');
-        target.innerHTML = `<div class="tv2-ticket-list">${filtered.map(o => {
-            const canRequest = o.status === 'DA_THANH_TOAN' && o.screening_status !== 'DA_HUY' && !o.request &&
-                o.tickets.every(t => t.status !== 'DA_SOAT') && Date.parse(o.starts) - Date.now() >= ctx.session.policy.minutes * 60000;
-            const items = o.tickets.map(t => `<li><div class="tv2-ticket-seat">${TV2Client.icon('event_seat')} <strong>${TV2Client.safe(t.seat)}</strong>
-        <span class="tv2-mono">${TV2Client.safe(t.code)}</span> ${TV2Client.chip(t.status)}</div>
-        ${t.canScan ? `<details class="tv2-qr"><summary>${TV2Client.icon('qr_code_2')} Xem mã QR</summary><img loading="lazy" width="220" height="220"
-          src="/api/tv2/qr?ticket=${encodeURIComponent(t.id)}" alt="Mã QR vé ${TV2Client.safe(t.code)}"></details>` : ''}</li>`).join('');
-            const state = o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) <= now ? 'HET_HAN' : o.status;
-            return `<article class="tv2-card tv2-ticket"><div class="tv2-film">${TV2Client.poster(o.poster)}<div>
-        <span class="tv2-mono tv2-code">${TV2Client.safe(o.code)}</span><h2>${TV2Client.safe(o.film)}</h2>
-        <p class="tv2-meta">${TV2Client.icon('location_on')} ${TV2Client.safe(o.cinema)} · ${TV2Client.safe(o.room)}</p><p class="tv2-meta tv2-mono">${TV2Client.icon('schedule')} ${TV2Client.date(o.starts)}</p>
-        </div><div class="tv2-ticket-total">${TV2Client.chip(state)}<strong class="tv2-mono">${TV2Client.money(o.amount)}</strong></div></div>
-        ${items ? `<ul class="tv2-ticket-items">${items}</ul>` : ''}
-        ${TV2Client.refundLines(o.refunds)}${o.request ? `<p>Yêu cầu ${TV2Client.label(o.request.type).toLowerCase()} · ${TV2Client.label(o.request.status)}</p>
-          ${o.request.note ? `<p>${TV2Client.safe(o.request.note)}</p>` : ''}
-          ${o.request.type === 'DOI_SUAT' && o.request.status === 'DA_DUYET' ? '<p>Đã duyệt yêu cầu. Vé mới chưa được phát hành.</p>' : ''}` : ''}
-        <div class="tv2-actions">
-        ${o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) > Date.now() ? `<a class="tv2-button" href="thanh-toan.html?order=${o.id}">Thanh toán</a>` : ''}
-        ${canRequest ? `<button class="tv2-button danger" data-request="${o.id}" data-kind="HUY_VE">Yêu cầu hủy vé</button>
-          <button class="tv2-button secondary" data-request="${o.id}" data-kind="DOI_SUAT">Yêu cầu đổi suất</button>` : ''}
-        <a href="khieu-nai.html?order=${o.id}">Gửi khiếu nại</a></div></article>`;
-        }).join('') || '<div class="tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a href="chon-ghe.html">Chọn suất chiếu</a></div>'}</div>`;
+        const canRequestOrder = (o) => o.status === 'DA_THANH_TOAN' && o.screening_status !== 'DA_HUY' && !o.request &&
+            o.tickets.every(t => t.status !== 'DA_SOAT') && Date.parse(o.starts) - Date.now() >= ctx.session.policy.minutes * 60000;
+        const orderState = (o) => o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) <= now ? 'HET_HAN' : o.status;
+        const renderOrderMeta = (o) => {
+            const seatList = o.tickets.length ? o.tickets.map(t => t.seat) : (o.seats || []);
+            const state = orderState(o);
+            const reqBlock = o.request
+                ? `<div class="tv2-request-note"><strong>Yêu cầu ${TV2Client.label(o.request.type).toLowerCase()}</strong> · ${TV2Client.chip(o.request.status)}${o.request.note ? `<span>${TV2Client.safe(o.request.note)}</span>` : ''}${o.request.type === 'DOI_SUAT' && o.request.status === 'DA_DUYET' ? '<span>Đã duyệt yêu cầu. Vé mới chưa được phát hành.</span>' : ''}</div>`
+                : '';
+            return { seatList, state, reqBlock };
+        };
+        if (ctx.mobile) {
+            target.innerHTML = `<div class="tv2-ticket-list">${filtered.map(o => {
+                const canRequest = canRequestOrder(o);
+                const { seatList, state, reqBlock } = renderOrderMeta(o);
+                const canScanOrder = o.tickets.some(t => t.canScan);
+                const items = o.tickets.map(t => `<li><div class="tv2-ticket-seat">${TV2Client.icon('event_seat')} <strong>${TV2Client.safe(t.seat)}</strong>
+          <span class="tv2-mono">${TV2Client.safe(t.code)}</span> ${TV2Client.chip(t.status)}</div></li>`).join('');
+                const orderQr = canScanOrder
+                    ? `<details class="tv2-qr"><summary>${TV2Client.icon('qr_code_2')} Xem mã QR vào rạp${seatList.length > 1 ? ` (dùng chung ${seatList.length} ghế)` : ''}</summary><img loading="lazy" width="220" height="220"
+              src="/api/tv2/qr?order=${encodeURIComponent(o.id)}" alt="Mã QR hóa đơn ${TV2Client.safe(o.code)}"></details>`
+                    : '';
+                return `<article class="tv2-card tv2-ticket"><div class="tv2-film">${TV2Client.poster(o.poster)}<div>
+          <span class="tv2-mono tv2-code">${TV2Client.safe(o.code)}</span><h2>${TV2Client.safe(o.film)}</h2>
+          <p class="tv2-meta">${TV2Client.icon('location_on')} ${TV2Client.safe(o.cinema)} · ${TV2Client.safe(o.room)}</p><p class="tv2-meta tv2-mono">${TV2Client.icon('schedule')} ${TV2Client.date(o.starts)}</p>
+          </div><div class="tv2-ticket-total">${TV2Client.chip(state)}<strong class="tv2-mono">${TV2Client.money(o.amount)}</strong></div></div>
+          ${items ? `<ul class="tv2-ticket-items">${items}</ul>` : ''}
+          ${orderQr}
+          ${TV2Client.refundLines(o.refunds)}${reqBlock}
+          <div class="tv2-actions">
+          ${o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) > Date.now() ? `<a class="tv2-button" href="thanh-toan.html?order=${o.id}">Thanh toán</a>` : ''}
+          ${canRequest ? `<button type="button" class="tv2-button secondary" data-request="${o.id}" data-kind="DOI_SUAT">Đổi suất</button>
+            <button type="button" class="tv2-button danger" data-request="${o.id}" data-kind="HUY_VE">Yêu cầu hủy vé</button>` : ''}
+          <a class="tv2-link-muted" href="khieu-nai.html?order=${o.id}">Gửi khiếu nại</a></div></article>`;
+            }).join('') || '<div class="tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="chon-ghe.html">Chọn suất chiếu</a></div>'}</div>`;
+        }
+        else {
+            let activeId = ((_a = filtered[0]) === null || _a === void 0 ? void 0 : _a.id) || '';
+            const renderDesktop = () => {
+                if (!filtered.length) {
+                    target.innerHTML = `<div class="lg:col-span-12 md:col-span-2 tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="chon-ghe.html">Chọn suất chiếu</a></div>`;
+                    return;
+                }
+                const activeOrder = filtered.find(o => o.id === activeId) || filtered[0];
+                activeId = activeOrder.id;
+                const cardsHtml = filtered.map(o => {
+                    const isSelected = o.id === activeId;
+                    const canRequest = canRequestOrder(o);
+                    const { seatList, state, reqBlock } = renderOrderMeta(o);
+                    const seatText = seatList.length ? seatList.join(', ') : '—';
+                    const stubSeats = seatList.length ? seatList.slice(0, 3).join(' • ') + (seatList.length > 3 ? '…' : '') : o.room;
+                    const scanTicket = o.tickets.find(t => t.canScan);
+                    return `<article class="tv2-stitch-ticket${isSelected ? ' is-active' : ''}" data-select-order="${TV2Client.safe(o.id)}">
+            <div class="tv2-stitch-ticket__body">
+              <div class="tv2-stitch-ticket__top">
+                ${TV2Client.poster(o.poster)}
+                <div class="tv2-stitch-ticket__info">
+                  <div class="tv2-stitch-ticket__badges">
+                    <span class="tv2-badge-room">${TV2Client.safe(o.room)}</span>
+                    ${TV2Client.chip(state)}
+                  </div>
+                  <h2>${TV2Client.safe(o.film)}</h2>
+                  <div class="tv2-stitch-ticket__meta">
+                    <span>${TV2Client.icon('schedule')} <span class="tv2-mono">${TV2Client.date(o.starts)}</span></span>
+                    <span>${TV2Client.icon('location_on')} ${TV2Client.safe(o.cinema)} · ${TV2Client.safe(o.room)}</span>
+                    <span>${TV2Client.icon('event_seat')} <strong class="tv2-mono">Ghế: ${TV2Client.safe(seatText)}</strong></span>
+                    <span>${TV2Client.icon('payments')} <strong class="tv2-mono tv2-price-accent">${TV2Client.money(o.amount)}</strong></span>
+                  </div>
+                </div>
+              </div>
+              ${TV2Client.refundLines(o.refunds)}${reqBlock}
+              <div class="tv2-stitch-ticket__foot">
+                <span class="tv2-mono tv2-code">Mã đặt vé: ${TV2Client.safe(o.code)}</span>
+                <div class="tv2-actions">
+                  ${o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) > Date.now() ? `<a class="tv2-button" href="thanh-toan.html?order=${o.id}">Thanh toán</a>` : ''}
+                  ${canRequest ? `<button type="button" class="tv2-button secondary" data-request="${o.id}" data-kind="DOI_SUAT">Đổi suất</button>
+                    <button type="button" class="tv2-button danger" data-request="${o.id}" data-kind="HUY_VE">Hủy vé</button>` : ''}
+                  <a class="tv2-link-muted" href="khieu-nai.html?order=${o.id}">Khiếu nại</a>
+                  <button type="button" class="tv2-button ${isSelected ? '' : 'secondary'}" data-pick-qr="${TV2Client.safe(o.id)}">
+                    ${TV2Client.icon('qr_code_2')} ${isSelected ? 'Đang xem QR' : (scanTicket ? 'Xem mã QR' : 'Xem chi tiết')}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="tv2-stitch-ticket__perf" aria-hidden="true"><span></span><i></i><span></span></div>
+            <div class="tv2-stitch-ticket__stub">
+              <div class="tv2-stitch-ticket__stub-qr">
+                ${scanTicket
+                        ? `<img loading="lazy" src="/api/tv2/qr?order=${encodeURIComponent(o.id)}" alt="QR hóa đơn ${TV2Client.safe(o.code)}">`
+                        : `<span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>`}
+              </div>
+              <span class="tv2-mono">${TV2Client.safe(stubSeats)}</span>
+            </div>
+          </article>`;
+                }).join('');
+                const activeSeats = activeOrder.tickets.length ? activeOrder.tickets.map(t => t.seat) : (activeOrder.seats || []);
+                const canScanActive = activeOrder.tickets.some(t => t.canScan);
+                const canReqActive = canRequestOrder(activeOrder);
+                const passHtml = `<aside class="tv2-pass-card">
+          <div class="tv2-pass-card__head">
+            <div>
+              <span class="tv2-pass-card__kicker">Thẻ vào rạp điện tử</span>
+              <strong class="tv2-mono">${TV2Client.safe(activeOrder.code)}</strong>
+            </div>
+            <span class="tv2-pass-card__badge">${canScanActive ? 'Sẵn sàng' : TV2Client.label(orderState(activeOrder))}</span>
+          </div>
+          <div class="tv2-pass-card__qr">
+            ${canScanActive
+                    ? `<img src="/api/tv2/qr?order=${encodeURIComponent(activeOrder.id)}" alt="Mã QR hóa đơn ${TV2Client.safe(activeOrder.code)}">
+                 <p>Đưa mã QR này tại cổng soát vé trước giờ chiếu 15 phút để vào phòng chiếu${activeSeats.length > 1 ? ` (dùng chung cho cả ${activeSeats.length} vé)` : ''}.</p>`
+                    : `<div class="tv2-pass-card__qr-empty">${TV2Client.icon('confirmation_number')}<p>Đơn hiện chưa có mã QR vào rạp (${TV2Client.label(orderState(activeOrder))}).</p></div>`}
+          </div>
+          <dl class="tv2-pass-card__details">
+            <div><dt>Phim</dt><dd><strong>${TV2Client.safe(activeOrder.film)}</strong></dd></div>
+            <div><dt>Cụm rạp</dt><dd>${TV2Client.safe(activeOrder.cinema)}</dd></div>
+            <div><dt>Phòng chiếu</dt><dd>${TV2Client.safe(activeOrder.room)}</dd></div>
+            <div><dt>Suất chiếu</dt><dd class="tv2-mono">${TV2Client.date(activeOrder.starts)}</dd></div>
+            <div><dt>Ghế đã đặt</dt><dd class="tv2-mono">${TV2Client.safe(activeSeats.join(', ') || '—')} (${activeSeats.length} vé)</dd></div>
+            <div><dt>Mã hóa đơn</dt><dd class="tv2-mono" data-pass-code-label>${TV2Client.safe(activeOrder.code)}</dd></div>
+            <div class="tv2-pass-card__total"><dt>Tổng thanh toán</dt><dd class="tv2-mono">${TV2Client.money(activeOrder.amount)}</dd></div>
+          </dl>
+          <div class="tv2-pass-card__actions">
+            ${activeOrder.status === 'CHO_THANH_TOAN' && Date.parse(activeOrder.deadline) > Date.now()
+                    ? `<a class="tv2-button tv2-button--full" href="thanh-toan.html?order=${activeOrder.id}">Thanh toán ngay</a>`
+                    : ''}
+            ${canReqActive ? `<button type="button" class="tv2-button danger tv2-button--full" data-request="${activeOrder.id}" data-kind="HUY_VE">Yêu cầu hủy vé</button>` : ''}
+            <a class="tv2-button secondary tv2-button--full" href="khieu-nai.html?order=${activeOrder.id}">Hỗ trợ &amp; Khiếu nại đơn này</a>
+          </div>
+        </aside>`;
+                target.innerHTML = `<div class="tv2-tickets-workspace">
+          <div class="tv2-ticket-list">${cardsHtml}</div>
+          ${passHtml}
+        </div>`;
+                for (const btn of target.querySelectorAll('[data-pick-qr]')) {
+                    btn.addEventListener('click', () => {
+                        activeId = btn.dataset.pickQr;
+                        renderDesktop();
+                    });
+                }
+                bindRequestButtons();
+            };
+            const bindRequestButtons = () => {
+                for (const button of target.querySelectorAll('[data-request]')) {
+                    button.addEventListener('click', () => { void openRequestDialog(button); });
+                }
+            };
+            renderDesktop();
+        }
+        async function openRequestDialog(button) {
+            try {
+                const order = button.dataset.request;
+                const type = button.dataset.kind;
+                const exchange = type === 'DOI_SUAT';
+                const screenings = exchange ? await TV2Client.api('/screenings?exchange=' + encodeURIComponent(order)) : [];
+                if (exchange && !screenings.length)
+                    return TV2Client.message(ctx, 'Chưa có suất phù hợp.', true);
+                const panel = ctx.root.querySelector('[data-request-form]');
+                panel.innerHTML = `<form class="tv2-form"><h2 id="tv2-request-title">${exchange ? 'Yêu cầu đổi suất' : 'Yêu cầu hủy vé'}</h2>
+          ${exchange ? `<label>Suất muốn đổi <select name="target">${TV2Client.choices(screenings)}</select></label>` : TV2Client.policy(ctx)}
+          <label>Lý do <textarea name="reason" maxlength="255" required></textarea></label>
+          <p class="tv2-dialog-error" hidden role="alert"></p>
+          <div class="tv2-actions"><button class="tv2-button ${exchange ? '' : 'danger'}">Gửi yêu cầu</button><button type="button" class="tv2-button secondary" data-close>Đóng</button></div></form>`;
+                panel.querySelector('[data-close]').addEventListener('click', () => panel.close());
+                panel.addEventListener('close', () => button.focus(), { once: true });
+                TV2Client.action(ctx, panel.querySelector('form'), async (f) => {
+                    try {
+                        await TV2Client.api('/requests', { order, type, target: f.get('target'), reason: f.get('reason') });
+                    }
+                    catch (error) {
+                        const feedback = panel.querySelector('.tv2-dialog-error');
+                        feedback.textContent = error.message;
+                        feedback.hidden = false;
+                        return;
+                    }
+                    panel.close();
+                    await ctx.render();
+                    TV2Client.message(ctx, 'Đã gửi yêu cầu cho quản lý rạp.');
+                });
+                panel.showModal();
+                panel.querySelector('textarea').focus();
+            }
+            catch (err) {
+                TV2Client.message(ctx, err.message, true);
+            }
+        }
+        if (ctx.mobile) {
+            for (const button of ctx.root.querySelectorAll('[data-request]')) {
+                button.addEventListener('click', () => { void openRequestDialog(button); });
+            }
+        }
         for (const button of ctx.root.querySelectorAll('[data-tickets]')) {
             button.addEventListener('click', () => {
                 ctx.ticketFilter = button.dataset.tickets;
                 void ctx.render()
                     .then(() => { var _a; return (_a = ctx.root.querySelector('[data-tickets][aria-pressed=true]')) === null || _a === void 0 ? void 0 : _a.focus(); })
                     .catch(error => TV2Client.message(ctx, error.message, true));
-            });
-        }
-        for (const button of ctx.root.querySelectorAll('[data-request]')) {
-            button.addEventListener('click', async () => {
-                try {
-                    const order = button.dataset.request;
-                    const type = button.dataset.kind;
-                    const exchange = type === 'DOI_SUAT';
-                    const screenings = exchange ? await TV2Client.api('/screenings?exchange=' + encodeURIComponent(order)) : [];
-                    if (exchange && !screenings.length)
-                        return TV2Client.message(ctx, 'Chưa có suất phù hợp.', true);
-                    const panel = ctx.root.querySelector('[data-request-form]');
-                    panel.innerHTML = `<form class="tv2-form"><h2 id="tv2-request-title">${exchange ? 'Yêu cầu đổi suất' : 'Yêu cầu hủy vé'}</h2>
-            ${exchange ? `<label>Suất muốn đổi <select name="target">${TV2Client.choices(screenings)}</select></label>` : TV2Client.policy(ctx)}
-            <label>Lý do <textarea name="reason" maxlength="255" required></textarea></label>
-            <p class="tv2-dialog-error" hidden role="alert"></p>
-            <div class="tv2-actions"><button class="${exchange ? '' : 'danger'}">Gửi yêu cầu</button><button type="button" class="secondary" data-close>Đóng</button></div></form>`;
-                    panel.querySelector('[data-close]').addEventListener('click', () => panel.close());
-                    panel.addEventListener('close', () => button.focus(), { once: true });
-                    TV2Client.action(ctx, panel.querySelector('form'), async (f) => {
-                        try {
-                            await TV2Client.api('/requests', { order, type, target: f.get('target'), reason: f.get('reason') });
-                        }
-                        catch (error) {
-                            const feedback = panel.querySelector('.tv2-dialog-error');
-                            feedback.textContent = error.message;
-                            feedback.hidden = false;
-                            return;
-                        }
-                        panel.close();
-                        await ctx.render();
-                        TV2Client.message(ctx, 'Đã gửi yêu cầu cho quản lý rạp.');
-                    });
-                    panel.showModal();
-                    panel.querySelector('textarea').focus();
-                }
-                catch (err) {
-                    TV2Client.message(ctx, err.message, true);
-                }
             });
         }
     }
@@ -308,11 +465,43 @@ var TV2Client;
             TV2Client.message(ctx, 'Hiện không có suất mở bán.', true);
             return;
         }
-        select.innerHTML = TV2Client.choices(screenings);
+        const normSlug = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const wantedScreening = ctx.params.get('screening');
+        const wantedMovie = normSlug(ctx.params.get('movie') || '');
+        const movieMatches = wantedMovie
+            ? screenings.filter(item => normSlug(item.slug || item.film) === wantedMovie)
+            : [];
+        const visibleScreenings = (!wantedScreening && movieMatches.length) ? movieMatches : screenings;
+        select.innerHTML = TV2Client.choices(visibleScreenings);
         const prior = TV2Client.readDraft();
-        const wanted = ctx.params.get('screening') || (prior === null || prior === void 0 ? void 0 : prior.screening.id);
-        if (screenings.some(item => item.id === wanted))
-            select.value = wanted;
+        if (wantedScreening && visibleScreenings.some(item => String(item.id) === String(wantedScreening))) {
+            select.value = String(wantedScreening);
+        }
+        else if (movieMatches.length) {
+            select.value = String(movieMatches[0].id);
+        }
+        else if (!wantedMovie && (prior === null || prior === void 0 ? void 0 : prior.screening.id) && visibleScreenings.some(item => String(item.id) === String(prior.screening.id))) {
+            select.value = String(prior.screening.id);
+        }
+        if (wantedMovie && movieMatches.length && movieMatches.length < screenings.length) {
+            const pickerWrap = select.closest('.tv2-screening-picker') || select.parentElement;
+            if (pickerWrap && !ctx.root.querySelector('[data-show-all-movies]')) {
+                const showAll = document.createElement('button');
+                showAll.type = 'button';
+                showAll.dataset.showAllMovies = 'true';
+                showAll.className = 'tv2-link-muted';
+                showAll.style.justifySelf = 'end';
+                showAll.textContent = `Đang lọc phim "${movieMatches[0].film}" (${movieMatches.length} suất) · Xem tất cả phim`;
+                showAll.addEventListener('click', () => {
+                    const cur = select.value;
+                    select.innerHTML = TV2Client.choices(screenings);
+                    if (screenings.some(item => String(item.id) === cur))
+                        select.value = cur;
+                    showAll.remove();
+                });
+                pickerWrap.appendChild(showAll);
+            }
+        }
         let currentSeats = [];
         let version = 0;
         function selectedIds() {
@@ -328,15 +517,31 @@ var TV2Client;
             const checked = new Set(selectedIds());
             const selected = currentSeats.filter(seat => checked.has(seat.id));
             TV2Client.value('#total-price,#m-total-price', TV2Client.money(selected.reduce((sum, seat) => sum + Number(seat.price), 0)));
-            TV2Client.value('#seat-count', selected.length + ' ghế');
-            TV2Client.value('#selected-seats-list,#m-seat-summary', selected.length > 8
+            TV2Client.value('#seat-count', (selected.length > 0 && selected.length < 10 ? '0' : '') + selected.length + ' ghế');
+            TV2Client.value('#m-seat-summary', selected.length > 8
                 ? 'Mỗi đơn chọn tối đa 8 ghế.'
                 : selected.length
                     ? selected.map(seat => seat.label).join(', ')
                     : 'Chưa chọn ghế');
+            const desktopList = document.getElementById('selected-seats-list');
+            if (desktopList) {
+                if (selected.length > 8) {
+                    desktopList.innerHTML = '<span class="tv2-seat-pill tv2-seat-pill--error">Mỗi đơn chọn tối đa 8 ghế.</span>';
+                }
+                else if (!selected.length) {
+                    desktopList.innerHTML = '<span class="tv2-seat-empty">Chưa chọn ghế nào</span>';
+                }
+                else {
+                    desktopList.innerHTML = selected.map(seat => {
+                        const tag = seat.type === 'VIP' ? ' (VIP)' : seat.type === 'SWEETBOX' ? ' (Đôi)' : '';
+                        return `<span class="tv2-seat-pill">${TV2Client.safe(seat.label + tag)}</span>`;
+                    }).join('');
+                }
+            }
             TV2Client.setAvailable(reserve, selected.length > 0 && selected.length <= 8);
         }
         async function loadSeats() {
+            var _a, _b;
             const requested = ++version;
             const screening = screenings.find(item => item.id === select.value);
             if (!screening)
@@ -359,29 +564,59 @@ var TV2Client;
                     rows.get(seat.row).push(seat);
                 }
                 const columns = Math.max(1, ...seats.map(seat => seat.number));
-                seatPanel.innerHTML = `<legend>Chọn ghế người lớn</legend>
+                const fmtK = (price) => Number(price) > 0 ? Math.round(Number(price) / 1000) + 'k' : '';
+                const stdSample = seats.find(seat => seat.type !== 'VIP' && seat.type !== 'SWEETBOX' && Number(seat.price) > 0);
+                const vipSample = seats.find(seat => seat.type === 'VIP' && Number(seat.price) > 0);
+                const sbSample = seats.find(seat => seat.type === 'SWEETBOX' && Number(seat.price) > 0);
+                const sbPrice = sbSample
+                    ? Number(sbSample.price) + Number((_b = (sbSample.pairId ? (_a = seatsById.get(sbSample.pairId)) === null || _a === void 0 ? void 0 : _a.price : 0)) !== null && _b !== void 0 ? _b : 0)
+                    : 0;
+                const stdLabel = stdSample && fmtK(stdSample.price) ? `Ghế thường (${fmtK(stdSample.price)})` : 'Ghế thường';
+                const vipLabel = vipSample && fmtK(vipSample.price) ? `Ghế VIP (${fmtK(vipSample.price)})` : 'Ghế VIP';
+                const sbLabel = sbPrice > 0 ? `Sweetbox (${fmtK(sbPrice)})` : 'Sweetbox';
+                const screenTitle = `MÀN HÌNH • ${screening.cinema.toUpperCase()} • ${screening.room.toUpperCase()}`;
+                seatPanel.innerHTML = `<legend class="sr-only">Chọn ghế người lớn</legend>
+          <div class="tv2-screen-wrap">
+            <div class="tv2-screen-bar" aria-hidden="true"></div>
+            <span class="tv2-screen-label">${TV2Client.safe(screenTitle)}</span>
+          </div>
           <div class="tv2-seat-scroll"><div class="tv2-seats" style="--seat-columns:${columns}">
-            <div class="tv2-screen">Màn hình</div>
-            ${Array.from(rows.values()).map(items => `<div class="tv2-seat-row">
-              ${items.map(seat => {
-                    var _a;
-                    const pair = seat.type === 'SWEETBOX' && seat.pairId ? seatsById.get(seat.pairId) : undefined;
-                    const joined = (pair === null || pair === void 0 ? void 0 : pair.type) === 'SWEETBOX' && pair.pairId === seat.id && pair.row === seat.row && Math.abs(pair.number - seat.number) === 1 ? pair : undefined;
-                    if (joined && seat.number > joined.number)
-                        return '';
-                    const available = seat.available && (seat.type !== 'SWEETBOX' || (joined === null || joined === void 0 ? void 0 : joined.available) === true);
-                    const code = joined ? seat.label + '–' + joined.label : seat.label;
-                    const category = seat.type === 'VIP' ? 'VIP' : seat.type === 'SWEETBOX' ? 'Ghế đôi' : 'Ghế thường';
-                    const description = [code, category, available ? TV2Client.money(Number(seat.price) + Number((_a = joined === null || joined === void 0 ? void 0 : joined.price) !== null && _a !== void 0 ? _a : 0)) : 'Không khả dụng'].join(' · ');
-                    return `<label class="tv2-seat" data-seat-type="${TV2Client.safe(seat.type)}" title="${TV2Client.safe(description)}"
-                  style="grid-column:${seat.number}${joined ? ' / span 2' : ''}">
-                  <input name="seats" type="checkbox" value="${seat.id}" ${joined ? `data-pair="${joined.id}"` : ''}
-                    aria-label="${TV2Client.safe(description)}" ${available ? '' : 'disabled'}>
-                  <span aria-hidden="true">${TV2Client.safe(code)}</span></label>`;
-                }).join('')}</div>`).join('')}
-          </div></div><div class="tv2-seat-key"><span>Ghế thường</span><span>Đang chọn</span><span>Không khả dụng</span>
-            ${seats.some(seat => seat.type === 'VIP') ? '<span class="vip">VIP</span>' : ''}
-            ${seats.some(seat => seat.type === 'SWEETBOX') ? '<span class="pair">Ghế đôi</span>' : ''}</div>`;
+            ${Array.from(rows.entries()).map(([rowName, items]) => {
+                    const rowType = items.every(s => s.type === 'SWEETBOX')
+                        ? 'SWEETBOX'
+                        : items.some(s => s.type === 'VIP')
+                            ? 'VIP'
+                            : 'STANDARD';
+                    return `<div class="tv2-seat-row-wrap" data-row-type="${rowType}">
+                <span class="tv2-row-label" aria-hidden="true">${TV2Client.safe(rowName)}</span>
+                <div class="tv2-seat-row">
+                  ${items.map(seat => {
+                        var _a;
+                        const pair = seat.type === 'SWEETBOX' && seat.pairId ? seatsById.get(seat.pairId) : undefined;
+                        const joined = (pair === null || pair === void 0 ? void 0 : pair.type) === 'SWEETBOX' && pair.pairId === seat.id && pair.row === seat.row && Math.abs(pair.number - seat.number) === 1 ? pair : undefined;
+                        if (joined && seat.number > joined.number)
+                            return '';
+                        const available = seat.available && (seat.type !== 'SWEETBOX' || (joined === null || joined === void 0 ? void 0 : joined.available) === true);
+                        const code = joined ? seat.label + '–' + joined.label : seat.label;
+                        const category = seat.type === 'VIP' ? 'VIP' : seat.type === 'SWEETBOX' ? 'Sweetbox' : 'Ghế thường';
+                        const description = [code, category, available ? TV2Client.money(Number(seat.price) + Number((_a = joined === null || joined === void 0 ? void 0 : joined.price) !== null && _a !== void 0 ? _a : 0)) : 'Đã đặt'].join(' · ');
+                        return `<label class="tv2-seat" data-seat-type="${TV2Client.safe(seat.type)}" title="${TV2Client.safe(description)}"
+                      style="grid-column:${seat.number}${joined ? ' / span 2' : ''}">
+                      <input name="seats" type="checkbox" value="${seat.id}" ${joined ? `data-pair="${joined.id}"` : ''}
+                        aria-label="${TV2Client.safe(description)}" ${available ? '' : 'disabled'}>
+                      <span aria-hidden="true">${TV2Client.safe(code)}</span></label>`;
+                    }).join('')}
+                </div>
+              </div>`;
+                }).join('')}
+          </div></div>
+          <div class="tv2-seat-key">
+            <span class="std">${stdLabel}</span>
+            ${seats.some(seat => seat.type === 'VIP') ? `<span class="vip">${vipLabel}</span>` : ''}
+            ${seats.some(seat => seat.type === 'SWEETBOX') ? `<span class="pair">${sbLabel}</span>` : ''}
+            <span class="selected">Đang chọn</span>
+            <span class="booked">Đã đặt</span>
+          </div>`;
                 if (requested === 1 && (prior === null || prior === void 0 ? void 0 : prior.screening.id) === screening.id) {
                     const saved = new Set(prior.seats.map(seat => seat.id));
                     for (const input of seatPanel.querySelectorAll('input:not(:disabled)')) {
@@ -524,10 +759,10 @@ var TV2Client;
         const discount = ctx.root.querySelector('#sum-disc-row');
         if (discount)
             discount.classList.toggle('hidden', !order.discount);
-        const qr = order.tickets.find(t => t.canScan);
+        const qr = order.tickets.some(t => t.canScan);
         const qrImg = ctx.root.querySelector('#ticket-qr');
         if (qrImg && qr) {
-            qrImg.src = '/api/tv2/qr?ticket=' + encodeURIComponent(qr.id);
+            qrImg.src = '/api/tv2/qr?order=' + encodeURIComponent(order.id);
             qrImg.hidden = false;
         }
         if (qrImg && !qr)
@@ -537,15 +772,16 @@ var TV2Client;
         if (order.payment_method === 'ZALOPAY')
             method.value = 'ZALOPAY';
         const methodLabel = () => method.value === 'ZALOPAY' ? 'Ví ZaloPay' : 'Ví MoMo';
-        // UX-04: 1-tap Wallet Cards synced bidirectionally with <select data-method>
+        // UX-04: 1-tap Wallet Cards replace the redundant native <select data-method> visually while keeping it synced
         const methodHost = method.closest('label') || method;
+        methodHost.hidden = true;
         let walletGrid = ctx.root.querySelector('.xt-wallet-grid');
         if (!walletGrid && methodHost.parentElement) {
             walletGrid = document.createElement('div');
             walletGrid.className = 'xt-wallet-grid';
             walletGrid.setAttribute('role', 'group');
-            walletGrid.setAttribute('aria-label', 'Chọn nhanh ví thanh toán');
-            walletGrid.innerHTML = [
+            walletGrid.setAttribute('aria-label', 'Chọn phương thức thanh toán');
+            walletGrid.innerHTML = `<span class="font-label text-label-sm text-light-on-surface-variant" style="grid-column:1/-1">Chọn phương thức thanh toán</span>` + [
                 { id: 'MOMO', name: 'Ví MoMo', sub: 'Số dư mô phỏng: 1.000.000đ', icon: 'account_balance_wallet' },
                 { id: 'ZALOPAY', name: 'Ví ZaloPay', sub: 'Số dư mô phỏng: 30.000đ', icon: 'qr_code_2' }
             ].map(w => `<button type="button" class="xt-wallet-card" data-wallet-pick="${w.id}">
@@ -692,6 +928,9 @@ var TV2Client;
         const phone = form.querySelector('#' + pref + 'contact-phone');
         const title = form.querySelector('#' + pref + 'issue-subject');
         const details = form.querySelector('#' + pref + 'issue-desc');
+        const countBadge = ctx.root.querySelector('[data-complaints-count]');
+        if (countBadge)
+            countBadge.textContent = (history.length < 10 ? '0' : '') + history.length + ' yêu cầu';
         ctx.root.querySelector('#m-requests-list,#my-requests-list').innerHTML = history.map(c => `<article class="tv2-card"><h3>${TV2Client.safe(c.title)}</h3>
         <p class="tv2-history-status"><span class="tv2-mono">${TV2Client.safe(c.code)}</span>${TV2Client.chip(c.status)}</p>
         ${c.reply ? `<p>${TV2Client.safe(c.reply)}</p>` : ''}</article>`).join('') || '<p>Chưa có khiếu nại.</p>';

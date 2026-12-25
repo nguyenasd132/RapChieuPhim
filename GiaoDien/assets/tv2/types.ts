@@ -74,9 +74,12 @@ namespace TV2Client {
 
   export type Screening = {
     id: string;
+    movieId?: number;
+    slug?: string;
     film: string;
     cinema: string;
     room: string;
+    format?: string;
     starts: string;
     poster: string | null;
   };

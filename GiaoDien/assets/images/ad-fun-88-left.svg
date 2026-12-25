@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 560" width="180" height="560" role="img" aria-label="Quảng cáo chế XITRUM 88">
+  <defs>
+    <linearGradient id="bgL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B000B"/>
+      <stop offset="40%" stop-color="#8B0018"/>
+      <stop offset="75%" stop-color="#4A0415"/>
+      <stop offset="100%" stop-color="#190208"/>
+    </linearGradient>
+    <radialGradient id="burstL" cx="50%" cy="34%" r="52%">
+      <stop offset="0%" stop-color="#FFE66D" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8B0018" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF7B0"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="btnL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="180" height="560" rx="14" fill="url(#bgL)"/>
+  <rect width="180" height="560" rx="14" fill="url(#burstL)"/>
+
+  <!-- Starburst rays -->
+  <g opacity="0.18" fill="#FDE047">
+    <polygon points="90,190 0,70 30,50"/>
+    <polygon points="90,190 65,0 115,0"/>
+    <polygon points="90,190 150,50 180,70"/>
+    <polygon points="90,190 180,175 180,220"/>
+    <polygon points="90,190 155,340 120,355"/>
+    <polygon points="90,190 25,340 60,355"/>
+    <polygon points="90,190 0,175 0,220"/>
+  </g>
+
+  <!-- Outer neon frame -->
+  <rect x="4" y="4" width="172" height="552" rx="11" fill="none" stroke="url(#goldL)" stroke-width="2.5"/>
+
+  <!-- Top parody pill -->
+  <rect x="16" y="16" width="148" height="24" rx="12" fill="#FACC15"/>
+  <text x="90" y="32" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="10.5" font-weight="900" fill="#450A0A">★ ĐẾN TỪ CHÂU ÂU (Q1) ★</text>
+
+  <!-- Brand title -->
+  <text x="90" y="76" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="27" font-weight="900" fill="#FFF7B0" stroke="#7C2D12" stroke-width="1.2">XITRUM</text>
+  <text x="90" y="128" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="56" font-weight="900" fill="url(#goldL)" stroke="#450A0A" stroke-width="2.5">88</text>
+
+  <text x="90" y="148" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#FEF08A" letter-spacing="1">NHÀ CÁI BẮP RANG</text>
+
+  <!-- Crown + Popcorn Bucket Mascot -->
+  <g transform="translate(90, 224)">
+    <!-- Glow -->
+    <circle cx="0" cy="0" r="56" fill="#FACC15" opacity="0.22"/>
+    <!-- Crown -->
+    <polygon points="-24,-46 -18,-62 -7,-52 0,-66 7,-52 18,-62 24,-46" fill="url(#goldL)" stroke="#78350F" stroke-width="1.8"/>
+    <!-- Popcorn puffs -->
+    <circle cx="-22" cy="-26" r="13" fill="#FEF9C3" stroke="#EAB308" stroke-width="1.5"/>
+    <circle cx="0" cy="-32" r="15" fill="#FFFBEB" stroke="#EAB308" stroke-width="1.5"/>
+    <circle cx="22" cy="-26" r="13" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+    <circle cx="-12" cy="-18" r="12" fill="#FEF08A"/>
+    <circle cx="12" cy="-18" r="12" fill="#FEF9C3"/>
+    <!-- Bucket -->
+    <polygon points="-32,-16 32,-16 24,46 -24,46" fill="#DC2626" stroke="#FDE047" stroke-width="2"/>
+    <polygon points="-16,-16 -4,-16 -6,46 -14,46" fill="#FFFFFF" opacity="0.92"/>
+    <polygon points="4,-16 16,-16 14,46 6,46" fill="#FFFFFF" opacity="0.92"/>
+    <!-- Cool sunglasses -->
+    <rect x="-24" y="2" width="20" height="12" rx="3" fill="#0B0E14" stroke="#FDE047" stroke-width="1.5"/>
+    <rect x="4" y="2" width="20" height="12" rx="3" fill="#0B0E14" stroke="#FDE047" stroke-width="1.5"/>
+    <line x1="-4" y1="8" x2="4" y2="8" stroke="#FDE047" stroke-width="2"/>
+    <!-- Smile -->
+    <path d="M-10,24 Q0,33 10,24" fill="none" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sparkles -->
+  <g fill="#FEF08A">
+    <circle cx="26" cy="182" r="3"/>
+    <circle cx="154" cy="196" r="3.5"/>
+    <circle cx="22" cy="264" r="2.5"/>
+    <circle cx="158" cy="272" r="2.5"/>
+  </g>
+
+  <!-- Promo Cards -->
+  <rect x="14" y="294" width="152" height="58" rx="10" fill="#2A050D" stroke="#FACC15" stroke-width="1.5"/>
+  <text x="90" y="317" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="12.5" font-weight="900" fill="#FDE047">NỔ BẮP 99.9%</text>
+  <text x="90" y="339" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="16" font-weight="900" fill="#FFFFFF">TẶNG 88K BẮP</text>
+
+  <rect x="14" y="362" width="152" height="56" rx="10" fill="#450A0A" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="90" y="384" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FEF08A">NẠP 0Đ • RÚT BẮP 1S</text>
+  <text x="90" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#FCA5A5">UY TÍN SỐ 1 PHÒNG CHIẾU</text>
+
+  <!-- CTA Button -->
+  <rect x="16" y="434" width="148" height="44" rx="22" fill="url(#btnL)" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="90" y="461" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="13.5" font-weight="900" fill="#450A0A">NHẬN BẮP NGAY ▶</text>
+
+  <!-- Footer disclaimer -->
+  <rect x="18" y="494" width="144" height="44" rx="8" fill="#0B0E14" opacity="0.72"/>
+  <text x="90" y="512" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="800" fill="#FACC15">CHỈ LÀ MEME VUI (FAKE)</text>
+  <text x="90" y="528" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" fill="#D1D5DB">Bấm vào để nhận bất ngờ</text>
+</svg>

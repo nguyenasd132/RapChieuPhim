@@ -7,6 +7,10 @@ import { CustomerRepository } from '../repositories/customer.repo.js';
 export class CustomerService {
   constructor(private readonly repo = new CustomerRepository()) {}
 
+  publicCatalog() {
+    return this.repo.publicCatalog();
+  }
+
   listOrders(actor: string) {
     return this.repo.listOrders(actor);
   }
@@ -61,10 +65,15 @@ export class CustomerService {
     return this.repo.createRequest(actor, order, type, reason, target);
   }
 
-  async generateQrSvg(ticketParam: string | null, actor: string) {
+  async generateQrSvg(orderParam: string | null, ticketParam: string | null, actor: string) {
+    if (orderParam) {
+      const order = await this.repo.findQrOrder(id(orderParam), actor);
+      if (!order) throw new ApiError(404, 'Hóa đơn không còn hiệu lực hoặc không thuộc tài khoản.');
+      return qrSvg(order.code, { type: 'svg', width: 220, margin: 3 });
+    }
     const ticket = await this.repo.findQrTicket(id(ticketParam), actor);
     if (!ticket) throw new ApiError(404, 'Vé không còn hiệu lực hoặc không thuộc tài khoản.');
-    return qrSvg(ticket.ma_qr, { type: 'svg', width: 220, margin: 3 });
+    return qrSvg(ticket.code || ticket.ma_qr, { type: 'svg', width: 220, margin: 3 });
   }
 
   listComplaints(actor: string) {

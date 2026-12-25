@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Khiếu nại &amp; Báo cáo sự cố — XiTrum Cinemas (Mobile)</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="../assets/tailwind.config.js"></script>
+  <link rel="stylesheet" href="../assets/tailwind.built.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -98,15 +97,10 @@
           <textarea maxlength="2000" id="m-issue-desc" rows="4" placeholder="Ghi rõ thời gian giao dịch, số ghế hoặc tình trạng phòng chiếu..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md p-gutter-sm focus:border-light-primary focus:ring-light-primary"></textarea>
         </div>
 
-        <!-- 4. Contact & Attachment -->
+        <!-- 4. Contact -->
         <div class="flex flex-col gap-1.5">
           <label for="m-contact-phone" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Số điện thoại liên hệ *</label>
-          <input id="m-contact-phone" type="tel" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md py-2 px-gutter-sm tabular-nums focus:border-light-primary focus:ring-light-primary">
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Ảnh chụp / Biên lai (nếu có)</span>
-
+          <input id="m-contact-phone" type="tel" placeholder="VD: 0909123456" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md py-2 px-gutter-sm tabular-nums focus:border-light-primary focus:ring-light-primary">
         </div>
 
         <button type="submit" class="w-full h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors">
@@ -119,7 +113,7 @@
       <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between gap-gutter-sm">
           <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Yêu cầu đã gửi gần đây</h2>
-          <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">02 yêu cầu</span>
+          <span data-complaints-count class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">02 yêu cầu</span>
         </div>
 
         <div id="m-requests-list" class="flex flex-col gap-gutter-sm"></div>

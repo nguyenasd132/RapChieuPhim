@@ -126,10 +126,15 @@
       toastRegion.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastRegion);
     }
+    var text = String(message || '');
+    var existing = Array.prototype.slice.call(toastRegion.children).find(function (el) {
+      return el.textContent === text;
+    });
+    if (existing) existing.remove();
     var item = document.createElement('div');
     item.className = 'xt-toast xt-toast--' + (variant || 'info');
     item.setAttribute('role', 'status');
-    item.textContent = String(message || '');
+    item.textContent = text;
     toastRegion.appendChild(item);
     window.setTimeout(function () {
       item.remove();
@@ -579,8 +584,9 @@
           : 'chon-ghe.html?movie=' + encodeURIComponent(sl));
       });
 
-      // Hydrate Web Quick Ticket Booker (#qb-movie -> #qb-date -> #qb-time -> #qb-submit)
+      // Hydrate Web Quick Ticket Booker (#qb-movie -> #qb-cinema -> #qb-date -> #qb-time -> #qb-submit)
       var qbMovie = document.getElementById('qb-movie');
+      var qbCinema = document.getElementById('qb-cinema');
       var qbDate = document.getElementById('qb-date');
       var qbTime = document.getElementById('qb-time');
       var qbSubmit = document.getElementById('qb-submit');
@@ -590,11 +596,28 @@
           return '<option value="' + escapeHtml(m.slug) + '">' + escapeHtml(m.title) + '</option>';
         }).join('');
 
+        function filterQbScreenings(slug, cinemaVal) {
+          return screenings.filter(function (s) {
+            if (s.slug !== slug) return false;
+            if (cinemaVal && cinemaVal !== 'all' && String(s.cinemaId) !== String(cinemaVal)) return false;
+            return true;
+          });
+        }
+
+        function syncQbHref() {
+          var slug = qbMovie.value;
+          var sid = qbTime.value;
+          qbSubmit.setAttribute('href', sid
+            ? 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug)
+            : 'chon-ghe.html?movie=' + encodeURIComponent(slug));
+        }
+
         function syncQbTimes() {
           var slug = qbMovie.value;
+          var cinemaVal = qbCinema ? qbCinema.value : 'all';
           var dayKey = qbDate.value;
-          var matching = screenings.filter(function (s) {
-            return s.slug === slug && vnDateParts(s.starts).dayKey === dayKey;
+          var matching = filterQbScreenings(slug, cinemaVal).filter(function (s) {
+            return vnDateParts(s.starts).dayKey === dayKey;
           });
           if (!matching.length) {
             qbTime.innerHTML = '<option value="">Chưa có suất chiếu</option>';
@@ -608,19 +631,12 @@
           syncQbHref();
         }
 
-        function syncQbHref() {
-          var slug = qbMovie.value;
-          var sid = qbTime.value;
-          qbSubmit.setAttribute('href', sid
-            ? 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug)
-            : 'chon-ghe.html?movie=' + encodeURIComponent(slug));
-        }
-
         function syncQbDates() {
           var slug = qbMovie.value;
+          var cinemaVal = qbCinema ? qbCinema.value : 'all';
           var dateMap = {};
           var dateList = [];
-          screenings.filter(function (s) { return s.slug === slug; }).forEach(function (s) {
+          filterQbScreenings(slug, cinemaVal).forEach(function (s) {
             var p = vnDateParts(s.starts);
             if (!dateMap[p.dayKey]) {
               dateMap[p.dayKey] = p.dayLabel;
@@ -638,10 +654,56 @@
           syncQbTimes();
         }
 
-        qbMovie.addEventListener('change', syncQbDates);
+        function syncQbCinemas() {
+          if (qbCinema) {
+            var slug = qbMovie.value;
+            var cinemaMap = {};
+            var cinemaOpts = [];
+            screenings.filter(function (s) { return s.slug === slug; }).forEach(function (s) {
+              var cid = String(s.cinemaId);
+              if (!cinemaMap[cid]) {
+                cinemaMap[cid] = s.cinema;
+                cinemaOpts.push({ id: cid, name: s.cinema });
+              }
+            });
+            var allOpts = [{ id: 'all', name: 'Tất cả cụm rạp XiTrum' }].concat(cinemaOpts);
+            qbCinema.innerHTML = allOpts.map(function (c) {
+              return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
+            }).join('');
+          }
+          syncQbDates();
+        }
+
+        qbMovie.addEventListener('change', syncQbCinemas);
+        if (qbCinema) qbCinema.addEventListener('change', syncQbDates);
         qbDate.addEventListener('change', syncQbTimes);
         qbTime.addEventListener('change', syncQbHref);
-        syncQbDates();
+        syncQbCinemas();
+      }
+
+      // Hydrate Moveek-style Upcoming Showtimes Strip (#xt-upcoming-strip)
+      var upcomingStrip = document.getElementById('xt-upcoming-strip');
+      if (upcomingStrip && screenings.length) {
+        var soonest = screenings.slice().sort(function (a, b) {
+          return new Date(a.starts).getTime() - new Date(b.starts).getTime();
+        }).slice(0, 8);
+        upcomingStrip.innerHTML = soonest.map(function (s) {
+          var p = vnDateParts(s.starts);
+          var movie = bySlug[s.slug] || { title: s.film, poster: s.poster };
+          var posterUrl = resolvePosterUrl(movie.poster || s.poster);
+          var href = 'chon-ghe.html?screening=' + encodeURIComponent(s.id) + '&movie=' + encodeURIComponent(s.slug);
+          return '<a href="' + escapeHtml(href) + '" class="xt-quick-show-card group">' +
+            '<img src="' + escapeHtml(posterUrl) + '" alt="' + escapeHtml(movie.title) + '" class="w-12 h-[68px] rounded-md object-cover shrink-0">' +
+            '<div class="flex-1 min-w-0">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-mono text-title-md font-bold text-light-on-primary tabular-nums">' + escapeHtml(p.time) + '</span>' +
+                '<span class="font-mono text-label-sm text-accent tabular-nums">' + escapeHtml(formatVnd(s.priceStd || 85000)) + '</span>' +
+              '</div>' +
+              '<p class="font-title text-label-lg text-light-on-primary truncate mt-0.5">' + escapeHtml(movie.title) + '</p>' +
+              '<p class="font-body text-label-sm text-dark-on-surface-variant truncate">' + escapeHtml(s.cinema + ' • ' + (s.formatName || s.format || '2D')) + '</p>' +
+            '</div>' +
+          '</a>';
+        }).join('');
       }
 
       // Hydrate Web Showtime Ticket Cards (#showtimes-grid) with REAL DB screenings + cinema filter
@@ -703,7 +765,7 @@
             var genresText = Array.isArray(movie.genres) && movie.genres.length ? movie.genres.join(', ') + ' • ' : '';
             var btns = sameDay.map(function (s) {
               var p = vnDateParts(s.starts);
-              return '<button type="button" data-screening-id="' + escapeHtml(s.id) + '" data-slug="' + escapeHtml(slug) + '" data-movie="' + escapeHtml(movie.title) + '" data-cinema="' + escapeHtml(s.cinema) + '" data-room="' + escapeHtml(s.room) + '" data-time="' + escapeHtml(p.time + ' · ' + p.dayLabel) + '" data-format="' + escapeHtml(s.formatName || s.format || '2D') + '" data-price="' + escapeHtml(formatVnd(s.priceStd)) + '" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change"><span class="font-mono text-mono-md tabular-nums">' + escapeHtml(p.time) + '</span></button>';
+              return '<button type="button" data-screening-id="' + escapeHtml(s.id) + '" data-slug="' + escapeHtml(slug) + '" data-movie="' + escapeHtml(movie.title) + '" data-cinema="' + escapeHtml(s.cinema) + '" data-room="' + escapeHtml(s.room) + '" data-time="' + escapeHtml(p.time + ' · ' + p.dayLabel) + '" data-format="' + escapeHtml(s.formatName || s.format || '2D') + '" data-price="' + escapeHtml(formatVnd(s.priceStd)) + '" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change"><span class="font-mono text-mono-md tabular-nums">' + escapeHtml(p.time) + '</span></button>';
             }).join('');
             return '<article class="flex flex-col sm:flex-row rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">' +
               '<div class="flex-1 p-gutter-lg flex flex-col justify-between gap-gutter-md min-w-0">' +
@@ -715,7 +777,7 @@
                       '<span class="px-gutter-sm py-0.5 rounded bg-light-surface-variant text-light-on-surface font-label text-label-sm">' + escapeHtml(movie.ratingAge || 'P') + '</span>' +
                       '<span class="font-label text-label-sm text-light-on-surface-variant">' + escapeHtml(sameDay[0].cinema + ' • ' + dayLabel) + '</span>' +
                     '</div>' +
-                    '<h3 class="font-headline text-title-lg text-light-on-surface leading-snug"><a href="chi-tiet-phim.html?movie=' + escapeHtml(slug) + '" class="hover:text-light-primary">' + escapeHtml(movie.title) + '</a></h3>' +
+                    '<h3 class="font-headline text-title-lg text-light-on-surface leading-snug"><a href="chi-tiet-phim.html?movie=' + escapeHtml(slug) + '" class="hover:opacity-75 transition-opacity">' + escapeHtml(movie.title) + '</a></h3>' +
                     '<p class="font-body text-body-md text-light-on-surface-variant">' + escapeHtml(genresText + (movie.duration || 110) + ' phút') + '</p>' +
                   '</div>' +
                 '</div>' +
@@ -737,7 +799,7 @@
           showtimesGrid.querySelectorAll('.showtime-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
               showtimesGrid.querySelectorAll('.showtime-btn').forEach(function (b) {
-                b.className = 'showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change';
+                b.className = 'showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change';
               });
               btn.className = 'showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-primary bg-light-primary text-light-on-primary transition-colors duration-state-change';
               var sid = btn.getAttribute('data-screening-id') || '';
@@ -1212,6 +1274,225 @@
     }
   }
 
+  // 10. Moveek-inspired Noel Decorations (Fairy Lights + Santa Hat on Header Logo) + Canvas Snowfall
+  function initNoelHeaderDecorations() {
+    var surface = detectSurface();
+    if (surface.id !== 'web') return;
+
+    var header = document.querySelector('header');
+    if (header && !header.querySelector('.xt-noel-lights')) {
+      var lights = document.createElement('div');
+      lights.className = 'xt-noel-lights';
+      lights.setAttribute('aria-hidden', 'true');
+      var bulbColors = ['#ff5a52', '#ffd166', '#5ee08a', '#6fb7ff'];
+      var bulbAnim = ['a', 'b', 'c'];
+      var wireD = 'M0,2 ';
+      var bulbsSvg = '';
+      var step = 72;
+      for (var i = 0; i < 20; i++) {
+        var x0 = i * step;
+        var xm = x0 + step / 2;
+        var x1 = x0 + step;
+        wireD += 'Q' + xm + ',15 ' + x1 + ',2 ';
+        var color = bulbColors[i % bulbColors.length];
+        var anim = bulbAnim[i % bulbAnim.length];
+        bulbsSvg +=
+          '<rect x="' + (xm - 2.2).toFixed(1) + '" y="7.5" width="4.4" height="3.2" rx="1" fill="#334155"/>' +
+          '<ellipse class="xt-noel-bulb xt-noel-bulb--' + anim + '" cx="' + xm.toFixed(1) + '" cy="13.5" rx="3.4" ry="4.6" fill="' + color + '" style="color:' + color + '"/>';
+      }
+      lights.innerHTML =
+        '<svg viewBox="0 0 1440 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="' + wireD + '" fill="none" stroke="rgba(51,65,85,0.45)" stroke-width="1.35"/>' +
+          bulbsSvg +
+        '</svg>';
+      header.insertBefore(lights, header.firstChild);
+    }
+
+    // Add playful Santa Hat SVG on top-left corner of the XiTrum brand square logo
+    var brandLink = header ? header.querySelector('a') : null;
+    if (brandLink && !brandLink.querySelector('.xt-noel-hat')) {
+      var logoBadge = brandLink.querySelector('span');
+      if (logoBadge) {
+        brandLink.classList.add('xt-noel-brand-link');
+        logoBadge.classList.add('xt-noel-logo-wrap');
+        var hat = document.createElement('span');
+        hat.className = 'xt-noel-hat';
+        hat.setAttribute('aria-hidden', 'true');
+        hat.innerHTML =
+          '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M5 20 C7 8 18 3 29 9 C31 11 32 14 31 17 C25 14 20 14 14 17 C10 19 7 20 5 20 Z" fill="#DC2626"/>' +
+            '<rect x="3" y="17" width="23" height="5.5" rx="2.75" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>' +
+            '<circle cx="31.5" cy="17" r="3.6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>' +
+          '</svg>';
+        logoBadge.appendChild(hat);
+      }
+    }
+  }
+
+  function initSnowfall() {
+    var surface = detectSurface();
+    if (surface.id !== 'web' && surface.id !== 'mobile') return;
+    if (document.getElementById('xt-snow')) return;
+
+    var STORAGE_KEY = 'xitrum_snow_enabled';
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var enabled = true;
+    try {
+      var saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === '0') enabled = false;
+    } catch (_) {}
+    if (reducedMotion) enabled = false;
+
+    initNoelHeaderDecorations();
+    document.body.classList.toggle('xt-noel-off', !enabled);
+
+    var canvas = document.createElement('canvas');
+    canvas.id = 'xt-snow';
+    canvas.setAttribute('aria-hidden', 'true');
+    if (!enabled) canvas.classList.add('is-paused');
+    document.body.appendChild(canvas);
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var width = 0;
+    var height = 0;
+    var dpr = 1;
+    var flakes = [];
+    var rafId = null;
+    var lastTime = 0;
+
+    function createFlake(randomY) {
+      var layer = Math.random();
+      var radius = 1.15 + layer * 3.1;
+      return {
+        x: Math.random() * Math.max(width, 320),
+        y: randomY ? Math.random() * Math.max(height, 480) : -radius - Math.random() * 40,
+        r: radius,
+        speedY: 16 + layer * 32,
+        driftX: (Math.random() - 0.5) * 14,
+        swayAmp: 6 + layer * 18,
+        swayFreq: 0.45 + Math.random() * 0.85,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + layer * 0.52
+      };
+    }
+
+    function targetCount() {
+      var area = width * height;
+      var count = Math.round(area / 32000);
+      return Math.max(18, Math.min(46, count));
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var desired = targetCount();
+      while (flakes.length < desired) flakes.push(createFlake(true));
+      if (flakes.length > desired) flakes.length = desired;
+    }
+
+    function drawFrame(now) {
+      rafId = null;
+      if (!enabled || document.visibilityState === 'hidden') return;
+
+      var dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+      lastTime = now;
+      var sec = now * 0.001;
+
+      ctx.clearRect(0, 0, width, height);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.speedY * dt;
+        f.x += (f.driftX + Math.sin(sec * f.swayFreq + f.phase) * f.swayAmp) * dt;
+
+        if (f.y - f.r > height) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x < -12) f.x = width + 10;
+        else if (f.x > width + 12) f.x = -10;
+
+        // Subtle cool-blue outer ring keeps flakes visible on white sections without clutter
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r + 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(148, 185, 235, ' + (f.alpha * 0.28).toFixed(3) + ')';
+        ctx.fill();
+
+        // Crisp bright snow core shines on dark cinema sections
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha.toFixed(3) + ')';
+        ctx.fill();
+      }
+
+      rafId = window.requestAnimationFrame(drawFrame);
+    }
+
+    function start() {
+      if (rafId || !enabled || document.visibilityState === 'hidden') return;
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(drawFrame);
+    }
+
+    function stop() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      ctx.clearRect(0, 0, width, height);
+    }
+
+    function syncToggles() {
+      document.querySelectorAll('[data-snow-toggle]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      });
+    }
+
+    document.querySelectorAll('[data-snow-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        enabled = !enabled;
+        canvas.classList.toggle('is-paused', !enabled);
+        document.body.classList.toggle('xt-noel-off', !enabled);
+        try { window.localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0'); } catch (_) {}
+        syncToggles();
+        if (enabled) {
+          start();
+          toast('Đã bật trang trí Noel & tuyết rơi.', 'info');
+        } else {
+          stop();
+          toast('Đã tắt trang trí Noel & tuyết rơi.', 'info');
+        }
+      });
+    });
+
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') stop();
+      else start();
+    });
+
+    resize();
+    syncToggles();
+    if (enabled) start();
+  }
+
+  // Static fallback sync for Quick Booker when backend API is offline
+  function initQuickBookerFallback() {
+    var qbMovie = document.getElementById('qb-movie');
+    var qbSubmit = document.getElementById('qb-submit');
+    if (!qbMovie || !qbSubmit) return;
+    qbMovie.addEventListener('change', function () {
+      var slug = qbMovie.value || slugify(qbMovie.options[qbMovie.selectedIndex]?.text || '');
+      if (slug) qbSubmit.setAttribute('href', 'chon-ghe.html?movie=' + encodeURIComponent(slug));
+    });
+  }
+
   function mountShell() {
     ensureFavicon();
     ensureSkipLink();
@@ -1221,6 +1502,8 @@
   mountShell();
   initMovieSearch();
   initPortalFilter();
+  initQuickBookerFallback();
+  initSnowfall();
   void initPublicCatalogHydration();
   initFriendlyFormEnhancements();
   initLoginForms();
@@ -1233,6 +1516,7 @@
     closeDrawer: function () { syncOverlays(core.closeDrawer(uiState)); },
     openSearch: function () { syncOverlays(core.openSearch(uiState)); },
     closeSearch: function () { syncOverlays(core.closeSearch(uiState)); },
-    toast: toast
+    toast: toast,
+    showToast: function (msg, variant) { toast(msg, variant || 'info'); }
   };
 })();

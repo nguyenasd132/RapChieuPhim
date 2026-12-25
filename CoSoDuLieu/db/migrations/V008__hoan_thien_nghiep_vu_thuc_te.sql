@@ -434,6 +434,7 @@ VALUES ('CHUA_GHE_LE', 422, 'Không được để trống một ghế lẻ cạ
 ON CONFLICT (ma_loi) DO NOTHING;
 
 ALTER TABLE public.ticket_types DROP CONSTRAINT IF EXISTS ticket_types_code_check;
+ALTER TABLE public.ticket_types DROP CONSTRAINT IF EXISTS ck_ticket_types_code;
 UPDATE public.ticket_types
    SET code = 'U22', name = 'Thành viên U22 (≤ 22 tuổi)', min_age = 12, max_age = 22
  WHERE code = 'U23';

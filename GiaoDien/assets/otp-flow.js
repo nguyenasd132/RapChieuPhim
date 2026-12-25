@@ -129,6 +129,7 @@
   function initOtpFlow(root) {
     var purpose = root.getAttribute('data-otp-purpose') || 'REGISTER';
     var apiBase = root.getAttribute('data-otp-api') || '/api/tv2/otp';
+    var authBase = apiBase.replace(/\/otp\/?$/, '/auth');
 
     var state = {
       channel: 'EMAIL',
@@ -571,11 +572,26 @@
 
         if (purpose === 'REGISTER') {
           var nameInput = root.querySelector('[data-reg-name]');
-          var displayName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'thành viên mới';
+          var pwInput = root.querySelector('[data-reg-password]');
+          var displayName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'Thành viên mới';
+          var regPassword = pwInput ? pwInput.value : '';
+          var regRes = await postJson(authBase + '/register', {
+            name: displayName,
+            target: state.activeTarget,
+            channel: state.channel,
+            password: regPassword
+          });
+          if (!regRes.ok) {
+            state.otpVerified = false;
+            setAlert(verifyAlert, 'error', regRes.data.message || 'Không thể hoàn tất đăng ký tài khoản.');
+            return;
+          }
           if (successSummary) {
-            successSummary.textContent =
-              'Tài khoản của ' + displayName + ' đã xác minh ' + CHANNEL_CONFIG[state.channel].shortName +
-              ' (' + state.maskedTarget + ') thành công trong chế độ dev/mock.';
+            successSummary.textContent = regRes.data.devMode
+              ? 'Tài khoản của ' + displayName + ' đã xác minh ' + CHANNEL_CONFIG[state.channel].shortName +
+                ' (' + state.maskedTarget + ') thành công trong chế độ dev/mock.'
+              : 'Tài khoản của ' + displayName + ' đã được tạo và xác minh ' + CHANNEL_CONFIG[state.channel].shortName +
+                ' (' + state.maskedTarget + ') thành công. Bạn có thể đăng nhập ngay.';
           }
           showStep(3);
         } else {
@@ -605,7 +621,7 @@
       }
     }
 
-    function handleResetPasswordSubmit(e) {
+    async function handleResetPasswordSubmit(e) {
       e.preventDefault();
       var pw = resetPasswordInput ? resetPasswordInput.value : '';
       var confirmPw = resetConfirmInput ? resetConfirmInput.value : '';
@@ -624,11 +640,27 @@
       if (resetSubmitBtn) {
         resetSubmitBtn.disabled = true;
       }
-      if (successSummary) {
-        successSummary.textContent =
-          'Mật khẩu cho tài khoản ' + state.maskedTarget + ' đã được xác thực OTP và cập nhật thành công (chế độ dev/mock).';
+      try {
+        var resetRes = await postJson(authBase + '/reset-password', {
+          target: state.activeTarget,
+          channel: state.channel,
+          password: pw
+        });
+        if (!resetRes.ok) {
+          setAlert(resetAlert, 'error', resetRes.data.message || 'Không thể cập nhật mật khẩu mới.');
+          if (resetSubmitBtn) resetSubmitBtn.disabled = false;
+          return;
+        }
+        if (successSummary) {
+          successSummary.textContent = resetRes.data.devMode
+            ? 'Mật khẩu cho tài khoản ' + state.maskedTarget + ' đã được xác thực OTP và cập nhật thành công (chế độ dev/mock).'
+            : 'Mật khẩu cho tài khoản ' + state.maskedTarget + ' đã được cập nhật thành công. Bạn có thể đăng nhập bằng mật khẩu mới.';
+        }
+        showStep(4);
+      } catch (_) {
+        setAlert(resetAlert, 'error', 'Không kết nối được tới máy chủ. Vui lòng thử lại.');
+        if (resetSubmitBtn) resetSubmitBtn.disabled = false;
       }
-      showStep(4);
     }
 
     // Bind channel switch

@@ -32,10 +32,10 @@ namespace TV2Client {
     value('#sum-disc', '−' + money(order.discount));
     const discount = ctx.root.querySelector('#sum-disc-row');
     if (discount) discount.classList.toggle('hidden', !order.discount);
-    const qr = order.tickets.find(t => t.canScan);
+    const qr = order.tickets.some(t => t.canScan);
     const qrImg = ctx.root.querySelector<HTMLImageElement>('#ticket-qr');
     if (qrImg && qr) {
-      qrImg.src = '/api/tv2/qr?ticket=' + encodeURIComponent(qr.id);
+      qrImg.src = '/api/tv2/qr?order=' + encodeURIComponent(order.id);
       qrImg.hidden = false;
     }
     if (qrImg && !qr) qrImg.parentElement!.hidden = true;
@@ -45,15 +45,16 @@ namespace TV2Client {
     if (order.payment_method === 'ZALOPAY') method.value = 'ZALOPAY';
     const methodLabel = () => method.value === 'ZALOPAY' ? 'Ví ZaloPay' : 'Ví MoMo';
 
-    // UX-04: 1-tap Wallet Cards synced bidirectionally with <select data-method>
+    // UX-04: 1-tap Wallet Cards replace the redundant native <select data-method> visually while keeping it synced
     const methodHost = method.closest('label') || method;
+    (methodHost as HTMLElement).hidden = true;
     let walletGrid = ctx.root.querySelector<HTMLElement>('.xt-wallet-grid');
     if (!walletGrid && methodHost.parentElement) {
       walletGrid = document.createElement('div');
       walletGrid.className = 'xt-wallet-grid';
       walletGrid.setAttribute('role', 'group');
-      walletGrid.setAttribute('aria-label', 'Chọn nhanh ví thanh toán');
-      walletGrid.innerHTML = [
+      walletGrid.setAttribute('aria-label', 'Chọn phương thức thanh toán');
+      walletGrid.innerHTML = `<span class="font-label text-label-sm text-light-on-surface-variant" style="grid-column:1/-1">Chọn phương thức thanh toán</span>` + [
         { id: 'MOMO', name: 'Ví MoMo', sub: 'Số dư mô phỏng: 1.000.000đ', icon: 'account_balance_wallet' },
         { id: 'ZALOPAY', name: 'Ví ZaloPay', sub: 'Số dư mô phỏng: 30.000đ', icon: 'qr_code_2' }
       ].map(w => `<button type="button" class="xt-wallet-card" data-wallet-pick="${w.id}">

@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XiTrum Cinemas — Hệ thống rạp chiếu phim &amp; đặt vé trực tuyến</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="../assets/tailwind.config.js"></script>
+  <link rel="stylesheet" href="../assets/tailwind.built.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -15,15 +14,26 @@
 <body id="top" class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-screen flex flex-col">
 
-    <!-- Top Utility Bar -->
-    <div class="bg-dark-surface-container-lowest text-dark-on-surface border-b border-dark-outline-variant">
-      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl min-h-[44px] flex items-center justify-between text-label-sm">
-        <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
-          XiTrum Cinemas • Hệ thống rạp chiếu phim hiện đại
-        </span>
-        <div class="hidden sm:flex items-center gap-gutter-lg">
-          <a href="#cum-rap" class="inline-flex items-center min-h-[44px] font-label text-label-sm text-dark-on-surface-variant hover:text-light-on-primary" data-design-text-token="label-sm">XiTrum Cinema • TP.HCM</a>
-          <span class="font-mono text-label-sm text-accent tabular-nums" data-design-text-token="label-sm">Hotline: 1900 6868</span>
+    <!-- Top Utility Bar (Festive Noel Winter Gradient) -->
+    <div class="xt-noel-topbar bg-dark-surface-container-lowest text-dark-on-surface border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl min-h-[44px] flex items-center justify-between gap-2 text-label-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="xt-noel-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/90 text-white font-label text-[11px] font-bold tracking-wide shrink-0 transition-opacity">
+            <span aria-hidden="true">🎄</span>
+            <span>Noel 2026</span>
+          </span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">
+            Giáng Sinh An Lành • XiTrum Cinemas
+          </span>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-gutter-lg shrink-0">
+          <button type="button" id="xt-snow-toggle" data-snow-toggle aria-pressed="true" aria-label="Bật hoặc tắt trang trí Noel và tuyết rơi" class="xt-snow-toggle">
+            <span class="xt-snow-toggle__dot" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[15px] text-sky-300" aria-hidden="true">ac_unit</span>
+            <span class="hidden sm:inline">Noel &amp; Tuyết</span>
+          </button>
+          <a href="#cum-rap" class="hidden sm:inline-flex items-center min-h-[44px] font-label text-label-sm text-dark-on-surface-variant hover:text-light-on-primary" data-design-text-token="label-sm">XiTrum Cinema • TP.HCM</a>
+          <span class="hidden sm:inline font-mono text-label-sm text-accent tabular-nums" data-design-text-token="label-sm">Hotline: 1900 6868</span>
         </div>
       </div>
     </div>
@@ -61,52 +71,215 @@
       </div>
     </header>
 
-    <!-- Modern Split Hero + Box Office Ranking (Dark Royal Blue-Violet Stage) -->
-    <section class="bg-dark-surface-container-lowest text-dark-on-surface py-gutter-lg md:py-gutter-xl">
+    <!-- Modern Split Hero + Box Office Ranking (Ambient Color-Matched Stage) -->
+    <section id="hero-stage" class="xt-hero-stage bg-dark-surface-container-lowest text-dark-on-surface pt-gutter-lg md:pt-gutter-xl pb-16 md:pb-20">
+      <!-- Ambient blurred artwork layers synced to active slide -->
+      <div class="xt-hero-ambient is-active" data-hero-ambient="0" aria-hidden="true" style="--xt-ambient-primary: rgba(217, 119, 6, 0.34); --xt-ambient-secondary: rgba(185, 58, 38, 0.24);">
+        <img src="../assets/images/banner-hanh-tinh-cat.png" alt="">
+        <div class="xt-hero-ambient-tint"></div>
+      </div>
+      <div class="xt-hero-ambient" data-hero-ambient="1" aria-hidden="true" style="--xt-ambient-primary: rgba(52, 98, 176, 0.36); --xt-ambient-secondary: rgba(214, 138, 52, 0.26);">
+        <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="">
+        <div class="xt-hero-ambient-tint"></div>
+      </div>
+      <div class="xt-hero-ambient" data-hero-ambient="2" aria-hidden="true" style="--xt-ambient-primary: rgba(32, 126, 140, 0.36); --xt-ambient-secondary: rgba(235, 162, 52, 0.28);">
+        <img src="../assets/images/poster-khu-vuon-den-long.png" alt="">
+        <div class="xt-hero-ambient-tint"></div>
+      </div>
+      <div class="xt-hero-ambient" data-hero-ambient="3" aria-hidden="true" style="--xt-ambient-primary: rgba(190, 34, 78, 0.34); --xt-ambient-secondary: rgba(28, 136, 172, 0.26);">
+        <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="">
+        <div class="xt-hero-ambient-tint"></div>
+      </div>
+
       <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
 
-        <!-- Main Spotlight Banner (8 cols) -->
-        <div class="lg:col-span-8 group relative overflow-hidden rounded-lg min-h-[270px] sm:min-h-[360px] md:min-h-[430px] grid items-end border border-dark-outline-variant">
-          <img src="../assets/images/banner-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-surface-enter group-hover:scale-[1.03]">
-          <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent pointer-events-none"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-light-primary/50 via-light-primary/20 to-light-secondary/35 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
+        <!-- Main Spotlight Banner Slideshow (8 cols) -->
+        <div id="hero-carousel" class="xt-hero-carousel lg:col-span-8 group relative overflow-hidden rounded-lg min-h-[300px] sm:min-h-[380px] md:min-h-[430px] grid border border-dark-outline-variant" role="region" aria-roledescription="carousel" aria-label="Phim nổi bật đang chiếu" tabindex="0">
 
-          <div class="relative z-10 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md max-w-xl">
-            <div class="flex flex-wrap items-center gap-gutter-sm">
-              <span class="px-gutter-md py-1 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
-                Đang chiếu • IMAX Laser
-              </span>
-              <span class="px-gutter-sm py-1 rounded-full bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                9.2 • T16 • 154 phút
-              </span>
+          <!-- Slide 1 -->
+          <div class="xt-hero-slide is-active relative grid items-end min-h-[300px] sm:min-h-[380px] md:min-h-[430px]" data-hero-slide="0" role="group" aria-roledescription="slide" aria-label="1 / 4: Biên Niên Sử Hành Tinh Cát">
+            <img src="../assets/images/banner-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
+
+            <div class="xt-hero-content relative z-10 p-gutter-lg md:p-gutter-xl pb-16 sm:pb-gutter-xl flex flex-col gap-gutter-md max-w-xl">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-md py-1 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+                  Đang chiếu • IMAX Laser
+                </span>
+                <span class="px-gutter-sm py-1 rounded-full bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  9.2 • T16 • 154 phút
+                </span>
+              </div>
+
+              <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
+                Biên Niên Sử Hành Tinh Cát
+              </h1>
+
+              <p class="font-body text-body-lg text-dark-on-surface text-pretty" data-design-text-token="body-lg">
+                Siêu phẩm viễn tưởng màn ảnh rộng IMAX 4K cùng hệ thống âm thanh Dolby Atmos sống động.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+                <a href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:brightness-90 transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Mua vé ngay</span>
+                </a>
+
+                <a href="chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-white/10 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Xem trailer</span>
+                </a>
+              </div>
             </div>
+          </div>
 
-            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
-              Biên Niên Sử Hành Tinh Cát
-            </h1>
+          <!-- Slide 2 -->
+          <div class="xt-hero-slide relative grid items-end min-h-[300px] sm:min-h-[380px] md:min-h-[430px]" data-hero-slide="1" role="group" aria-roledescription="slide" aria-label="2 / 4: Mùa Đông Hà Nội 1946" aria-hidden="true">
+            <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
 
-            <p class="font-body text-body-lg text-dark-on-surface text-pretty" data-design-text-token="body-lg">
-              Siêu phẩm viễn tưởng màn ảnh rộng IMAX 4K cùng hệ thống âm thanh Dolby Atmos sống động.
-            </p>
+            <div class="xt-hero-content relative z-10 p-gutter-lg md:p-gutter-xl pb-16 sm:pb-gutter-xl flex flex-col gap-gutter-md max-w-xl">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-md py-1 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+                  Đang chiếu • 2D Phụ đề
+                </span>
+                <span class="px-gutter-sm py-1 rounded-full bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  8.9 • T13 • 128 phút
+                </span>
+              </div>
 
-            <div class="flex flex-wrap items-center gap-gutter-md pt-1">
-              <a href="chon-ghe.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:bg-light-surface-container-lowest transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
-                <span class="font-label text-label-lg" data-design-text-token="label-lg">Mua vé ngay</span>
-              </a>
+              <h2 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
+                Mùa Đông Hà Nội 1946
+              </h2>
 
-              <a href="chi-tiet-phim.html" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
-                <span class="font-label text-label-lg" data-design-text-token="label-lg">Xem trailer</span>
-              </a>
+              <p class="font-body text-body-lg text-dark-on-surface text-pretty" data-design-text-token="body-lg">
+                Bản hùng ca lịch sử đầy xúc cảm tái hiện những ngày đông hào hùng giữa lòng phố cổ Hà Nội năm 1946.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+                <a href="chon-ghe.html?movie=mua-dong-ha-noi-1946" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:brightness-90 transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Mua vé ngay</span>
+                </a>
+
+                <a href="chi-tiet-phim.html?movie=mua-dong-ha-noi-1946" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-white/10 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Xem trailer</span>
+                </a>
+              </div>
             </div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="xt-hero-slide relative grid items-end min-h-[300px] sm:min-h-[380px] md:min-h-[430px]" data-hero-slide="2" role="group" aria-roledescription="slide" aria-label="3 / 4: Khu Vườn Đèn Lồng" aria-hidden="true">
+            <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
+
+            <div class="xt-hero-content relative z-10 p-gutter-lg md:p-gutter-xl pb-16 sm:pb-gutter-xl flex flex-col gap-gutter-md max-w-xl">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-md py-1 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+                  Đang chiếu • Hoạt hình 2D
+                </span>
+                <span class="px-gutter-sm py-1 rounded-full bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  9.0 • P • 96 phút
+                </span>
+              </div>
+
+              <h2 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
+                Khu Vườn Đèn Lồng
+              </h2>
+
+              <p class="font-body text-body-lg text-dark-on-surface text-pretty" data-design-text-token="body-lg">
+                Hành trình kỳ diệu tràn ngập sắc màu dành cho cả gia đình qua khu vườn phép thuật lung linh ánh đèn.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+                <a href="chon-ghe.html?movie=khu-vuon-den-long" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:brightness-90 transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Mua vé ngay</span>
+                </a>
+
+                <a href="chi-tiet-phim.html?movie=khu-vuon-den-long" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-white/10 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Xem trailer</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 4 -->
+          <div class="xt-hero-slide relative grid items-end min-h-[300px] sm:min-h-[380px] md:min-h-[430px]" data-hero-slide="3" role="group" aria-roledescription="slide" aria-label="4 / 4: Mật Mã Đêm Mưa" aria-hidden="true">
+            <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-surface-enter pointer-events-none"></div>
+
+            <div class="xt-hero-content relative z-10 p-gutter-lg md:p-gutter-xl pb-16 sm:pb-gutter-xl flex flex-col gap-gutter-md max-w-xl">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-md py-1 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+                  Đang chiếu • Hành động 2D
+                </span>
+                <span class="px-gutter-sm py-1 rounded-full bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  8.5 • T18 • 118 phút
+                </span>
+              </div>
+
+              <h2 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
+                Mật Mã Đêm Mưa
+              </h2>
+
+              <p class="font-body text-body-lg text-dark-on-surface text-pretty" data-design-text-token="body-lg">
+                Cuộc truy đuổi nghẹt thở trong màn mưa đêm khi từng mảnh ghép bí ẩn dần phơi bày sự thật.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+                <a href="chon-ghe.html?movie=mat-ma-dem-mua" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-accent text-light-on-surface hover:brightness-90 transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Mua vé ngay</span>
+                </a>
+
+                <a href="chi-tiet-phim.html?movie=mat-ma-dem-mua" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-dark-outline bg-dark-surface-container-lowest/80 text-light-on-primary hover:bg-white/10 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Xem trailer</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slideshow Prev / Next Controls -->
+          <div class="absolute top-gutter-md right-gutter-md z-20 flex items-center gap-gutter-xs">
+            <button type="button" id="hero-prev" aria-label="Phim trước" class="w-11 h-11 rounded-full inline-flex items-center justify-center bg-dark-surface-container-lowest/75 border border-dark-outline text-light-on-primary hover:bg-white/20 hover:border-white/50 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" id="hero-next" aria-label="Phim tiếp theo" class="w-11 h-11 rounded-full inline-flex items-center justify-center bg-dark-surface-container-lowest/75 border border-dark-outline text-light-on-primary hover:bg-white/20 hover:border-white/50 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- Slideshow Dots & Counter -->
+          <div class="absolute bottom-gutter-md right-gutter-lg z-20 flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-full bg-dark-surface-container-lowest/75 border border-dark-outline-variant">
+            <div class="flex items-center gap-1.5" role="tablist" aria-label="Chọn slide phim nổi bật">
+              <button type="button" class="xt-hero-dot is-active" data-hero-dot="0" role="tab" aria-selected="true" aria-label="Slide 1: Biên Niên Sử Hành Tinh Cát"></button>
+              <button type="button" class="xt-hero-dot" data-hero-dot="1" role="tab" aria-selected="false" aria-label="Slide 2: Mùa Đông Hà Nội 1946"></button>
+              <button type="button" class="xt-hero-dot" data-hero-dot="2" role="tab" aria-selected="false" aria-label="Slide 3: Khu Vườn Đèn Lồng"></button>
+              <button type="button" class="xt-hero-dot" data-hero-dot="3" role="tab" aria-selected="false" aria-label="Slide 4: Mật Mã Đêm Mưa"></button>
+            </div>
+            <span id="hero-counter" class="font-mono text-label-sm text-dark-on-surface tabular-nums pl-1 border-l border-dark-outline-variant">1/4</span>
           </div>
         </div>
 
         <!-- Top Box Office Sidebar (4 cols) -->
-        <aside class="lg:col-span-4 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <aside class="lg:col-span-4 rounded-lg bg-dark-surface-container-low/80 backdrop-blur-md border border-white/10 p-gutter-lg flex flex-col justify-between gap-gutter-md">
           <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
             <div class="flex items-center gap-gutter-xs">
               <span class="material-symbols-outlined text-title-lg text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
@@ -116,38 +289,38 @@
           </div>
 
           <div class="flex flex-col gap-gutter-md flex-1 justify-center">
-            <a href="#phim" class="group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-dark-surface-container-high transition-colors">
-              <span class="font-display text-headline-md text-accent w-6 text-center tabular-nums" data-design-text-token="headline-md">1</span>
+            <a href="chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat" data-hero-sync="0" class="xt-top-movie is-active group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-white/10 transition-colors">
+              <span class="xt-top-rank font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">1</span>
               <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-12 h-16 object-cover rounded shrink-0">
               <div class="flex-1 min-w-0">
-                <h3 class="font-title text-title-md text-light-on-primary leading-snug group-hover:text-accent" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h3>
+                <h3 class="font-title text-title-md text-light-on-primary leading-snug" data-design-text-token="title-md">Biên Niên Sử Hành Tinh Cát</h3>
                 <p class="font-body text-body-md text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">★ 9.2 • 12.4k vé đã đặt</p>
               </div>
             </a>
 
-            <a href="#phim" class="group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-dark-surface-container-high transition-colors">
-              <span class="font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">2</span>
+            <a href="chi-tiet-phim.html?movie=mua-dong-ha-noi-1946" data-hero-sync="1" class="xt-top-movie group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-white/10 transition-colors">
+              <span class="xt-top-rank font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">2</span>
               <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="w-12 h-16 object-cover rounded shrink-0">
               <div class="flex-1 min-w-0">
-                <h3 class="font-title text-title-md text-light-on-primary leading-snug group-hover:text-accent" data-design-text-token="title-md">Mùa Đông Hà Nội 1946</h3>
+                <h3 class="font-title text-title-md text-light-on-primary leading-snug" data-design-text-token="title-md">Mùa Đông Hà Nội 1946</h3>
                 <p class="font-body text-body-md text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">★ 8.9 • 9.8k vé đã đặt</p>
               </div>
             </a>
 
-            <a href="#phim" class="group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-dark-surface-container-high transition-colors">
-              <span class="font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">3</span>
+            <a href="chi-tiet-phim.html?movie=khu-vuon-den-long" data-hero-sync="2" class="xt-top-movie group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-white/10 transition-colors">
+              <span class="xt-top-rank font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">3</span>
               <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="w-12 h-16 object-cover rounded shrink-0">
               <div class="flex-1 min-w-0">
-                <h3 class="font-title text-title-md text-light-on-primary leading-snug group-hover:text-accent" data-design-text-token="title-md">Khu Vườn Đèn Lồng</h3>
+                <h3 class="font-title text-title-md text-light-on-primary leading-snug" data-design-text-token="title-md">Khu Vườn Đèn Lồng</h3>
                 <p class="font-body text-body-md text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">★ 9.0 • 8.1k vé đã đặt</p>
               </div>
             </a>
 
-            <a href="#phim" class="group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-dark-surface-container-high transition-colors">
-              <span class="font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">4</span>
+            <a href="chi-tiet-phim.html?movie=mat-ma-dem-mua" data-hero-sync="3" class="xt-top-movie group flex items-center gap-gutter-md p-gutter-xs rounded hover:bg-white/10 transition-colors">
+              <span class="xt-top-rank font-display text-headline-md text-dark-on-surface-variant w-6 text-center tabular-nums" data-design-text-token="headline-md">4</span>
               <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="w-12 h-16 object-cover rounded shrink-0">
               <div class="flex-1 min-w-0">
-                <h3 class="font-title text-title-md text-light-on-primary leading-snug group-hover:text-accent" data-design-text-token="title-md">Mật Mã Đêm Mưa</h3>
+                <h3 class="font-title text-title-md text-light-on-primary leading-snug" data-design-text-token="title-md">Mật Mã Đêm Mưa</h3>
                 <p class="font-body text-body-md text-dark-on-surface-variant tabular-nums" data-design-text-token="body-md">★ 8.5 • 6.5k vé đã đặt</p>
               </div>
             </a>
@@ -156,67 +329,161 @@
       </div>
     </section>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
-
-      <!-- Quick Ticket Booker Bar -->
-      <section aria-label="Đặt vé nhanh" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-md p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto] gap-gutter-md items-end">
-        <div class="flex flex-col gap-1">
-          <label for="qb-movie" class="font-label text-label-sm text-light-primary flex items-center gap-1" data-design-text-token="label-sm">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">movie</span>
-            1. Chọn phim
+    <!-- Galaxy-Style Floating 4-Step Quick Ticket Booker (Overlapping Hero Bottom) -->
+    <div class="max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl -mt-10 relative z-20">
+      <section aria-label="Đặt vé nhanh" class="xt-noel-cap-host rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-md sm:p-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.25fr_1.05fr_0.95fr_1fr_auto] gap-gutter-md items-end">
+        <div class="xt-noel-snowcap" aria-hidden="true">
+          <svg viewBox="0 0 900 16" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,10 C32,10 42,2 78,3 C114,4 128,11 168,9 C208,7 224,1 264,3 C304,5 322,12 360,9 C398,6 420,1 462,3 C504,5 524,11 564,9 C604,7 624,2 664,3 C704,4 726,12 764,9 C802,6 838,2 872,5 C886,6 894,9 900,10 L900,16 L0,16 Z" fill="#FFFFFF" opacity="0.96"/>
+            <path d="M0,11 C36,11 46,4 82,5 C120,6 134,13 174,11 C214,9 230,3 270,5 C310,7 328,14 366,11 C404,8 426,3 468,5 C510,7 530,13 570,11 C610,9 630,4 670,5 C710,6 732,14 770,11 C808,8 844,4 878,7 L900,11" fill="none" stroke="#DBEAFE" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="qb-movie" class="font-label text-label-sm text-light-on-surface flex items-center gap-1.5" data-design-text-token="label-sm">
+            <span class="xt-qb-step" aria-hidden="true">1</span>
+            Chọn phim
           </label>
-          <select id="qb-movie" class="w-full min-h-[44px] rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
-            <option>Biên Niên Sử Hành Tinh Cát</option>
-            <option>Mùa Đông Hà Nội 1946</option>
-            <option>Mật Mã Đêm Mưa</option>
-            <option>Khu Vườn Đèn Lồng</option>
+          <select id="qb-movie" class="w-full min-h-[44px] rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+            <option value="bien-nien-su-hanh-tinh-cat">Biên Niên Sử Hành Tinh Cát</option>
+            <option value="mua-dong-ha-noi-1946">Mùa Đông Hà Nội 1946</option>
+            <option value="mat-ma-dem-mua">Mật Mã Đêm Mưa</option>
+            <option value="khu-vuon-den-long">Khu Vườn Đèn Lồng</option>
           </select>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="qb-date" class="font-label text-label-sm text-light-primary flex items-center gap-1" data-design-text-token="label-sm">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
-            2. Chọn ngày
+        <div class="flex flex-col gap-1.5">
+          <label for="qb-cinema" class="font-label text-label-sm text-light-on-surface flex items-center gap-1.5" data-design-text-token="label-sm">
+            <span class="xt-qb-step" aria-hidden="true">2</span>
+            Chọn rạp
           </label>
-          <select id="qb-date" class="w-full min-h-[44px] rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
-            <option>Hôm nay • 03/12</option>
-            <option>Thứ 5 • 04/12</option>
-            <option>Thứ 6 • 05/12</option>
+          <select id="qb-cinema" class="w-full min-h-[44px] rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+            <option value="all">Tất cả cụm rạp XiTrum</option>
+            <option value="q1">XiTrum Quận 1 • IMAX</option>
+            <option value="q7">XiTrum Quận 7</option>
+            <option value="td">XiTrum Thủ Đức</option>
           </select>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="qb-time" class="font-label text-label-sm text-light-primary flex items-center gap-1" data-design-text-token="label-sm">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span>
-            3. Chọn suất
+        <div class="flex flex-col gap-1.5">
+          <label for="qb-date" class="font-label text-label-sm text-light-on-surface flex items-center gap-1.5" data-design-text-token="label-sm">
+            <span class="xt-qb-step" aria-hidden="true">3</span>
+            Chọn ngày
           </label>
-          <select id="qb-time" class="w-full min-h-[44px] rounded border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+          <select id="qb-date" class="w-full min-h-[44px] rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+            <option>Hôm nay • 26/12</option>
+            <option>Chủ nhật • 27/12</option>
+            <option>Thứ 2 • 28/12</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="qb-time" class="font-label text-label-sm text-light-on-surface flex items-center gap-1.5" data-design-text-token="label-sm">
+            <span class="xt-qb-step" aria-hidden="true">4</span>
+            Chọn suất
+          </label>
+          <select id="qb-time" class="w-full min-h-[44px] rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-mono-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
             <option>18:30 • IMAX 2D</option>
             <option>19:30 • 2D Phụ đề</option>
             <option>21:30 • IMAX 2D</option>
           </select>
         </div>
 
-        <a href="chon-ghe.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary hover:opacity-95 transition-opacity duration-state-change whitespace-nowrap flex items-center justify-center gap-gutter-xs">
-          <span class="font-label text-label-lg" data-design-text-token="label-lg">Đặt vé nhanh</span>
+        <a id="qb-submit" href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="sm:col-span-2 lg:col-span-1 min-h-[44px] px-gutter-lg py-gutter-sm rounded-lg bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary hover:brightness-110 transition duration-state-change whitespace-nowrap flex items-center justify-center gap-gutter-xs shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Mua vé nhanh</span>
         </a>
       </section>
+    </div>
+
+    <!-- Moveek-Style Dark Band: Upcoming Showtimes 1-Tap Strip -->
+    <section id="sap-chieu-gan-ban" class="mt-gutter-xl bg-dark-surface-container-lowest text-dark-on-surface border-y border-dark-outline-variant py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm uppercase tracking-[0.18em] text-accent">Đặt nhanh 1 chạm</span>
+            <h2 class="xt-section-accent xt-section-accent--amber font-headline text-headline-md md:text-headline-lg text-light-on-primary" data-design-text-token="headline-md">
+              Sắp chiếu gần bạn
+            </h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+              Các suất chiếu mở bán sớm nhất tại hệ thống XiTrum Cinemas — bấm vào suất để chọn ghế ngay
+            </p>
+          </div>
+          <a href="#lich-chieu" class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 bg-white/5 text-light-on-primary hover:bg-white/15 hover:border-white/35 font-label text-label-sm transition-colors">
+            <span>Tất cả suất chiếu</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div id="xt-upcoming-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <a href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" class="xt-quick-show-card group">
+            <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-12 h-[68px] rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-title-md font-bold text-light-on-primary tabular-nums">18:30</span>
+                <span class="font-mono text-label-sm text-accent tabular-nums">145.000đ</span>
+              </div>
+              <p class="font-title text-label-lg text-light-on-primary truncate mt-0.5">Biên Niên Sử Hành Tinh Cát</p>
+              <p class="font-body text-label-sm text-dark-on-surface-variant truncate">XiTrum Quận 1 • IMAX 2D</p>
+            </div>
+          </a>
+
+          <a href="chon-ghe.html?movie=mua-dong-ha-noi-1946" class="xt-quick-show-card group">
+            <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="w-12 h-[68px] rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-title-md font-bold text-light-on-primary tabular-nums">19:00</span>
+                <span class="font-mono text-label-sm text-accent tabular-nums">85.000đ</span>
+              </div>
+              <p class="font-title text-label-lg text-light-on-primary truncate mt-0.5">Mùa Đông Hà Nội 1946</p>
+              <p class="font-body text-label-sm text-dark-on-surface-variant truncate">XiTrum Quận 1 • 2D Phụ đề</p>
+            </div>
+          </a>
+
+          <a href="chon-ghe.html?movie=khu-vuon-den-long" class="xt-quick-show-card group">
+            <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="w-12 h-[68px] rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-title-md font-bold text-light-on-primary tabular-nums">19:15</span>
+                <span class="font-mono text-label-sm text-accent tabular-nums">75.000đ</span>
+              </div>
+              <p class="font-title text-label-lg text-light-on-primary truncate mt-0.5">Khu Vườn Đèn Lồng</p>
+              <p class="font-body text-label-sm text-dark-on-surface-variant truncate">XiTrum Quận 7 • 2D Lồng tiếng</p>
+            </div>
+          </a>
+
+          <a href="chon-ghe.html?movie=mat-ma-dem-mua" class="xt-quick-show-card group">
+            <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="w-12 h-[68px] rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-title-md font-bold text-light-on-primary tabular-nums">20:10</span>
+                <span class="font-mono text-label-sm text-accent tabular-nums">95.000đ</span>
+              </div>
+              <p class="font-title text-label-lg text-light-on-primary truncate mt-0.5">Mật Mã Đêm Mưa</p>
+              <p class="font-body text-label-sm text-dark-on-surface-variant truncate">XiTrum Quận 1 • 2D Phụ đề</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
 
       <!-- Spacious Movie-Ticket Showtimes by Cinema Branch -->
       <section id="lich-chieu" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div class="flex flex-col gap-1">
-            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
-              Suất chiếu hôm nay tại rạp
+            <h2 class="xt-section-accent font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+              Suất chiếu sắp mở bán tại rạp
             </h2>
             <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
-              Chọn khung giờ để đặt vé trực tiếp trên cuống vé
+              Chọn khung giờ để đặt vé trực tiếp theo đúng suất chiếu trong hệ thống
             </p>
           </div>
+          <div id="home-cinema-filters" class="flex flex-wrap items-center gap-gutter-xs"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+        <div id="showtimes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
           <!-- Ticket 1 -->
           <article class="flex flex-col sm:flex-row rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
             <div class="flex-1 p-gutter-lg flex flex-col justify-between gap-gutter-md min-w-0">
@@ -234,13 +501,13 @@
               </div>
 
               <div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Biên Niên Sử Hành Tinh Cát" data-time="15:00" data-format="IMAX 2D" data-price="145.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Biên Niên Sử Hành Tinh Cát" data-time="15:00" data-format="IMAX 2D" data-price="145.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">15:00</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Biên Niên Sử Hành Tinh Cát" data-time="18:30" data-format="IMAX 2D" data-price="165.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Biên Niên Sử Hành Tinh Cát" data-time="18:30" data-format="IMAX 2D" data-price="165.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">18:30</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Biên Niên Sử Hành Tinh Cát" data-time="21:30" data-format="IMAX 2D" data-price="165.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Biên Niên Sử Hành Tinh Cát" data-time="21:30" data-format="IMAX 2D" data-price="165.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">21:30</span>
                 </button>
               </div>
@@ -284,13 +551,13 @@
               </div>
 
               <div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mùa Đông Hà Nội 1946" data-time="14:15" data-format="2D Phụ đề" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mùa Đông Hà Nội 1946" data-time="14:15" data-format="2D Phụ đề" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">14:15</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mùa Đông Hà Nội 1946" data-time="16:40" data-format="2D Phụ đề" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mùa Đông Hà Nội 1946" data-time="16:40" data-format="2D Phụ đề" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">16:40</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mùa Đông Hà Nội 1946" data-time="19:30" data-format="2D Phụ đề" data-price="95.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mùa Đông Hà Nội 1946" data-time="19:30" data-format="2D Phụ đề" data-price="95.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">19:30</span>
                 </button>
               </div>
@@ -334,13 +601,13 @@
               </div>
 
               <div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mật Mã Đêm Mưa" data-time="16:00" data-format="2D Phụ đề" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mật Mã Đêm Mưa" data-time="16:00" data-format="2D Phụ đề" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">16:00</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mật Mã Đêm Mưa" data-time="19:00" data-format="2D Phụ đề" data-price="95.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mật Mã Đêm Mưa" data-time="19:00" data-format="2D Phụ đề" data-price="95.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">19:00</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mật Mã Đêm Mưa" data-time="22:10" data-format="2D Phụ đề" data-price="95.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Mật Mã Đêm Mưa" data-time="22:10" data-format="2D Phụ đề" data-price="95.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">22:10</span>
                 </button>
               </div>
@@ -384,13 +651,13 @@
               </div>
 
               <div class="pt-gutter-sm border-t border-dashed border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Khu Vườn Đèn Lồng" data-time="13:30" data-format="2D Lồng tiếng" data-price="75.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Khu Vườn Đèn Lồng" data-time="13:30" data-format="2D Lồng tiếng" data-price="75.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">13:30</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Khu Vườn Đèn Lồng" data-time="16:00" data-format="2D Lồng tiếng" data-price="75.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Khu Vườn Đèn Lồng" data-time="16:00" data-format="2D Lồng tiếng" data-price="75.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">16:00</span>
                 </button>
-                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Khu Vườn Đèn Lồng" data-time="18:15" data-format="2D Lồng tiếng" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change">
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-movie="Khu Vườn Đèn Lồng" data-time="18:15" data-format="2D Lồng tiếng" data-price="85.000đ" type="button" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change">
                   <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">18:15</span>
                 </button>
               </div>
@@ -419,11 +686,11 @@
         </div>
       </section>
 
-      <!-- 4-Column Poster-First Movie Grid -->
+      <!-- 4-Column Poster-First Movie Grid (Galaxy Hover Overlay + Clean Badges) -->
       <section id="phim" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-lg">
         <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant">
-          <div class="flex items-center gap-gutter-lg">
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface pb-gutter-sm" data-design-text-token="headline-lg">
+          <div class="flex flex-wrap items-center gap-gutter-lg">
+            <h2 class="xt-section-accent font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface pb-gutter-sm" data-design-text-token="headline-lg">
               Phim tại rạp
             </h2>
             <div role="tablist" aria-label="Trạng thái phim" class="flex items-center gap-gutter-lg">
@@ -445,29 +712,41 @@
         <!-- Panel 1: 4-column Poster Grid -->
         <div role="tabpanel" id="panel-now-showing" aria-labelledby="tab-now-showing" tabindex="0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           <!-- Poster Card 1 -->
-          <article class="group h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary transition duration-state-change ease-state-change flex flex-col">
+          <article class="xt-poster-card group h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg hover:border-light-outline transition duration-state-change ease-state-change flex flex-col">
             <div class="relative aspect-[2/3] overflow-hidden bg-dark-surface-container-lowest">
-              <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-dark-surface-container-lowest to-transparent"></div>
-              <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs">
-                <span class="px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">T16</span>
-                <span class="px-gutter-sm py-0.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">IMAX</span>
+              <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Biên Niên Sử Hành Tinh Cát" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/40 to-transparent pointer-events-none"></div>
+              <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs z-10">
+                <span class="px-gutter-sm py-0.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm shadow-sm" data-design-text-token="label-sm">IMAX</span>
               </div>
-              <div class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                9.2
+              <div class="absolute bottom-gutter-sm right-gutter-sm z-10 flex flex-col items-end gap-1.5">
+                <div class="px-2 py-0.5 rounded bg-dark-surface-container-lowest/90 text-accent font-mono text-label-sm font-bold flex items-center gap-1 tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  9.2
+                </div>
+                <span class="xt-age-badge xt-age-badge--t16">T16</span>
+              </div>
+              <div class="xt-poster-overlay">
+                <a href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" data-movie-buy="bien-nien-su-hanh-tinh-cat" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg shadow-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span>Mua vé</span>
+                </a>
+                <a href="chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-white/75 bg-white/10 text-light-on-primary hover:bg-white/20 font-label text-label-lg">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span>Trailer</span>
+                </a>
               </div>
             </div>
             <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
               <div>
-                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">Biên Niên Sử Hành Tinh Cát</h3>
+                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg"><a href="chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat" class="hover:opacity-75 transition-opacity">Biên Niên Sử Hành Tinh Cát</a></h3>
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Viễn tưởng • 154 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <a href="chon-ghe.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" data-movie-buy="bien-nien-su-hanh-tinh-cat" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg transition duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
                 </a>
-                <a href="chi-tiet-phim.html" aria-label="Xem trailer" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+                <a href="chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat" aria-label="Xem chi tiết Biên Niên Sử Hành Tinh Cát" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </a>
               </div>
@@ -475,28 +754,38 @@
           </article>
 
           <!-- Poster Card 2 -->
-          <article class="group h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary transition duration-state-change ease-state-change flex flex-col">
+          <article class="xt-poster-card group h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg hover:border-light-outline transition duration-state-change ease-state-change flex flex-col">
             <div class="relative aspect-[2/3] overflow-hidden bg-dark-surface-container-lowest">
-              <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-dark-surface-container-lowest to-transparent"></div>
-              <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs">
-                <span class="px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">T13</span>
+              <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Mùa Đông Hà Nội 1946" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/40 to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-gutter-sm right-gutter-sm z-10 flex flex-col items-end gap-1.5">
+                <div class="px-2 py-0.5 rounded bg-dark-surface-container-lowest/90 text-accent font-mono text-label-sm font-bold flex items-center gap-1 tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  8.9
+                </div>
+                <span class="xt-age-badge xt-age-badge--t13">T13</span>
               </div>
-              <div class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                8.9
+              <div class="xt-poster-overlay">
+                <a href="chon-ghe.html?movie=mua-dong-ha-noi-1946" data-movie-buy="mua-dong-ha-noi-1946" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg shadow-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span>Mua vé</span>
+                </a>
+                <a href="chi-tiet-phim.html?movie=mua-dong-ha-noi-1946" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-white/75 bg-white/10 text-light-on-primary hover:bg-white/20 font-label text-label-lg">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span>Trailer</span>
+                </a>
               </div>
             </div>
             <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
               <div>
-                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">Mùa Đông Hà Nội 1946</h3>
+                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg"><a href="chi-tiet-phim.html?movie=mua-dong-ha-noi-1946" class="hover:opacity-75 transition-opacity">Mùa Đông Hà Nội 1946</a></h3>
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lịch sử, Tâm lý • 108 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <a href="chon-ghe.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html?movie=mua-dong-ha-noi-1946" data-movie-buy="mua-dong-ha-noi-1946" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg transition duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
                 </a>
-                <a href="chi-tiet-phim.html" aria-label="Xem trailer" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+                <a href="chi-tiet-phim.html?movie=mua-dong-ha-noi-1946" aria-label="Xem chi tiết Mùa Đông Hà Nội 1946" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </a>
               </div>
@@ -504,28 +793,38 @@
           </article>
 
           <!-- Poster Card 3 -->
-          <article class="group h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary transition duration-state-change ease-state-change flex flex-col">
+          <article class="xt-poster-card group h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg hover:border-light-outline transition duration-state-change ease-state-change flex flex-col">
             <div class="relative aspect-[2/3] overflow-hidden bg-dark-surface-container-lowest">
-              <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-dark-surface-container-lowest to-transparent"></div>
-              <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs">
-                <span class="px-gutter-sm py-0.5 rounded bg-light-error text-light-on-error font-label text-label-sm" data-design-text-token="label-sm">T18</span>
+              <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Mật Mã Đêm Mưa" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/40 to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-gutter-sm right-gutter-sm z-10 flex flex-col items-end gap-1.5">
+                <div class="px-2 py-0.5 rounded bg-dark-surface-container-lowest/90 text-accent font-mono text-label-sm font-bold flex items-center gap-1 tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  8.5
+                </div>
+                <span class="xt-age-badge xt-age-badge--t18">T18</span>
               </div>
-              <div class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                8.5
+              <div class="xt-poster-overlay">
+                <a href="chon-ghe.html?movie=mat-ma-dem-mua" data-movie-buy="mat-ma-dem-mua" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg shadow-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span>Mua vé</span>
+                </a>
+                <a href="chi-tiet-phim.html?movie=mat-ma-dem-mua" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-white/75 bg-white/10 text-light-on-primary hover:bg-white/20 font-label text-label-lg">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span>Trailer</span>
+                </a>
               </div>
             </div>
             <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
               <div>
-                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">Mật Mã Đêm Mưa</h3>
+                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg"><a href="chi-tiet-phim.html?movie=mat-ma-dem-mua" class="hover:opacity-75 transition-opacity">Mật Mã Đêm Mưa</a></h3>
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Hình sự, Giật gân • 118 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <a href="chon-ghe.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html?movie=mat-ma-dem-mua" data-movie-buy="mat-ma-dem-mua" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg transition duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
                 </a>
-                <a href="chi-tiet-phim.html" aria-label="Xem trailer" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+                <a href="chi-tiet-phim.html?movie=mat-ma-dem-mua" aria-label="Xem chi tiết Mật Mã Đêm Mưa" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </a>
               </div>
@@ -533,28 +832,38 @@
           </article>
 
           <!-- Poster Card 4 -->
-          <article class="group h-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-light-primary transition duration-state-change ease-state-change flex flex-col">
+          <article class="xt-poster-card group h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg hover:border-light-outline transition duration-state-change ease-state-change flex flex-col">
             <div class="relative aspect-[2/3] overflow-hidden bg-dark-surface-container-lowest">
-              <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-dark-surface-container-lowest to-transparent"></div>
-              <div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs">
-                <span class="px-gutter-sm py-0.5 rounded bg-success text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">P</span>
+              <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Khu Vườn Đèn Lồng" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/40 to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-gutter-sm right-gutter-sm z-10 flex flex-col items-end gap-1.5">
+                <div class="px-2 py-0.5 rounded bg-dark-surface-container-lowest/90 text-accent font-mono text-label-sm font-bold flex items-center gap-1 tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  9.0
+                </div>
+                <span class="xt-age-badge xt-age-badge--p">P</span>
               </div>
-              <div class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest text-accent font-label text-label-sm flex items-center gap-1" data-design-text-token="label-sm">
-                <span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
-                9.0
+              <div class="xt-poster-overlay">
+                <a href="chon-ghe.html?movie=khu-vuon-den-long" data-movie-buy="khu-vuon-den-long" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg shadow-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span>Mua vé</span>
+                </a>
+                <a href="chi-tiet-phim.html?movie=khu-vuon-den-long" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-white/75 bg-white/10 text-light-on-primary hover:bg-white/20 font-label text-label-lg">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+                  <span>Trailer</span>
+                </a>
               </div>
             </div>
             <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
               <div>
-                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">Khu Vườn Đèn Lồng</h3>
+                <h3 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg"><a href="chi-tiet-phim.html?movie=khu-vuon-den-long" class="hover:opacity-75 transition-opacity">Khu Vườn Đèn Lồng</a></h3>
                 <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Hoạt hình, Gia đình • 96 phút</p>
               </div>
               <div class="flex items-center gap-gutter-xs">
-                <a href="chon-ghe.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <a href="chon-ghe.html?movie=khu-vuon-den-long" data-movie-buy="khu-vuon-den-long" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg transition duration-state-change">
                   <span data-design-text-token="label-lg">Mua vé</span>
                 </a>
-                <a href="chi-tiet-phim.html" aria-label="Xem trailer" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+                <a href="chi-tiet-phim.html?movie=khu-vuon-den-long" aria-label="Xem chi tiết Khu Vườn Đèn Lồng" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
                 </a>
               </div>
@@ -564,20 +873,20 @@
 
         <!-- Panel 2: Sắp chiếu -->
         <div role="tabpanel" id="panel-coming-soon" aria-labelledby="tab-coming-soon" tabindex="0" hidden class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">
+          <article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm flex flex-col">
             <div class="relative aspect-[2/3] bg-dark-surface-container-lowest">
               <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Ánh Trăng Phương Nam" class="w-full h-full object-cover">
-              <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">12/12</span>
+              <span class="absolute bottom-gutter-sm left-gutter-sm px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm font-bold shadow" data-design-text-token="label-sm">31/12</span>
             </div>
             <div class="p-gutter-md">
               <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Ánh Trăng Phương Nam</h3>
               <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Tâm lý, Âm nhạc • 115 phút</p>
             </div>
           </article>
-          <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">
+          <article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm flex flex-col">
             <div class="relative aspect-[2/3] bg-dark-surface-container-lowest">
               <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Chuyến Tàu Mùa Xuân" class="w-full h-full object-cover">
-              <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">19/12</span>
+              <span class="absolute bottom-gutter-sm left-gutter-sm px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm font-bold shadow" data-design-text-token="label-sm">01/01</span>
             </div>
             <div class="p-gutter-md">
               <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Chuyến Tàu Mùa Xuân</h3>
@@ -586,7 +895,155 @@
           </article>
         </div>
       </section>
+
+      <!-- Galaxy-Style Promotions & Cinema Experience Section -->
+      <section id="uu-dai" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <h2 class="xt-section-accent font-headline text-headline-md md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Ưu đãi &amp; Trải nghiệm rạp
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Combo bắp nước giá tốt khi đặt online cùng hệ thống phòng chiếu IMAX Laser chuẩn điện ảnh
+            </p>
+          </div>
+          <a href="combo.html" class="min-h-[44px] inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">
+            <span>Xem tất cả combo</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <a href="combo.html" class="lg:col-span-6 group relative rounded-xl overflow-hidden border border-light-outline-variant bg-dark-surface-container-lowest min-h-[260px] flex items-end shadow-sm hover:shadow-lg transition-shadow">
+            <img src="../assets/images/cinema-imax-laser.png" alt="Phòng chiếu IMAX Laser XiTrum Cinemas" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/45 to-transparent"></div>
+            <div class="relative z-10 p-gutter-lg flex flex-col gap-2">
+              <span class="self-start px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">IMAX Laser • Dolby Atmos</span>
+              <h3 class="font-headline text-headline-md text-light-on-primary">Trải nghiệm màn ảnh siêu lớn — Giảm 40.000đ mã XITRUM40</h3>
+              <p class="font-body text-body-md text-dark-on-surface">Đặt kèm Combo Couple trực tuyến để nhận bắp nóng giòn ngay tại quầy ưu tiên.</p>
+            </div>
+          </a>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <a href="combo.html" class="group rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline hover:shadow-md shadow-sm flex flex-col transition">
+              <div class="aspect-[16/10] overflow-hidden bg-dark-surface-container-lowest">
+                <img src="../assets/images/combo-couple.png" alt="Combo Couple Đôi Lứa" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1">
+                <span class="font-mono text-label-sm font-bold text-light-primary">129.000đ • Tiết kiệm 40k</span>
+                <h3 class="font-headline text-title-md text-light-on-surface group-hover:opacity-75 transition-opacity">Combo Couple Đôi Lứa</h3>
+              </div>
+            </a>
+
+            <a href="combo.html" class="group rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline hover:shadow-md shadow-sm flex flex-col transition">
+              <div class="aspect-[16/10] overflow-hidden bg-dark-surface-container-lowest">
+                <img src="../assets/images/combo-solo.png" alt="Combo Solo Siêu Tiết Kiệm" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1">
+                <span class="font-mono text-label-sm font-bold text-light-primary">79.000đ • Bán chạy</span>
+                <h3 class="font-headline text-title-md text-light-on-surface group-hover:opacity-75 transition-opacity">Combo Solo Bắp Nước</h3>
+              </div>
+            </a>
+
+            <a href="combo.html" class="group rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline hover:shadow-md shadow-sm flex flex-col transition">
+              <div class="aspect-[16/10] overflow-hidden bg-dark-surface-container-lowest">
+                <img src="../assets/images/snack-bap-caramel.png" alt="Bắp Rang Caramel" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1">
+                <span class="font-mono text-label-sm font-bold text-light-primary">Nổ mới mỗi 15 phút</span>
+                <h3 class="font-headline text-title-md text-light-on-surface group-hover:opacity-75 transition-opacity">Bắp Caramel Thượng Hạng</h3>
+              </div>
+            </a>
+
+            <a href="combo.html" class="group rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline hover:shadow-md shadow-sm flex flex-col transition">
+              <div class="aspect-[16/10] overflow-hidden bg-dark-surface-container-lowest">
+                <img src="../assets/images/drink-tra-dao-cam-sa.png" alt="Trà Đào Cam Sả" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1">
+                <span class="font-mono text-label-sm font-bold text-light-primary">Món mới mùa đông</span>
+                <h3 class="font-headline text-title-md text-light-on-surface group-hover:opacity-75 transition-opacity">Trà Đào Cam Sả Thanh Mát</h3>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- Moveek-Style Full-Bleed Dark Band: Top Phim Tuần Này (Giant Outlined Numbers) -->
+    <section id="top-tuan-nay" class="bg-dark-surface-container-lowest text-dark-on-surface border-t border-dark-outline-variant pt-gutter-xl pb-24 sm:py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm uppercase tracking-[0.18em] text-dark-primary">Bảng xếp hạng doanh thu</span>
+            <h2 class="xt-section-accent xt-section-accent--amber font-headline text-headline-md md:text-headline-lg text-light-on-primary" data-design-text-token="headline-lg">
+              Top Phim Tuần Này
+            </h2>
+          </div>
+          <a href="#phim" class="min-h-[44px] inline-flex items-center gap-1 font-label text-label-sm text-dark-primary hover:brightness-125 transition">
+            <span>Xem toàn bộ phim đang chiếu</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <a href="chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat" class="xt-rank-card group">
+            <span class="xt-rank-num" aria-hidden="true">1</span>
+            <div class="w-full flex flex-col gap-2">
+              <div class="relative aspect-[2/3] rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                <img src="../assets/images/poster-hanh-tinh-cat.png" alt="Hạng 1: Biên Niên Sử Hành Tinh Cát" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-dark-surface-container-lowest/85 text-accent font-mono text-label-sm font-bold">★ 9.2</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-primary group-hover:opacity-85 truncate transition-opacity">Biên Niên Sử Hành Tinh Cát</h3>
+                <p class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">12.4k vé tuần này</p>
+              </div>
+            </div>
+          </a>
+
+          <a href="chi-tiet-phim.html?movie=mua-dong-ha-noi-1946" class="xt-rank-card group">
+            <span class="xt-rank-num" aria-hidden="true">2</span>
+            <div class="w-full flex flex-col gap-2">
+              <div class="relative aspect-[2/3] rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                <img src="../assets/images/poster-mua-dong-ha-noi-1946.png" alt="Hạng 2: Mùa Đông Hà Nội 1946" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-dark-surface-container-lowest/85 text-accent font-mono text-label-sm font-bold">★ 8.9</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-primary group-hover:opacity-85 truncate transition-opacity">Mùa Đông Hà Nội 1946</h3>
+                <p class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">9.8k vé tuần này</p>
+              </div>
+            </div>
+          </a>
+
+          <a href="chi-tiet-phim.html?movie=khu-vuon-den-long" class="xt-rank-card group">
+            <span class="xt-rank-num" aria-hidden="true">3</span>
+            <div class="w-full flex flex-col gap-2">
+              <div class="relative aspect-[2/3] rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                <img src="../assets/images/poster-khu-vuon-den-long.png" alt="Hạng 3: Khu Vườn Đèn Lồng" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-dark-surface-container-lowest/85 text-accent font-mono text-label-sm font-bold">★ 9.0</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-primary group-hover:opacity-85 truncate transition-opacity">Khu Vườn Đèn Lồng</h3>
+                <p class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">8.1k vé tuần này</p>
+              </div>
+            </div>
+          </a>
+
+          <a href="chi-tiet-phim.html?movie=mat-ma-dem-mua" class="xt-rank-card group">
+            <span class="xt-rank-num" aria-hidden="true">4</span>
+            <div class="w-full flex flex-col gap-2">
+              <div class="relative aspect-[2/3] rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                <img src="../assets/images/poster-mat-ma-dem-mua.png" alt="Hạng 4: Mật Mã Đêm Mưa" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-dark-surface-container-lowest/85 text-accent font-mono text-label-sm font-bold">★ 8.5</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-primary group-hover:opacity-85 truncate transition-opacity">Mật Mã Đêm Mưa</h3>
+                <p class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">6.5k vé tuần này</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
 
     <!-- Interactive Selection Dock -->
     <div id="selection-dock" class="hidden sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant shadow-lg">
@@ -598,17 +1055,190 @@
             <span id="dock-meta" class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">XiTrum Quận 1 • 18:30 • IMAX 2D • 165.000đ/vé</span>
           </div>
         </div>
-        <a href="chon-ghe.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+        <a id="dock-cta" href="chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:brightness-90 transition duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_seat</span>
           <span class="font-label text-label-lg" data-design-text-token="label-lg">Tiếp tục chọn ghế</span>
         </a>
       </div>
     </div>
 
-    <!-- Footer -->
-    <footer id="cum-rap" class="bg-light-surface-container-low border-t border-light-outline-variant">
+    <!-- Big Combo & Popcorn Promo Popup Modal (3 slides) -->
+    <div id="promo-popup" class="xt-promo-modal" role="dialog" aria-modal="true" aria-labelledby="promo-popup-title" aria-hidden="true">
+      <div class="xt-promo-dialog">
+        <button type="button" id="promo-popup-close" aria-label="Đóng quảng cáo" class="absolute top-3 right-3 z-30 w-10 h-10 rounded-full inline-flex items-center justify-center bg-dark-surface-container-lowest/85 border border-white/25 text-light-on-primary hover:bg-white/20 hover:border-white/50 transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+
+        <div class="xt-promo-slides">
+          <!-- Promo Slide 1: Combo Couple -->
+          <div class="xt-promo-slide is-active relative min-h-[380px] sm:min-h-[430px] items-end" data-promo-slide="0">
+            <img src="../assets/images/combo-couple.png" alt="Combo Couple Đôi Lứa XiTrum Cinemas" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/55 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/25 to-transparent"></div>
+            <div class="relative z-10 p-6 sm:p-8 flex flex-col gap-3 max-w-xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-accent text-light-on-surface font-label text-label-sm font-bold uppercase tracking-wider">Ưu đãi Hot • Mã XITRUM40</span>
+                <span class="px-2.5 py-1 rounded-full bg-light-primary/90 text-light-on-primary font-mono text-label-sm">Giảm 40.000đ</span>
+              </div>
+              <h2 id="promo-popup-title" class="font-display text-headline-lg sm:text-display-lg-mobile text-light-on-primary leading-tight">
+                Combo Couple Đôi Lứa — Chỉ 129.000đ
+              </h2>
+              <p class="font-body text-body-md sm:text-body-lg text-dark-on-surface">
+                2 Bắp Caramel/Phô mai cỡ lớn + 2 Nước ngọt mát lạnh. Đặt kèm vé online để nhận ngay không cần xếp hàng!
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="combo.html" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-accent text-light-on-surface hover:brightness-90 font-label text-label-lg font-bold transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">fastfood</span>
+                  Đặt Combo ngay
+                </a>
+                <a href="chon-ghe.html" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md border border-white/30 bg-dark-surface-container-lowest/75 text-light-on-primary hover:bg-dark-surface-container-high font-label text-label-lg transition-colors">
+                  Mua vé + Combo
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Promo Slide 2: Combo Solo -->
+          <div class="xt-promo-slide relative min-h-[380px] sm:min-h-[430px] items-end" data-promo-slide="1" aria-hidden="true">
+            <img src="../assets/images/combo-solo.png" alt="Combo Solo Siêu Tiết Kiệm" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/55 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/25 to-transparent"></div>
+            <div class="relative z-10 p-6 sm:p-8 flex flex-col gap-3 max-w-xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-gradient-to-r from-light-primary to-light-secondary text-light-on-primary font-label text-label-sm font-bold uppercase tracking-wider">Bán chạy nhất tuần</span>
+                <span class="px-2.5 py-1 rounded-full bg-accent text-light-on-surface font-mono text-label-sm font-bold">Tiết kiệm 25%</span>
+              </div>
+              <h2 class="font-display text-headline-lg sm:text-display-lg-mobile text-light-on-primary leading-tight">
+                Combo Solo Bắp Nước — Chỉ 79.000đ
+              </h2>
+              <p class="font-body text-body-md sm:text-body-lg text-dark-on-surface">
+                1 Bắp giòn rụm + 1 Nước tự chọn (Pepsi, 7Up hoặc Trà đào cam sả). Nâng cấp vị Caramel miễn phí cho thành viên!
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="combo.html" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-accent text-light-on-surface hover:brightness-90 font-label text-label-lg font-bold transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_drink</span>
+                  Chọn Combo Solo
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Promo Slide 3: Bắp Caramel & Trà Đào -->
+          <div class="xt-promo-slide relative min-h-[380px] sm:min-h-[430px] items-end" data-promo-slide="2" aria-hidden="true">
+            <img src="../assets/images/snack-bap-caramel.png" alt="Bắp Rang Caramel & Trà Đào Cam Sả" class="absolute inset-0 w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-[#0B0E14]/55 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0B0E14]/85 via-[#0B0E14]/25 to-transparent"></div>
+            <div class="relative z-10 p-6 sm:p-8 flex flex-col gap-3 max-w-xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-success text-light-on-primary font-label text-label-sm font-bold uppercase tracking-wider">Mới tại quầy Bắp Nước</span>
+                <span class="px-2.5 py-1 rounded-full bg-dark-surface-container-lowest/90 text-accent font-mono text-label-sm">Nóng giòn chuẩn IMAX</span>
+              </div>
+              <h2 class="font-display text-headline-lg sm:text-display-lg-mobile text-light-on-primary leading-tight">
+                Bắp Caramel Thượng Hạng &amp; Trà Đào Cam Sả
+              </h2>
+              <p class="font-body text-body-md sm:text-body-lg text-dark-on-surface">
+                Nổ mới mỗi 15 phút, phủ caramel béo thơm kết hợp trà đào cam sả thanh mát — đặt trước để lấy ngay khi vào rạp.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="combo.html" tabindex="-1" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-accent text-light-on-surface hover:brightness-90 font-label text-label-lg font-bold transition">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">restaurant</span>
+                  Xem thực đơn Bắp Nước
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Prev / Next Arrows (top-left, clear of all text) -->
+          <div class="absolute top-3 left-3 z-20 flex items-center gap-2">
+            <button type="button" id="promo-prev" aria-label="Ưu đãi trước" class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-dark-surface-container-lowest/80 border border-white/25 text-light-on-primary hover:bg-white/20 hover:border-white/50 transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" id="promo-next" aria-label="Ưu đãi tiếp theo" class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-dark-surface-container-lowest/80 border border-white/25 text-light-on-primary hover:bg-white/20 hover:border-white/50 transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Thumbnail Switcher + Dismiss Option -->
+        <div class="bg-[#0B0E14] border-t border-white/10 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" class="xt-promo-thumb is-active w-14 h-10 rounded overflow-hidden shrink-0" data-promo-dot="0" aria-label="Xem Combo Couple">
+              <img src="../assets/images/combo-couple.png" alt="" class="w-full h-full object-cover">
+            </button>
+            <button type="button" class="xt-promo-thumb w-14 h-10 rounded overflow-hidden shrink-0" data-promo-dot="1" aria-label="Xem Combo Solo">
+              <img src="../assets/images/combo-solo.png" alt="" class="w-full h-full object-cover">
+            </button>
+            <button type="button" class="xt-promo-thumb w-14 h-10 rounded overflow-hidden shrink-0" data-promo-dot="2" aria-label="Xem Bắp Caramel">
+              <img src="../assets/images/snack-bap-caramel.png" alt="" class="w-full h-full object-cover">
+            </button>
+            <span id="promo-counter" class="font-mono text-label-sm text-dark-on-surface-variant pl-1 tabular-nums">1/3</span>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-label-sm text-dark-on-surface-variant cursor-pointer select-none">
+            <input type="checkbox" id="promo-dont-show" class="rounded border-dark-outline bg-dark-surface-container-low text-light-primary focus:ring-light-primary">
+            <span>Không hiện lại trong phiên này</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parody Floating Side Banners (Fun Fake 88 Meme) -->
+    <aside class="xt-fun-ad xt-fun-ad--left" data-fun-ad="left" aria-label="Banner chế vui XITRUM 88">
+      <span class="xt-fun-ad-badge">HOT 88</span>
+      <button type="button" class="xt-fun-ad-close" data-fun-ad-close aria-label="Đóng banner bên trái">×</button>
+      <button type="button" class="xt-fun-ad-btn" data-fun-ad-click="🍿 Cú lừa rồi bạn ơi! XITRUM 88 chỉ là banner chế vui — vào rạp mua bắp caramel thật nhé!">
+        <img src="../assets/images/ad-fun-88-left.svg" alt="Banner chế vui XITRUM 88 - Nhà cái bắp rang">
+      </button>
+    </aside>
+
+    <aside class="xt-fun-ad xt-fun-ad--right" data-fun-ad="right" aria-label="Banner chế vui BAPNUOC 88">
+      <span class="xt-fun-ad-badge">VIP 88</span>
+      <button type="button" class="xt-fun-ad-close" data-fun-ad-close aria-label="Đóng banner bên phải">×</button>
+      <button type="button" class="xt-fun-ad-btn" data-fun-ad-click="🥤 Haha! BAPNUOC 88 là banner fake 100% — chọn suất chiếu bên dưới để đặt vé thật nha!">
+        <img src="../assets/images/ad-fun-88-right.svg" alt="Banner chế vui BAPNUOC 88 - Soi kèo suất chiếu">
+      </button>
+    </aside>
+
+    <!-- Footer (with Moveek-inspired Waving Noel Snowman Mascot) -->
+    <footer id="cum-rap" class="xt-noel-footer bg-light-surface-container-low border-t border-light-outline-variant">
+      <div class="xt-noel-mascot" aria-hidden="true">
+        <svg viewBox="0 0 88 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Snowman lower body peeking above footer -->
+          <ellipse cx="44" cy="76" rx="28" ry="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+          <!-- Waving right arm holding tiny golden ticket -->
+          <g class="xt-noel-mascot-arm">
+            <path d="M62 56 L77 41" stroke="#78350F" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M72 46 L76 37" stroke="#78350F" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="72" y="30" width="13" height="9" rx="2" transform="rotate(-14 72 30)" fill="#FACC15" stroke="#B45309" stroke-width="1.2"/>
+          </g>
+          <!-- Left twig arm -->
+          <path d="M25 58 L12 49" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+          <!-- Cobalt scarf -->
+          <path d="M26 51 C34 57 54 57 62 51 C63 55 61 59 55 61 C47 63 36 63 29 59 C25 57 24 54 26 51 Z" fill="#004AC6"/>
+          <path d="M50 56 L55 71 L62 69 L57 55 Z" fill="#2563EB"/>
+          <!-- Head -->
+          <circle cx="44" cy="38" r="16" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+          <!-- Rosy cheeks & eyes & carrot nose -->
+          <circle cx="38" cy="36" r="2.1" fill="#181C21"/>
+          <circle cx="50" cy="36" r="2.1" fill="#181C21"/>
+          <circle cx="34.5" cy="40.5" r="2.6" fill="#FCA5A5" opacity="0.7"/>
+          <circle cx="53.5" cy="40.5" r="2.6" fill="#FCA5A5" opacity="0.7"/>
+          <path d="M44 38 L52 40.5 L44 42.5 Z" fill="#F97316"/>
+          <path d="M39 45 C42 48 46 48 49 45" stroke="#181C21" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Santa Hat -->
+          <path d="M29 27 C31 12 48 7 61 15 C64 17 67 21 66 25 C59 22 54 21 48 23 C41 25 35 26 29 27 Z" fill="#DC2626"/>
+          <rect x="27" y="23" width="34" height="6.5" rx="3.2" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+          <circle cx="67" cy="24" r="4.2" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+          <!-- Coat buttons -->
+          <circle cx="44" cy="67" r="2.2" fill="#181C21"/>
+          <circle cx="44" cy="74" r="2.2" fill="#181C21"/>
+        </svg>
+      </div>
       <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-light-on-surface-variant">
-        <span class="font-body text-body-md" data-design-text-token="body-md">© 2026 XiTrum Cinemas. Hệ thống rạp chiếu phim Việt Nam.</span>
+        <span class="font-body text-body-md flex items-center gap-2" data-design-text-token="body-md">
+          <span class="xt-noel-badge" aria-hidden="true">❄️</span>
+          <span>© 2026 XiTrum Cinemas. Hệ thống rạp chiếu phim Việt Nam.</span>
+        </span>
         <div class="flex items-center gap-gutter-lg">
           <a href="khieu-nai.html" class="inline-flex items-center min-h-[44px] px-1 font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Hỗ trợ đặt vé</a>
           <a href="khieu-nai.html" class="inline-flex items-center min-h-[44px] px-1 font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Điều khoản</a>
@@ -621,6 +1251,222 @@
 
   <script>
     (function () {
+      // Hero Spotlight Slideshow (synced with Top Phim Tuần Này)
+      const carousel = document.getElementById('hero-carousel');
+      if (carousel) {
+        const slides = Array.from(carousel.querySelectorAll('[data-hero-slide]'));
+        const ambients = Array.from(document.querySelectorAll('[data-hero-ambient]'));
+        const dots = Array.from(carousel.querySelectorAll('[data-hero-dot]'));
+        const topLinks = Array.from(document.querySelectorAll('[data-hero-sync]'));
+        const shadowColors = [
+          'rgba(217, 119, 6, 0.42)',
+          'rgba(52, 98, 176, 0.45)',
+          'rgba(32, 126, 140, 0.45)',
+          'rgba(190, 34, 78, 0.42)'
+        ];
+        const prevBtn = document.getElementById('hero-prev');
+        const nextBtn = document.getElementById('hero-next');
+        const counterEl = document.getElementById('hero-counter');
+        const DURATION = 5500;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let current = 0;
+        let timer = null;
+        let paused = false;
+        let touchStartX = null;
+
+        carousel.style.setProperty('--xt-slide-duration', DURATION + 'ms');
+
+        function goTo(index, resetTimer) {
+          const next = (index + slides.length) % slides.length;
+          current = next;
+          slides.forEach((slide, i) => {
+            const active = i === current;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+            slide.querySelectorAll('a, button').forEach((el) => {
+              el.setAttribute('tabindex', active ? '0' : '-1');
+            });
+          });
+          dots.forEach((dot, i) => {
+            const active = i === current;
+            dot.classList.remove('is-active');
+            dot.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              void dot.offsetWidth; // restart progress animation
+              dot.classList.add('is-active');
+            }
+          });
+          topLinks.forEach((link, i) => {
+            link.classList.toggle('is-active', i === current);
+          });
+          ambients.forEach((bg, i) => {
+            bg.classList.toggle('is-active', i === current);
+          });
+          carousel.style.setProperty('--xt-ambient-shadow', shadowColors[current] || 'rgba(0, 0, 0, 0.65)');
+          if (counterEl) counterEl.textContent = (current + 1) + '/' + slides.length;
+          if (resetTimer) scheduleNext();
+        }
+
+        function stopTimer() {
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+          }
+        }
+
+        function scheduleNext() {
+          stopTimer();
+          if (reducedMotion || paused || document.visibilityState === 'hidden') return;
+          timer = setTimeout(() => goTo(current + 1, true), DURATION);
+        }
+
+        function setPaused(state) {
+          paused = state;
+          carousel.classList.toggle('is-paused', paused);
+          if (paused) stopTimer();
+          else scheduleNext();
+        }
+
+        prevBtn?.addEventListener('click', () => goTo(current - 1, true));
+        nextBtn?.addEventListener('click', () => goTo(current + 1, true));
+        dots.forEach((dot) => {
+          dot.addEventListener('click', () => goTo(Number(dot.dataset.heroDot || 0), true));
+        });
+        topLinks.forEach((link) => {
+          const idx = Number(link.dataset.heroSync || 0);
+          link.addEventListener('mouseenter', () => {
+            if (idx !== current) goTo(idx, false);
+            setPaused(true);
+          });
+          link.addEventListener('mouseleave', () => setPaused(false));
+          link.addEventListener('focus', () => {
+            if (idx !== current) goTo(idx, false);
+            setPaused(true);
+          });
+          link.addEventListener('blur', () => setPaused(false));
+        });
+
+        carousel.addEventListener('mouseenter', () => setPaused(true));
+        carousel.addEventListener('mouseleave', () => setPaused(false));
+        carousel.addEventListener('focusin', () => setPaused(true));
+        carousel.addEventListener('focusout', (e) => {
+          if (!carousel.contains(e.relatedTarget)) setPaused(false);
+        });
+        carousel.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1, true); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1, true); }
+        });
+        carousel.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0]?.clientX ?? null;
+        }, { passive: true });
+        carousel.addEventListener('touchend', (e) => {
+          if (touchStartX == null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+          touchStartX = null;
+          if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1, true);
+        }, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') stopTimer();
+          else scheduleNext();
+        });
+
+        scheduleNext();
+      }
+
+      // Big Combo & Popcorn Promo Popup Modal (3 slides)
+      const promoModal = document.getElementById('promo-popup');
+      if (promoModal) {
+        const promoSlides = Array.from(promoModal.querySelectorAll('[data-promo-slide]'));
+        const promoDots = Array.from(promoModal.querySelectorAll('[data-promo-dot]'));
+        const promoClose = document.getElementById('promo-popup-close');
+        const promoPrev = document.getElementById('promo-prev');
+        const promoNext = document.getElementById('promo-next');
+        const promoCounter = document.getElementById('promo-counter');
+        const promoDontShow = document.getElementById('promo-dont-show');
+        let promoIdx = 0;
+        let promoTimer = null;
+
+        function showPromoSlide(idx) {
+          promoIdx = (idx + promoSlides.length) % promoSlides.length;
+          promoSlides.forEach((s, i) => {
+            const active = i === promoIdx;
+            s.classList.toggle('is-active', active);
+            s.setAttribute('aria-hidden', active ? 'false' : 'true');
+            s.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', active ? '0' : '-1'));
+          });
+          promoDots.forEach((d, i) => d.classList.toggle('is-active', i === promoIdx));
+          if (promoCounter) promoCounter.textContent = (promoIdx + 1) + '/' + promoSlides.length;
+        }
+
+        function startPromoTimer() {
+          clearInterval(promoTimer);
+          promoTimer = setInterval(() => showPromoSlide(promoIdx + 1), 4500);
+        }
+
+        function closePromoModal() {
+          promoModal.classList.remove('is-open');
+          promoModal.setAttribute('aria-hidden', 'true');
+          clearInterval(promoTimer);
+          if (promoDontShow?.checked) {
+            try { sessionStorage.setItem('xitrum_promo_dismissed', '1'); } catch {}
+          }
+        }
+
+        promoClose?.addEventListener('click', closePromoModal);
+        promoModal.addEventListener('click', (e) => {
+          if (e.target === promoModal) closePromoModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && promoModal.classList.contains('is-open')) closePromoModal();
+        });
+        promoPrev?.addEventListener('click', () => { showPromoSlide(promoIdx - 1); startPromoTimer(); });
+        promoNext?.addEventListener('click', () => { showPromoSlide(promoIdx + 1); startPromoTimer(); });
+        promoDots.forEach((d) => {
+          d.addEventListener('click', () => { showPromoSlide(Number(d.dataset.promoDot || 0)); startPromoTimer(); });
+        });
+        promoModal.querySelector('.xt-promo-dialog')?.addEventListener('mouseenter', () => clearInterval(promoTimer));
+        promoModal.querySelector('.xt-promo-dialog')?.addEventListener('mouseleave', () => {
+          if (promoModal.classList.contains('is-open')) startPromoTimer();
+        });
+
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('xitrum_promo_dismissed') === '1'; } catch {}
+        if (!dismissed) {
+          setTimeout(() => {
+            promoModal.classList.add('is-open');
+            promoModal.setAttribute('aria-hidden', 'false');
+            startPromoTimer();
+          }, 500);
+        }
+      }
+
+      // Fun parody side banners (close & playful toast)
+      document.querySelectorAll('[data-fun-ad-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.closest('[data-fun-ad]')?.setAttribute('hidden', '');
+        });
+      });
+      document.querySelectorAll('[data-fun-ad-click]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const msg = btn.getAttribute('data-fun-ad-click') || 'Chỉ là banner chế vui!';
+          if (window.XiTrumUI && typeof window.XiTrumUI.showToast === 'function') {
+            window.XiTrumUI.showToast(msg);
+          } else {
+            let toast = document.getElementById('fun-ad-toast');
+            if (!toast) {
+              toast = document.createElement('div');
+              toast.id = 'fun-ad-toast';
+              toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-dark-surface-container-lowest text-accent border border-accent/60 shadow-xl font-label text-label-md text-center max-w-md';
+              document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.hidden = false;
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => { toast.hidden = true; }, 3500);
+          }
+        });
+      });
+
       let selectedBranch = 'XiTrum Quận 1';
 
       document.querySelectorAll('.branch-btn').forEach((btn) => {
@@ -665,7 +1511,7 @@
       document.querySelectorAll('.showtime-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.showtime-btn').forEach((b) => {
-            b.className = 'showtime-btn px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary hover:bg-light-surface-variant transition-colors duration-state-change';
+            b.className = 'showtime-btn px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change';
           });
           btn.className = 'showtime-btn px-gutter-md py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary transition-colors duration-state-change';
           if (dock && dockMovie && dockMeta) {

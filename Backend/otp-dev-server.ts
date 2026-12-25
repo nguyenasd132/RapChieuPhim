@@ -47,7 +47,8 @@ const mime: Record<string, string> = {
   '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.md': 'text/markdown; charset=utf-8'
 };
 
 function json(res: ServerResponse, status: number, data: unknown) {
@@ -67,7 +68,7 @@ async function serveStatic(res: ServerResponse, url: URL) {
     !type ||
     /[\\:]/.test(path) ||
     path.split('/').some(p => p.startsWith('.')) ||
-    (path !== '/index.html' && path !== '/danh-muc.html' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))
+    (path !== '/index.html' && path !== '/danh-muc.html' && path !== '/xitrum_cinemas_design_system.md' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))
   ) {
     return json(res, 404, { ok: false, message: 'Không tìm thấy trang.' });
   }
@@ -92,6 +93,13 @@ createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/tv2/')) {
       const route = (req.method || 'GET') + ' ' + url.pathname.slice('/api/tv2'.length);
       if (await otpRoutes.handle(req, res, route)) return;
+      if (route === 'POST /auth/register') {
+        const body = await readJsonBody(req);
+        return json(res, 201, { ok: true, devMode: true, user: { name: String(body.name || 'Thành viên') } });
+      }
+      if (route === 'POST /auth/reset-password') {
+        return json(res, 200, { ok: true, devMode: true });
+      }
       if (route === 'POST /login') {
         const body = await readJsonBody(req);
         const email = String(body.email || '').trim().toLowerCase();

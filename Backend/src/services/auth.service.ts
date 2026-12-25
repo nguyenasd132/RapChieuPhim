@@ -3,9 +3,42 @@ import { demo, failures, secure, sessions } from '../common/config.js';
 import { ApiError, field } from '../common/http.js';
 import { AuthUser, SessionContext } from '../models/index.js';
 import { AuthRepository } from '../repositories/auth.repo.js';
+import { defaultOtpService, OtpError, OtpService } from './otp.service.js';
 
 export class AuthService {
-  constructor(private readonly repo = new AuthRepository()) {}
+  constructor(
+    private readonly repo = new AuthRepository(),
+    private readonly otpService: OtpService = defaultOtpService
+  ) {}
+
+  async register(data: Record<string, unknown>) {
+    const name = field(data.name, 100);
+    if (typeof data.password !== 'string' || data.password.length < 8 || Buffer.byteLength(data.password) > 72) {
+      throw new ApiError(422, 'Mật khẩu phải từ 8 đến 72 ký tự.');
+    }
+    try {
+      const { target, channel } = await this.otpService.requireAndConsumeVerified(data.target, data.channel, 'REGISTER');
+      const user = await this.repo.registerCustomer(name, target, channel, data.password);
+      return { ok: true, persisted: true, user };
+    } catch (error) {
+      if (error instanceof OtpError) throw new ApiError(error.status, error.message);
+      throw error;
+    }
+  }
+
+  async resetPassword(data: Record<string, unknown>) {
+    if (typeof data.password !== 'string' || data.password.length < 8 || Buffer.byteLength(data.password) > 72) {
+      throw new ApiError(422, 'Mật khẩu mới phải từ 8 đến 72 ký tự.');
+    }
+    try {
+      const { target, channel } = await this.otpService.requireAndConsumeVerified(data.target, data.channel, 'RESET_PASSWORD');
+      const user = await this.repo.resetCustomerPassword(target, channel, data.password);
+      return { ok: true, persisted: true, user };
+    } catch (error) {
+      if (error instanceof OtpError) throw new ApiError(error.status, error.message);
+      throw error;
+    }
+  }
 
   async login(remoteKey: string, previousToken: string | undefined, data: Record<string, unknown>) {
     const email = field(data.email, 150).toLowerCase();

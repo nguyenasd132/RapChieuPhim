@@ -2,16 +2,20 @@
   "name": "xitrum-giao-dien",
   "private": true,
   "scripts": {
-    "build": "tsc --project tsconfig.tv2.json && tsc --project tsconfig.staff.json && tsc --project tsconfig.admin.json && tsc --project tsconfig.server.json",
+    "build:css": "tailwindcss -c tailwind.build.config.cjs -i assets/tailwind.input.css -o assets/tailwind.built.css --minify",
+    "build": "npm run build:css && tsc --project tsconfig.tv2.json && tsc --project tsconfig.staff.json && tsc --project tsconfig.admin.json && tsc --project tsconfig.server.json",
     "start": "node dist/tv2.js",
     "dev:otp": "node dist/otp-dev-server.js",
     "test:tv2": "node dist/tv2.integration.js"
   },
   "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.10",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
+    "tailwindcss": "^3.4.17",
     "typescript": "5.9.3"
   },
   "dependencies": {

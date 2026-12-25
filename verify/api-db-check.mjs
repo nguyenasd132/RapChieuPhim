@@ -211,6 +211,9 @@ const admin = new SessionClient('admin-q1');
   const badSchedule = await admin.req('POST', '/api/tv2/manager/admin/schedules', { cinema: '1', staff_id: '4', work_date: 'bad-date', shift: 'SANG', position: 'QUAY_VE' });
   check('Admin POST /schedules invalid date (422)', badSchedule.status === 422, `status=${badSchedule.status}`);
 
+  const badCancelScr = await admin.req('DELETE', '/api/tv2/manager/admin/screenings', { id: '999999', reason: 'Test' });
+  check('Admin DELETE /screenings unknown id (4xx no 500)', badCancelScr.status >= 400 && badCancelScr.status < 500, `status=${badCancelScr.status} msg=${badCancelScr.data?.message}`);
+
   const badRefund = await admin.req('POST', '/api/tv2/manager/demo-refund', { refund: '999999' });
   check('Admin POST /demo-refund unknown id (404 no 500)', badRefund.status >= 400 && badRefund.status < 500, `status=${badRefund.status} msg=${badRefund.data?.message}`);
 }

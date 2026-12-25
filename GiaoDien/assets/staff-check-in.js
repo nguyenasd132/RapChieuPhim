@@ -783,7 +783,7 @@ var StaffCheckIn;
         (data.methods || []).forEach((m) => methods.append(node('span', 'px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm tabular-nums', formatPayMethod(m.method) + ': ' + money(Number(m.amount)) + ' (' + m.orders + ' đơn)')));
         summary.append(methods);
         const denominations = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500];
-        const countsGrid = node('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm');
+        const countsGrid = node('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm');
         const diffBanner = node('div', 'rounded-lg border p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm items-center bg-light-surface-container-low border-light-outline-variant');
         const sysStat = node('div', '');
         sysStat.append(node('span', 'block text-label-sm text-light-on-surface-variant', 'Tiền mặt hệ thống'), node('strong', 'font-mono text-title-md tabular-nums', money(expectedCash)));
@@ -1134,8 +1134,6 @@ var StaffCheckIn;
         const calcOrder = btn('Tạo đơn & tính tổng (áp mã KM)', 'w-full min-h-[44px] rounded border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-lg transition-colors');
         const pay = btn('Xác nhận thanh toán & In vé', 'w-full min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors');
         const headerResetBtn = document.getElementById('pos-reset-btn');
-        const reset = btn('Đặt lại đơn', 'w-full min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-sm');
-        reset.id = 'pos-reset-panel-btn';
         const receiptSummary = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 flex flex-col gap-1 text-body-sm text-light-on-surface-variant');
         receiptSummary.textContent = 'Chưa chọn ghế hoặc bắp nước.';
         const invalidateOrder = () => {
@@ -1272,20 +1270,24 @@ var StaffCheckIn;
                     const rowWrap = node('div', 'flex items-center gap-1.5');
                     rowWrap.append(node('span', 'w-5 text-center font-mono text-label-sm font-semibold text-light-on-surface-variant shrink-0', rowKey));
                     const rowBtns = node('div', 'flex items-center gap-1.5');
-                    rowSeats.forEach((s) => {
+                    rowSeats.forEach((s, sIdx) => {
                         const isDisabled = !['TRONG'].includes(s.status);
-                        const b = btn(s.label, seatBaseClass(s.type, false, isDisabled));
+                        const pairCls = s.type === 'SWEETBOX'
+                            ? (sIdx % 2 === 0 ? ' rounded-r-none -mr-1.5 border-r-dashed' : ' rounded-l-none')
+                            : '';
+                        const b = btn(s.label, seatBaseClass(s.type, false, isDisabled) + pairCls);
                         b.disabled = isDisabled;
                         b.dataset.seatType = s.type || 'THUONG';
-                        b.title = `${s.label} (${s.type === 'VIP' ? 'VIP' : s.type === 'SWEETBOX' ? 'Sweetbox' : 'Thường'}) · ${money(Number(s.price || 0))}`;
+                        b.dataset.pairCls = pairCls;
+                        b.title = `${s.label} (${s.type === 'VIP' ? 'VIP' : s.type === 'SWEETBOX' ? 'Sweetbox đôi' : 'Thường'}) · ${money(Number(s.price || 0))}`;
                         b.addEventListener('click', () => {
                             if (selected.has(s.id)) {
                                 selected.delete(s.id);
-                                b.className = seatBaseClass(s.type, false, false);
+                                b.className = seatBaseClass(s.type, false, false) + (b.dataset.pairCls || '');
                             }
                             else {
                                 selected.set(s.id, 'ADULT');
-                                b.className = seatBaseClass(s.type, true, false);
+                                b.className = seatBaseClass(s.type, true, false) + (b.dataset.pairCls || '');
                             }
                             invalidateOrder();
                             renderSeatTypes();
@@ -1365,14 +1367,13 @@ var StaffCheckIn;
             seatsBox.querySelectorAll('button').forEach(b => {
                 const el = b;
                 if (!el.disabled)
-                    el.className = seatBaseClass(el.dataset.seatType || 'THUONG', false, false);
+                    el.className = seatBaseClass(el.dataset.seatType || 'THUONG', false, false) + (el.dataset.pairCls || '');
             });
             productBox.querySelectorAll('span.w-7').forEach(s => (s.textContent = '0'));
             renderSeatTypes();
             update();
             toast('Đã làm mới đơn hàng tại quầy.', 'info');
         };
-        reset.addEventListener('click', performReset);
         if (headerResetBtn) {
             headerResetBtn.onclick = performReset;
         }
@@ -1433,7 +1434,7 @@ var StaffCheckIn;
                 pay.disabled = false;
             }
         });
-        receiptCard.append(receiptSummary, promo.wrap, calcOrder, orderInfo, total, node('span', 'text-label-sm font-label text-light-on-surface-variant', 'Phương thức thanh toán'), paymentMethod, methodGrid, cash.wrap, quickCashRow, change, pay, reset);
+        receiptCard.append(receiptSummary, promo.wrap, calcOrder, orderInfo, total, node('span', 'text-label-sm font-label text-light-on-surface-variant', 'Phương thức thanh toán'), paymentMethod, methodGrid, cash.wrap, quickCashRow, change, pay);
         rightCol.append(receiptCard);
         layout.append(leftCol, rightCol);
         content.append(layout);
@@ -1561,7 +1562,7 @@ var StaffCheckIn;
             const lowItems = stockItems.filter(s => s.qty <= 10);
             kpiStock.val.textContent = pad2(lowItems.length) + ' món';
             kpiStock.sub.textContent = lowItems.length
-                ? lowItems[0].name + ' còn ' + lowItems[0].qty + ' phần'
+                ? `${lowItems.length} món sắp hết (còn ${lowItems[0].qty})`
                 : 'Tất cả sản phẩm đủ phục vụ';
         };
         const renderList = () => {

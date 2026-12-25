@@ -5,6 +5,10 @@ import { CustomerService } from '../services/customer.service.js';
 export class CustomerRoutes {
   constructor(private readonly service = new CustomerService()) {}
 
+  publicCatalog() {
+    return this.service.publicCatalog();
+  }
+
   async handle(res: ServerResponse, url: URL, route: string, actor: string, data: Record<string, unknown>): Promise<boolean> {
     switch (route) {
       case 'GET /orders':
@@ -29,7 +33,7 @@ export class CustomerRoutes {
         json(res, 201, await this.service.createRequest(actor, data));
         return true;
       case 'GET /qr': {
-        const svg = await this.service.generateQrSvg(url.searchParams.get('ticket'), actor);
+        const svg = await this.service.generateQrSvg(url.searchParams.get('order'), url.searchParams.get('ticket'), actor);
         res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
         res.end(svg);
         return true;

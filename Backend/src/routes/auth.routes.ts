@@ -13,6 +13,16 @@ export class AuthRoutes {
     return json(res, 200, { ok: true });
   }
 
+  async register(req: IncomingMessage, res: ServerResponse) {
+    const data = await input(req);
+    return json(res, 201, await this.service.register(data));
+  }
+
+  async resetPassword(req: IncomingMessage, res: ServerResponse) {
+    const data = await input(req);
+    return json(res, 200, await this.service.resetPassword(data));
+  }
+
   requireSession(req: IncomingMessage) {
     return this.service.requireSession(cookie(req) || '');
   }

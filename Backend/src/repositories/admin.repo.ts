@@ -498,4 +498,11 @@ export class AdminRepository {
     ));
     return r.rowCount ? r.rows[0] : null;
   }
+
+  async cancelScreening(actor: string, screeningId: string, reason: string) {
+    return transaction(actor, async db => {
+      await db.query('SELECT fn_huy_suat($1::bigint,$2::bigint,$3)', [screeningId, actor, reason]);
+      return { id: screeningId, status: 'DA_HUY' };
+    });
+  }
 }

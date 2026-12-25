@@ -1,6 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { PoolClient } from 'pg';
 import { pool, root } from './config.js';
 
@@ -80,26 +81,67 @@ const mime: Record<string, string> = {
   '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.md': 'text/markdown; charset=utf-8'
 };
 
-export async function staticFile(res: ServerResponse, url: URL) {
+const compressible = new Set(['.html', '.js', '.css', '.svg', '.md']);
+const longCache = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.woff2', '.ico']);
+const staticCache = new Map<string, { etag: string; mtimeMs: number; size: number; raw: Buffer; gz: Buffer | null }>();
+
+export async function staticFile(res: ServerResponse, url: URL, req?: IncomingMessage) {
   if (url.pathname === '/') {
     res.writeHead(302, { Location: '/web/trang-chu.html', 'Cache-Control': 'no-store' });
     res.end();
     return;
   }
   const path = decodeURIComponent(url.pathname);
-  const type = mime[extname(path)];
+  const ext = extname(path).toLowerCase();
+  const type = mime[ext];
   if (!type || /[\\:]/.test(path) || path.split('/').some(p => p.startsWith('.')) ||
-      (path !== '/index.html' && path !== '/danh-muc.html' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))) {
+      (path !== '/index.html' && path !== '/danh-muc.html' && path !== '/xitrum_cinemas_design_system.md' && !/^\/(web|mobile|admin|staff|assets)\//.test(path))) {
     throw new ApiError(404, 'Không tìm thấy trang.');
   }
   const localPath = path === '/assets/jsqr.js' ? require.resolve('jsqr') : resolve(root, '.' + path);
-  const bytes = await readFile(localPath).catch(error => {
+  const info = await stat(localPath).catch(error => {
     if (error.code === 'ENOENT') throw new ApiError(404, 'Không tìm thấy trang.');
     throw error;
   });
-  res.writeHead(200, { 'Content-Type': type });
-  res.end(bytes);
+  const etag = `W/"${info.size.toString(16)}-${Math.trunc(info.mtimeMs).toString(16)}"`;
+  const cacheControl = longCache.has(ext)
+    ? 'public, max-age=86400'
+    : ext === '.html'
+      ? 'no-cache'
+      : 'public, max-age=0, must-revalidate';
+
+  if (req?.headers['if-none-match'] === etag) {
+    res.writeHead(304, { ETag: etag, 'Cache-Control': cacheControl });
+    res.end();
+    return;
+  }
+
+  let entry = staticCache.get(localPath);
+  if (!entry || entry.mtimeMs !== info.mtimeMs || entry.size !== info.size) {
+    const raw = await readFile(localPath);
+    const gz = compressible.has(ext) && raw.length >= 1024 ? gzipSync(raw, { level: 6 }) : null;
+    entry = { etag, mtimeMs: info.mtimeMs, size: info.size, raw, gz };
+    if (staticCache.size > 200) staticCache.clear();
+    staticCache.set(localPath, entry);
+  }
+
+  const acceptsGzip = Boolean(entry.gz && /\bgzip\b/i.test(String(req?.headers['accept-encoding'] || '')));
+  const headers: Record<string, string> = {
+    'Content-Type': type,
+    'Cache-Control': cacheControl,
+    ETag: entry.etag,
+    Vary: 'Accept-Encoding'
+  };
+  if (acceptsGzip && entry.gz) {
+    headers['Content-Encoding'] = 'gzip';
+    res.writeHead(200, headers);
+    res.end(entry.gz);
+  } else {
+    res.writeHead(200, headers);
+    res.end(entry.raw);
+  }
 }
