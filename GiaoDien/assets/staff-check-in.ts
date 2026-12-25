@@ -21,6 +21,16 @@
   let candidate: StaffCheckIn.Ticket | null = null;
   let generation = 0;
   let confirming = false;
+  let stats = { total: 0, ok: 0, reject: 0 };
+
+  function syncStats() {
+    const t = document.getElementById('checkin-stat-total');
+    const o = document.getElementById('checkin-stat-ok');
+    const r = document.getElementById('checkin-stat-reject');
+    if (t) t.textContent = String(stats.total);
+    if (o) o.textContent = String(stats.ok);
+    if (r) r.textContent = String(stats.reject);
+  }
 
   function report(text: string, tone: 'success' | 'error' | 'neutral' = 'neutral') {
     status.textContent = text;
@@ -98,9 +108,19 @@
     report('Đang tra vé…');
     try {
       const { ticket } = await api<{ ticket: StaffCheckIn.Ticket }>('/staff/lookup', { code });
-      if (current === generation) showTicket(ticket);
+      if (current === generation) {
+        stats.total += 1;
+        if (ticket.issue) stats.reject += 1;
+        syncStats();
+        showTicket(ticket);
+      }
     } catch (error) {
-      if (current === generation) requestFailed(error);
+      if (current === generation) {
+        stats.total += 1;
+        stats.reject += 1;
+        syncStats();
+        requestFailed(error);
+      }
     } finally {
       if (current === generation) scan.disabled = false;
     }
@@ -183,13 +203,24 @@
       if (ticket) showTicket(ticket);
       else invalidate();
       if (!outcome.hop_le || !ticket) {
+        stats.reject += 1;
+        syncStats();
         report(outcome.thong_bao || (ticket ? issueText(ticket, outcome.ma_loi || ticket.issue) : 'Không thể soát vé này.'), 'error');
         return;
       }
-      report('Đã xác nhận vào rạp · Vé đã sử dụng', 'success');
+      stats.ok += 1;
+      syncStats();
+      report(outcome.thong_bao || 'Đã xác nhận vào rạp · Vé đã sử dụng', 'success');
       (window as any).XiTrumUI?.toast?.('Đã xác nhận vé ' + ticket.code + ' vào rạp.', 'success');
       const item = document.createElement('li');
-      item.textContent = ticket.code + ' · ' + ticket.film + ' · Ghế ' + ticket.seat + ' · ' + (ticket.checkedAt ? date.format(new Date(ticket.checkedAt)) : 'Đã soát');
+      item.className = 'rounded border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 text-body-sm text-light-on-surface flex flex-wrap items-center justify-between gap-2';
+      const left = document.createElement('span');
+      left.className = 'font-medium';
+      left.textContent = ticket.code + ' · ' + ticket.film + ' · Ghế ' + ticket.seat;
+      const right = document.createElement('span');
+      right.className = 'font-mono text-label-sm text-success tabular-nums';
+      right.textContent = ticket.checkedAt ? date.format(new Date(ticket.checkedAt)) : 'Đã soát';
+      item.append(left, right);
       el('staff-history').prepend(item);
       el('staff-history-empty').hidden = true;
     } catch (error) {
@@ -214,6 +245,14 @@
       login.hidden = true;
       account.hidden = workspace.hidden = false;
       el('staff-name').textContent = session.name;
+      const initials = session.name.split(/\s+/).slice(-2).map((x: string) => x[0]).join('').toUpperCase();
+      const sbName = document.getElementById('staff-sidebar-name');
+      const sbRole = document.getElementById('staff-sidebar-role');
+      const sbInit = document.getElementById('staff-sidebar-initials');
+      if (sbName) sbName.textContent = session.name;
+      if (sbInit) sbInit.textContent = initials || 'NV';
+      if (sbRole) sbRole.textContent = session.role === 'QUAN_LY_CA' ? 'Trưởng ca · Soát vé QR' : 'NV Bán vé · Soát vé QR';
+      syncStats();
       report('Nhập mã hoặc quét QR để tra vé.');
       input.focus();
     } catch (error) {

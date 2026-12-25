@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Soát vé QR &amp; Quầy nhân viên — XiTrum Staff</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="../assets/tailwind.config.js"></script>
+  <link rel="stylesheet" href="../assets/tailwind.built.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
@@ -50,13 +49,22 @@
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
             <span class="font-label text-label-lg truncate" data-design-text-token="label-lg">Ca trực &amp; Bàn giao</span>
           </a>
-                  <a href="../danh-muc.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change mt-2 border-t border-dark-outline-variant/60 pt-3">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">apps</span>
-            <span class="font-label text-label-sm truncate">Danh mục giao diện</span>
+                  <a href="../web/trang-chu.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change mt-2 border-t border-dark-outline-variant/60 pt-3">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm truncate">Trang chủ khách hàng</span>
           </a>
         </nav>
       </div>
 
+      <div id="staff-sidebar-profile" class="p-gutter-lg border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div id="staff-sidebar-initials" class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md shrink-0">
+          NV
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span id="staff-sidebar-name" class="font-label text-label-lg text-light-on-primary truncate" data-design-text-token="label-lg">Nhân viên soát vé</span>
+          <span id="staff-sidebar-role" class="font-label text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Cổng soát vé QR</span>
+        </div>
+      </div>
     </aside>
 
     <!-- Main Staff Workspace -->
@@ -76,7 +84,7 @@
         <div id="staff-account" hidden class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant text-label-sm">
           <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">badge</span>
           <span id="staff-name" class="font-label font-semibold text-light-on-surface"></span>
-          <button id="staff-logout" type="button" class="ml-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:border-light-primary font-label text-label-sm transition-colors">Đăng xuất</button>
+          <button id="staff-logout" type="button" class="ml-1 min-h-[36px] px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:border-light-primary font-label text-label-sm transition-colors">Đăng xuất</button>
         </div>
       </header>
 
@@ -103,27 +111,66 @@
           <button class="w-full h-11 rounded bg-light-primary hover:bg-light-primary-container px-4 py-2 font-label text-label-lg text-light-on-primary transition-colors duration-state-change">Đăng nhập vào ca trực</button>
         </form>
 
-        <section id="staff-workspace" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <section id="staff-workspace" hidden class="flex flex-col gap-gutter-lg">
+          <!-- Session Check-in KPI Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Tổng lượt tra cứu</span>
+                <span id="checkin-stat-total" class="font-mono text-headline-md text-light-on-surface tabular-nums">0</span>
+              </div>
+              <span class="w-10 h-10 rounded bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_scanner</span>
+              </span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Đã cho vào rạp</span>
+                <span id="checkin-stat-ok" class="font-mono text-headline-md text-success tabular-nums">0</span>
+              </div>
+              <span class="w-10 h-10 rounded bg-emerald-50 text-success inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_circle</span>
+              </span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Cảnh báo / Từ chối</span>
+                <span id="checkin-stat-reject" class="font-mono text-headline-md text-light-error tabular-nums">0</span>
+              </div>
+              <span class="w-10 h-10 rounded bg-red-50 text-light-error inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">error</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <!-- Left 5 Columns: QR Ticket Scanner & Verification Card -->
           <div class="lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
               <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Quét mã QR / Tra cứu vé</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Enter: tra · Esc: xóa</span>
             </div>
 
             <!-- Scan Input -->
             <form id="scan-form" class="flex items-center gap-gutter-xs">
               <div class="relative flex-1 min-w-0">
                 <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">qr_code_2</span>
-                <input id="scan-input" type="text" required maxlength="36" autocomplete="off" spellcheck="false" placeholder="Nhập mã vé hoặc quét QR..." aria-label="Mã vé hoặc mã QR" class="w-full pl-10 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md focus:border-light-primary focus:ring-light-primary">
+                <input id="scan-input" type="text" required maxlength="36" autocomplete="off" spellcheck="false" placeholder="Nhập mã vé hoặc quét QR..." aria-label="Mã vé hoặc mã QR" class="w-full min-h-[44px] pl-10 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-body-md focus:border-light-primary focus:ring-light-primary">
               </div>
-              <button type="submit" id="scan-btn" class="shrink-0 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
+              <button type="submit" id="scan-btn" class="shrink-0 min-h-[44px] px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors">
                 Kiểm tra
               </button>
             </form>
 
-            <div class="flex flex-wrap gap-3">
-              <button type="button" id="scan-camera" class="rounded border border-light-primary px-3 py-2 text-light-primary">Mở camera</button>
-              <label for="scan-file" class="self-center text-light-primary underline cursor-pointer">Đọc ảnh QR</label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="scan-camera" class="inline-flex items-center gap-1.5 min-h-[40px] rounded border border-light-primary bg-light-surface-variant/60 px-3.5 py-2 font-label text-label-sm text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">photo_camera</span>
+                <span>Mở camera</span>
+              </button>
+              <label for="scan-file" class="inline-flex items-center gap-1.5 min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2 font-label text-label-sm text-light-on-surface hover:border-light-primary hover:text-light-primary cursor-pointer transition-colors">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">upload_file</span>
+                <span>Đọc ảnh QR</span>
+              </label>
               <input id="scan-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
             </div>
             <video id="scan-video" autoplay muted playsinline hidden class="w-full rounded"></video>
@@ -164,10 +211,10 @@
                       <option value="STUDENT_CARD">Thẻ học sinh / sinh viên</option>
                     </select>
                   </label>
-                  <button type="button" id="verify-ticket-btn" class="rounded border border-light-primary px-3 py-2 text-light-primary">Xác thực giấy tờ</button>
+                  <button type="button" id="verify-ticket-btn" class="min-h-[44px] rounded border border-light-primary bg-light-surface-container-lowest px-3 py-2 font-label text-label-sm text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors">Xác thực giấy tờ</button>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-gutter-xs pt-1">
-                  <button type="button" id="confirm-checkin-btn" disabled class="disabled:opacity-50 disabled:cursor-not-allowed flex-1 h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
+                  <button type="button" id="confirm-checkin-btn" disabled class="disabled:opacity-50 disabled:cursor-not-allowed flex-1 min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
                     <span>Cho vào rạp</span>
                   </button>
@@ -176,11 +223,15 @@
             </div>
           </div>
 
-          <aside class="lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm">
-            <h2 class="font-headline text-title-md">Vé đã soát trong phiên này</h2>
-            <p id="staff-history-empty" class="mt-2 text-light-on-surface-variant">Chưa có lượt soát thành công.</p>
-            <ul id="staff-history" class="mt-2 space-y-2"></ul>
+          <aside class="lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-light-outline-variant/60">
+              <h2 class="font-headline text-title-md text-light-on-surface">Vé đã soát trong phiên này</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Tự động lưu theo phiên</span>
+            </div>
+            <p id="staff-history-empty" class="py-6 text-center text-body-md text-light-on-surface-variant">Chưa có lượt soát thành công. Nhập mã vé hoặc quét QR để bắt đầu.</p>
+            <ul id="staff-history" class="space-y-2"></ul>
           </aside>
+          </div>
         </section>
       </main>
     </div>

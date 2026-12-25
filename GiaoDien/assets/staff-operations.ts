@@ -33,6 +33,32 @@
   const money = (n: number) =>
     new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n || 0);
   const date = (s: string) => new Date(s).toLocaleString('vi-VN');
+  const opsCore = (window as any).XiTrumOpsCore || {};
+  const formatPayMethod = (code: string): string =>
+    typeof opsCore.formatPaymentMethod === 'function' ? opsCore.formatPaymentMethod(code) : code;
+  const formatVnDate = (iso: string): string =>
+    typeof opsCore.formatVnDate === 'function' ? opsCore.formatVnDate(iso) : String(iso || '').slice(0, 10);
+
+  const syncHeaderStatus = (text: string, tone: 'neutral' | 'success' | 'warning' | 'error' = 'neutral') => {
+    const label = document.getElementById('hdr-status');
+    const pill = document.getElementById('hdr-status-pill');
+    const icon = document.getElementById('hdr-status-icon');
+    if (label) label.textContent = text;
+    if (icon) {
+      icon.textContent = tone === 'success' ? 'verified_user' : tone === 'error' ? 'error' : tone === 'warning' ? 'warning' : 'schedule';
+    }
+    if (pill) {
+      const toneCls =
+        tone === 'success'
+          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+          : tone === 'error'
+            ? 'bg-red-50 text-red-800 border border-red-200'
+            : tone === 'warning'
+              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+              : 'bg-light-surface-variant text-light-primary border border-light-outline-variant';
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 ' + toneCls;
+    }
+  };
 
   const shell = node(
     'section',
@@ -112,22 +138,32 @@
 
   const work = node('div', 'w-full flex flex-col gap-gutter-lg');
   work.hidden = true;
-  const heading = node(
+  const headerAccountSlot = document.getElementById('staff-header-account');
+  const headerAccountPill = node(
     'div',
-    'flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md shadow-sm'
+    'flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-light-surface-container border border-light-outline-variant text-label-sm'
   );
-  const headingText = node('div', 'flex flex-col gap-0.5');
-  headingText.append(node('h2', 'font-headline text-title-md text-light-on-surface', 'Không gian nghiệp vụ nhân viên'));
-  const identity = node('span', 'font-label text-label-sm text-light-on-surface-variant');
-  headingText.append(identity);
+  headerAccountPill.hidden = true;
+  const headerRoleIcon = node('span', 'material-symbols-outlined text-body-lg text-light-primary hidden sm:inline', 'badge');
+  headerRoleIcon.setAttribute('aria-hidden', 'true');
+  const identity = node('span', 'font-label font-semibold text-light-on-surface max-w-[230px] truncate hidden md:inline');
   const logout = node(
     'button',
-    'min-h-[44px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary hover:border-light-primary font-label text-label-sm',
+    'min-h-[36px] px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:border-light-primary font-label text-label-sm transition-colors whitespace-nowrap',
     'Đăng xuất'
   ) as HTMLButtonElement;
   logout.type = 'button';
-  heading.append(headingText, logout);
-  work.append(heading);
+  headerAccountPill.append(headerRoleIcon, identity, logout);
+  if (headerAccountSlot) {
+    headerAccountSlot.replaceChildren(headerAccountPill);
+  } else {
+    const fallbackHeading = node(
+      'div',
+      'flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md shadow-sm'
+    );
+    fallbackHeading.append(headerAccountPill);
+    work.append(fallbackHeading);
+  }
 
   const content = node('div', 'flex flex-col gap-gutter-lg');
   work.append(content);
@@ -138,6 +174,7 @@
   main.prepend(shell);
 
   let staff: any = null;
+  let userRole = '';
   let shift: any = null;
   let screenings: any[] = [];
 
@@ -180,29 +217,41 @@
       if (!['NHAN_VIEN_BAN_VE', 'QUAN_LY_CA'].includes(session.role)) {
         throw new Error('Vui lòng đăng nhập bằng tài khoản nhân viên bán vé hoặc quản lý ca.');
       }
+      userRole = session.role;
       staff = session;
       const current = await api<any>('/staff/shift/current');
       staff = current.staff;
       shift = current.shift;
-      identity.textContent = (staff?.name || session.name) + ' · ' + (staff?.cinemaName || 'Rạp được phân công');
+      const displayName = staff?.name || session.name;
+      const initials = displayName
+        .split(/\s+/)
+        .slice(-2)
+        .map((x: string) => x[0])
+        .join('')
+        .toUpperCase();
+      const stationLabel = page === 'bap-nuoc.html'
+        ? 'Quầy F&B 01'
+        : (shift?.counter || 'Chưa mở ca');
+      const roleShort = userRole === 'QUAN_LY_CA' ? 'Trưởng ca' : 'Thu ngân';
+      identity.textContent = displayName + (userRole === 'QUAN_LY_CA' ? ' · Trưởng ca' : '');
+      headerAccountPill.hidden = false;
+      const headerSub = document.getElementById('staff-header-sub');
+      if (headerSub) {
+        headerSub.textContent = `${staff?.cinemaName || 'Rạp được phân công'} · ${stationLabel} · ${roleShort}`;
+      }
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let textNode: Node | null;
       while ((textNode = walker.nextNode())) {
         const value = textNode.nodeValue || '';
         if (value.includes('Lê Thu Hà') || value.includes('Phạm Gia Huy')) {
-          textNode.nodeValue = value.replace(/Lê Thu Hà|Phạm Gia Huy/g, staff?.name || session.name);
+          textNode.nodeValue = value.replace(/Lê Thu Hà|Phạm Gia Huy/g, displayName);
         } else if (value.includes('XiTrum Quận 1')) {
           textNode.nodeValue = value.replace(
             /XiTrum Quận 1[^\n]*/g,
-            (staff?.cinemaName || 'Rạp được phân công') + (shift ? ' · ' + shift.counter : '')
+            (staff?.cinemaName || 'Rạp được phân công') + ' · ' + stationLabel
           );
-        } else if (value.trim() === 'GH') {
-          textNode.nodeValue = (staff?.name || session.name)
-            .split(/\s+/)
-            .slice(-2)
-            .map((x: string) => x[0])
-            .join('')
-            .toUpperCase();
+        } else if (value.trim() === 'GH' || value.trim() === 'TH') {
+          textNode.nodeValue = initials;
         }
       }
       login.hidden = true;
@@ -214,6 +263,7 @@
       if (page === 'bap-nuoc.html') await renderCombos();
     } catch (e) {
       work.hidden = true;
+      headerAccountPill.hidden = true;
       login.hidden = false;
       notice.classList.add('max-w-md');
       notice.textContent = (e as Error).message === 'Failed to fetch' ? 'Không kết nối được máy chủ.' : (e as Error).message;
@@ -253,13 +303,21 @@
     shift = current.shift;
     staff = current.staff;
     if (!shift) {
+      syncHeaderStatus('Chưa mở ca', 'neutral');
       const p = panel('Mở ca làm việc');
       const cinema = node('p', 'text-body-md text-light-on-surface-variant', staff.cinemaName + ' (' + staff.cinemaCode + ')');
-      const counter = field('Quầy', 'text', 'Quầy 02');
-      const name = field('Ca', 'text', 'CHIEU');
+      const counter = field('Quầy phục vụ', 'text', 'Quầy 02');
+      const shiftWrap = node('label', 'flex flex-col gap-1 text-label-sm font-label text-light-on-surface-variant', 'Ca làm việc');
+      const shiftSelect = node(
+        'select',
+        'min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-low px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary'
+      ) as HTMLSelectElement;
+      [['SANG', 'Ca Sáng'], ['CHIEU', 'Ca Chiều'], ['TOI', 'Ca Tối']].forEach(([v, l]) => shiftSelect.append(new Option(l, v)));
+      shiftSelect.value = 'CHIEU';
+      shiftWrap.append(shiftSelect);
       const startF = field('Bắt đầu', 'datetime-local');
       const endF = field('Kết thúc', 'datetime-local');
-      const cash = field('Tiền đầu ca (đ)', 'number', '0');
+      const cash = field('Tiền đầu ca (đ)', 'number', '500000');
       const now = new Date();
       const plus = (d: number) => {
         const x = new Date(now.getTime() + d * 3600000);
@@ -268,7 +326,7 @@
       startF.input.value = plus(0);
       endF.input.value = plus(8);
       const grid = node('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md');
-      grid.append(counter.wrap, name.wrap, cash.wrap, startF.wrap, endF.wrap);
+      grid.append(counter.wrap, shiftWrap, cash.wrap, startF.wrap, endF.wrap);
       const open = btn('Mở ca làm việc');
       open.addEventListener('click', async () => {
         open.disabled = true;
@@ -276,7 +334,7 @@
           await api('/staff/shift/open', {
             cinemaId: staff.cinemaId,
             counter: counter.input.value,
-            name: name.input.value.toUpperCase(),
+            name: shiftSelect.value,
             startedAt: new Date(startF.input.value).toISOString(),
             endsAt: new Date(endF.input.value).toISOString(),
             openingCash: Number(cash.input.value),
@@ -291,12 +349,13 @@
       });
       p.append(cinema, grid, open);
       content.append(p);
+      await appendShiftExtras();
       return;
     }
 
     const data = await api<any>('/staff/shift/reconcile');
     const t = data.totals || {};
-    const expectedCash = Number(t.tien_mat_trong_ket || 0);
+    const expectedCash = Number(t.systemCash ?? t.tien_mat_trong_ket ?? 0);
     const summary = panel('Ca đang mở · ' + shift.reportCode);
     const kpiGrid = node('div', 'grid grid-cols-2 md:grid-cols-4 gap-gutter-md');
     [
@@ -317,7 +376,7 @@
         node(
           'span',
           'px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm tabular-nums',
-          m.method + ': ' + money(Number(m.amount)) + ' (' + m.orders + ' đơn)'
+          formatPayMethod(m.method) + ': ' + money(Number(m.amount)) + ' (' + m.orders + ' đơn)'
         )
       )
     );
@@ -371,24 +430,51 @@
     note.input.maxLength = 350;
     note.input.placeholder = 'Nhập lý do chênh lệch nếu có...';
 
-    const totalCash = () => countFields.reduce((sum, x) => sum + x.denomination * Math.max(0, Number(x.input.value) || 0), 0);
+    const getCountsObject = () => {
+      const obj: Record<string, number> = {};
+      countFields.forEach(x => {
+        obj[String(x.denomination)] = Math.max(0, Math.floor(Number(x.input.value) || 0));
+      });
+      return obj;
+    };
+    const totalCash = () => countFields.reduce((sum, x) => sum + x.denomination * Math.max(0, Math.floor(Number(x.input.value) || 0)), 0);
     const updateCount = () => {
       countFields.forEach(x => {
-        const qty = Math.max(0, Number(x.input.value) || 0);
+        const qty = Math.max(0, Math.floor(Number(x.input.value) || 0));
         x.subtotal.textContent = money(qty * x.denomination);
       });
-      const actual = totalCash();
-      const diff = actual - expectedCash;
+      const evalRes = typeof opsCore.evaluateShiftReconciliation === 'function'
+        ? opsCore.evaluateShiftReconciliation(expectedCash, getCountsObject())
+        : (() => {
+            const actual = totalCash();
+            const diff = actual - expectedCash;
+            return {
+              countedCash: actual,
+              variance: diff,
+              status: diff === 0 ? 'MATCHED' : actual === 0 && expectedCash > 0 ? 'UNCOUNTED' : diff > 0 ? 'OVER' : 'SHORT',
+              badgeText: diff === 0 ? 'Khớp két hệ thống' : actual === 0 && expectedCash > 0 ? 'Chưa kiểm đếm két' : diff > 0 ? 'Dư két — cần ghi chú' : 'Thiếu két — cần ghi chú',
+              tone: diff === 0 ? 'success' : diff > 0 ? 'warning' : 'error',
+            };
+          })();
+      const actual = evalRes.countedCash;
+      const diff = evalRes.variance;
       countedVal.textContent = money(actual);
       diffVal.textContent = (diff > 0 ? '+' : '') + money(diff);
       if (diff === 0) {
         diffVal.className = 'font-mono text-title-md tabular-nums text-success';
         diffBadge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-label-sm font-label bg-emerald-100 text-emerald-800';
-        diffBadge.textContent = 'Khớp két hệ thống';
+        diffBadge.textContent = evalRes.badgeText;
+        syncHeaderStatus('Khớp két hệ thống', 'success');
+      } else if (evalRes.status === 'UNCOUNTED') {
+        diffVal.className = 'font-mono text-title-md tabular-nums text-warning';
+        diffBadge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-label-sm font-label bg-amber-100 text-amber-800';
+        diffBadge.textContent = evalRes.badgeText;
+        syncHeaderStatus('Chưa kiểm đếm két', 'warning');
       } else {
         diffVal.className = 'font-mono text-title-md tabular-nums text-light-error';
         diffBadge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-label-sm font-label bg-red-100 text-red-800';
-        diffBadge.textContent = diff > 0 ? 'Dư két — cần ghi chú' : 'Thiếu két — cần ghi chú';
+        diffBadge.textContent = evalRes.badgeText;
+        syncHeaderStatus((diff > 0 ? 'Dư két +' : 'Thiếu két ') + money(diff), diff > 0 ? 'warning' : 'error');
       }
     };
     countFields.forEach(x => {
@@ -402,6 +488,29 @@
         updateCount();
       });
     });
+
+    const countHeader = node('div', 'flex flex-wrap items-center justify-between gap-2');
+    countHeader.append(node('h4', 'font-headline text-title-sm', 'Bảng kê tiền mặt (bấm −/+ hoặc nhập số tờ)'));
+    const quickCountActions = node('div', 'flex flex-wrap items-center gap-2');
+    const autoFillBtn = btn('Điền khớp két nhanh', 'min-h-[38px] px-3 py-1.5 rounded border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-sm transition-colors');
+    autoFillBtn.addEventListener('click', () => {
+      const target = Math.max(0, Math.floor(expectedCash));
+      const dec = typeof opsCore.decomposeVndDenominations === 'function'
+        ? opsCore.decomposeVndDenominations(target)
+        : { counts: {} as Record<string, number>, remainder: 0 };
+      countFields.forEach(x => {
+        x.input.value = String(dec.counts[String(x.denomination)] || 0);
+      });
+      updateCount();
+      toast(dec.remainder ? `Đã điền gần khớp (lẻ ${money(dec.remainder)}).` : 'Đã điền mệnh giá khớp tiền mặt hệ thống.', 'info');
+    });
+    const clearCountBtn = btn('Đặt về 0', 'min-h-[38px] px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:border-light-primary font-label text-label-sm transition-colors');
+    clearCountBtn.addEventListener('click', () => {
+      countFields.forEach(x => { x.input.value = '0'; });
+      updateCount();
+    });
+    quickCountActions.append(autoFillBtn, clearCountBtn);
+    countHeader.append(quickCountActions);
     updateCount();
 
     const close = btn('Xác nhận chốt ca & bàn giao');
@@ -436,8 +545,98 @@
 
     const footerFields = node('div', 'grid grid-cols-1 md:grid-cols-2 gap-gutter-md');
     footerFields.append(actualOther.wrap, note.wrap);
-    summary.append(node('h4', 'font-headline text-title-sm', 'Bảng kê tiền mặt (bấm −/+ hoặc nhập số tờ)'), countsGrid, diffBanner, footerFields, close);
+    summary.append(countHeader, countsGrid, diffBanner, footerFields, close);
     content.append(summary);
+    await appendShiftExtras();
+  }
+
+  async function appendShiftExtras() {
+    const shiftLabels: Record<string, string> = { SANG: 'Ca Sáng', CHIEU: 'Ca Chiều', TOI: 'Ca Tối' };
+    const posLabels: Record<string, string> = { QUAY_VE: 'Quầy vé', BAP_NUOC: 'Bắp nước', SOAT_VE: 'Soát vé', TRUONG_CA: 'Trưởng ca' };
+
+    try {
+      const schedRes = await api<{ schedules: any[] }>('/staff/schedules');
+      const schedules = schedRes.schedules || [];
+      const sp = panel('Lịch trực được phân công');
+      if (!schedules.length) {
+        sp.append(node('p', 'text-body-md text-light-on-surface-variant', 'Chưa có lịch trực sắp tới được phân công.'));
+      } else {
+        const list = node('div', 'grid grid-cols-1 md:grid-cols-2 gap-gutter-sm');
+        schedules.forEach((sc: any) => {
+          const item = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-1');
+          const d = formatVnDate(String(sc.date || '').slice(0, 10));
+          item.append(
+            node('strong', 'font-headline text-title-sm text-light-on-surface', `${d} · ${shiftLabels[sc.shift] || sc.shift}`),
+            node('span', 'font-label text-label-sm text-light-primary', `${posLabels[sc.position] || sc.position} — ${sc.cinemaName || ''}`),
+            node('span', 'text-body-sm text-light-on-surface-variant', `Người xếp lịch: ${sc.scheduledBy || 'Quản lý rạp'}${sc.note ? ' · ' + sc.note : ''}`)
+          );
+          list.append(item);
+        });
+        sp.append(list);
+      }
+      content.append(sp);
+    } catch {
+      /* Bỏ qua nếu không tải được lịch trực */
+    }
+
+    if (userRole === 'QUAN_LY_CA') {
+      try {
+        const allRes = await api<{ shifts: any[] }>('/staff/shift/all');
+        const shifts = allRes.shifts || [];
+        const mp = panel('Đối soát & ký xác nhận kết ca toàn rạp (Trưởng ca)');
+        if (!shifts.length) {
+          mp.append(node('p', 'text-body-md text-light-on-surface-variant', 'Chưa có ca làm việc nào tại rạp.'));
+        } else {
+          const list = node('div', 'flex flex-col gap-gutter-sm');
+          shifts.forEach((s: any) => {
+            const card = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-2');
+            const top = node('div', 'flex flex-wrap items-center justify-between gap-2');
+            top.append(
+              node('strong', 'font-headline text-title-sm', `${s.reportCode} · ${s.staffName} (${s.counter})`),
+              node(
+                'span',
+                'px-2.5 py-0.5 rounded-full text-label-sm font-label ' +
+                  (s.confirmedAt ? 'bg-emerald-100 text-emerald-800' : s.status === 'DA_CHOT' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'),
+                s.confirmedAt ? 'Trưởng ca đã ký' : s.status === 'DA_CHOT' ? 'Chờ trưởng ca xác nhận' : 'Đang mở ca'
+              )
+            );
+            const meta = node(
+              'p',
+              'font-mono text-label-sm text-light-on-surface-variant tabular-nums',
+              `Đầu ca: ${money(Number(s.openingCash || 0))} · Hệ thống: ${money(Number(s.systemCash || 0))} · Kiểm đếm: ${money(Number(s.countedCash || 0))} · Chênh lệch: ${money(Number(s.variance || 0))}`
+            );
+            card.append(top, meta);
+            if (s.supervisorNote) {
+              card.append(node('p', 'text-body-sm text-light-on-surface-variant', 'Ghi chú trưởng ca: ' + s.supervisorNote));
+            }
+            if (s.status === 'DA_CHOT' && !s.confirmedAt) {
+              const row = node('div', 'flex flex-wrap items-end gap-2 pt-1');
+              const supNote = field('Ghi chú xác nhận (tùy chọn)', 'text');
+              supNote.wrap.classList.add('flex-1', 'min-w-[200px]');
+              const confirmBtn = btn('Ký xác nhận kết ca');
+              confirmBtn.addEventListener('click', async () => {
+                confirmBtn.disabled = true;
+                try {
+                  await api('/staff/shift/confirm', { shiftId: s.id, note: supNote.input.value.trim() || null });
+                  toast('Đã ký xác nhận kết ca ' + s.reportCode + '.', 'success');
+                  await renderShift();
+                } catch (e) {
+                  msg(notice, (e as Error).message);
+                  confirmBtn.disabled = false;
+                }
+              });
+              row.append(supNote.wrap, confirmBtn);
+              card.append(row);
+            }
+            list.append(card);
+          });
+          mp.append(list);
+        }
+        content.append(mp);
+      } catch (e) {
+        msg(notice, (e as Error).message);
+      }
+    }
   }
 
   // UX-03: 2-Column POS Layout + 1-Tap Payment Chips + Quick Cash Buttons + Combo Steppers
@@ -461,17 +660,30 @@
     const step1 = panel('1. Chọn suất chiếu & sơ đồ ghế');
     const show = node('select', 'w-full min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-low px-3 py-2 text-body-md') as HTMLSelectElement;
     show.append(new Option('— Chọn suất chiếu —', ''));
-    screenings.forEach(s => show.append(new Option(`${s.movie} · ${date(s.starts)} · ${s.room}`, String(s.id))));
+    screenings.forEach(s => show.append(new Option(`${s.movie} · ${date(s.starts)} · ${s.room} (${s.availableSeats ?? '?'} trống)`, String(s.id))));
+
+    const legendRow = node('div', 'flex flex-wrap items-center justify-between gap-2 pt-1');
+    const legendItems = node('div', 'flex flex-wrap items-center gap-3 text-label-sm font-label text-light-on-surface-variant');
+    legendItems.innerHTML =
+      '<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest"></span>Thường</span>' +
+      '<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border border-purple-500 bg-purple-50"></span>VIP</span>' +
+      '<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border border-blue-500 bg-blue-50"></span>Sweetbox</span>' +
+      '<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-light-primary"></span>Đang chọn</span>' +
+      '<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-light-surface-dim"></span>Đã bán / Giữ</span>';
+    const selectedBadge = node('span', 'px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm tabular-nums', 'Đã chọn: 0 ghế');
+    legendRow.append(legendItems, selectedBadge);
 
     const screenBar = node('div', 'flex flex-col items-center gap-1 py-1');
     screenBar.innerHTML =
       '<div class="w-3/4 h-2 rounded-full bg-gradient-to-r from-light-primary via-light-secondary to-light-primary"></div>' +
       '<span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Màn hình chiếu</span>';
 
-    const seatsBox = node('div', 'grid grid-cols-5 sm:grid-cols-8 gap-2');
+    const seatsScroll = node('div', 'overflow-x-auto pb-1');
+    const seatsBox = node('div', 'flex flex-col gap-1.5 min-w-max mx-auto');
+    seatsScroll.append(seatsBox);
     const typeBox = node('div', 'flex flex-wrap gap-2');
     const seatTypeList = node('div', 'flex flex-col gap-2');
-    step1.append(show, screenBar, seatsBox, node('h4', 'font-headline text-title-sm pt-2', 'Chọn nhanh loại vé'), typeBox, seatTypeList);
+    step1.append(show, legendRow, screenBar, seatsScroll, node('h4', 'font-headline text-title-sm pt-2', 'Chọn nhanh loại vé'), typeBox, seatTypeList);
 
     const step2 = panel('2. Thêm bắp nước / Combo');
     const productBox = node('div', 'grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm');
@@ -550,10 +762,12 @@
 
     const calcOrder = btn('Tạo đơn & tính tổng (áp mã KM)', 'w-full min-h-[44px] rounded border border-light-primary bg-light-surface-variant text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-lg transition-colors');
     const pay = btn('Xác nhận thanh toán & In vé', 'w-full min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors');
-    const legacyReset = document.getElementById('pos-reset-btn');
-    legacyReset?.removeAttribute('id');
+    const headerResetBtn = document.getElementById('pos-reset-btn') as HTMLButtonElement | null;
     const reset = btn('Đặt lại đơn', 'w-full min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-sm');
-    reset.id = 'pos-reset-btn';
+    reset.id = 'pos-reset-panel-btn';
+
+    const receiptSummary = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 flex flex-col gap-1 text-body-sm text-light-on-surface-variant');
+    receiptSummary.textContent = 'Chưa chọn ghế hoặc bắp nước.';
 
     const invalidateOrder = () => {
       if (pendingOrder) {
@@ -587,17 +801,46 @@
       });
     };
 
+    const seatBaseClass = (seatType: string, isSelected: boolean, isDisabled: boolean) => {
+      if (isDisabled) {
+        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-transparent bg-light-surface-dim text-light-on-surface-variant/70 font-mono text-label-sm tabular-nums cursor-not-allowed';
+      }
+      if (isSelected) {
+        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border-2 border-light-primary bg-light-primary text-light-on-primary font-mono text-label-sm font-semibold tabular-nums shadow-sm transition-colors';
+      }
+      if (seatType === 'VIP') {
+        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-purple-500 bg-purple-50 text-purple-900 hover:bg-purple-100 font-mono text-label-sm tabular-nums transition-colors';
+      }
+      if (seatType === 'SWEETBOX') {
+        return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-blue-500 bg-blue-50 text-blue-900 hover:bg-blue-100 font-mono text-label-sm tabular-nums transition-colors';
+      }
+      return 'w-10 h-10 sm:w-11 sm:h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums transition-colors';
+    };
+
     const update = () => {
       let est = 0;
+      const seatLabels: string[] = [];
       selected.forEach((type, id) => {
         const seat = (window as any).__posSeats?.find((x: any) => x.id === id);
         const price = prices.find((x: any) => x.seatId === id && x.type === type);
         est += Number(price?.price || seat?.price || 0);
+        if (seat?.label) seatLabels.push(seat.label);
       });
+      const comboLabels: string[] = [];
       quantities.forEach((q, id) => {
         const prod = products.find(x => x.id === id);
         est += q * Number(prod?.price || 0);
+        if (prod?.name) comboLabels.push(`${q}× ${prod.name}`);
       });
+      selectedBadge.textContent = `Đã chọn: ${selected.size} ghế`;
+      if (!seatLabels.length && !comboLabels.length) {
+        receiptSummary.textContent = 'Chưa chọn ghế hoặc bắp nước.';
+      } else {
+        const parts: string[] = [];
+        if (seatLabels.length) parts.push('Ghế: ' + seatLabels.join(', '));
+        if (comboLabels.length) parts.push('Combo: ' + comboLabels.join(', '));
+        receiptSummary.textContent = parts.join(' · ');
+      }
       const payable = pendingOrder ? Number(pendingOrder.tong_tien) : est;
       const discount = pendingOrder ? Number(pendingOrder.tien_giam || 0) : 0;
       total.textContent = pendingOrder
@@ -608,8 +851,19 @@
       cash.wrap.hidden = !isCash;
       quickCashRow.hidden = !isCash;
       change.hidden = !isCash;
-      const changeAmount = isCash ? Math.max(0, Number(cash.input.value || 0) - payable) : 0;
-      change.textContent = 'Tiền thối: ' + money(changeAmount);
+      if (isCash) {
+        const given = Math.max(0, Number(cash.input.value || 0));
+        const calc = typeof opsCore.computePosChange === 'function'
+          ? opsCore.computePosChange('TIEN_MAT', payable, given)
+          : { sufficient: given >= payable, change: Math.max(0, given - payable), shortfall: Math.max(0, payable - given) };
+        if (payable > 0 && !calc.sufficient) {
+          change.className = 'font-mono text-title-sm text-warning tabular-nums';
+          change.textContent = 'Còn thiếu: ' + money(calc.shortfall);
+        } else {
+          change.className = 'font-mono text-title-md text-success tabular-nums';
+          change.textContent = 'Tiền thối: ' + money(calc.change);
+        }
+      }
     };
 
     cash.input.addEventListener('input', update);
@@ -619,38 +873,54 @@
       update();
     });
 
-    show.addEventListener('change', async () => {
+    const loadScreeningSeats = async () => {
       seatsBox.replaceChildren();
       typeBox.replaceChildren();
       seatTypeList.replaceChildren();
       selected.clear();
       invalidateOrder();
       const id = show.value;
-      if (!id) return;
+      if (!id) {
+        update();
+        return;
+      }
       try {
         const result = await api<any>('/staff/pos/seats?screening=' + encodeURIComponent(id));
         (window as any).__posSeats = result.seats;
         prices = result.prices;
         ticketTypes = result.types;
+        const rowsMap = new Map<string, any[]>();
         result.seats.forEach((s: any) => {
-          const b = btn(
-            s.label,
-            'min-h-[44px] rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-label-sm tabular-nums disabled:bg-light-surface-dim disabled:text-light-on-surface-variant disabled:cursor-not-allowed'
-          );
-          b.disabled = !['TRONG'].includes(s.status);
-          b.addEventListener('click', () => {
-            if (selected.has(s.id)) {
-              selected.delete(s.id);
-              b.classList.remove('bg-light-primary', 'text-light-on-primary', 'border-light-primary');
-            } else {
-              selected.set(s.id, 'ADULT');
-              b.classList.add('bg-light-primary', 'text-light-on-primary', 'border-light-primary');
-            }
-            invalidateOrder();
-            renderSeatTypes();
-            update();
+          const rowKey = String(s.row || String(s.label || '').replace(/[0-9]+/g, '') || '?');
+          if (!rowsMap.has(rowKey)) rowsMap.set(rowKey, []);
+          rowsMap.get(rowKey)!.push(s);
+        });
+        rowsMap.forEach((rowSeats, rowKey) => {
+          const rowWrap = node('div', 'flex items-center gap-1.5');
+          rowWrap.append(node('span', 'w-5 text-center font-mono text-label-sm font-semibold text-light-on-surface-variant shrink-0', rowKey));
+          const rowBtns = node('div', 'flex items-center gap-1.5');
+          rowSeats.forEach((s: any) => {
+            const isDisabled = !['TRONG'].includes(s.status);
+            const b = btn(s.label, seatBaseClass(s.type, false, isDisabled));
+            b.disabled = isDisabled;
+            b.dataset.seatType = s.type || 'THUONG';
+            b.title = `${s.label} (${s.type === 'VIP' ? 'VIP' : s.type === 'SWEETBOX' ? 'Sweetbox' : 'Thường'}) · ${money(Number(s.price || 0))}`;
+            b.addEventListener('click', () => {
+              if (selected.has(s.id)) {
+                selected.delete(s.id);
+                b.className = seatBaseClass(s.type, false, false);
+              } else {
+                selected.set(s.id, 'ADULT');
+                b.className = seatBaseClass(s.type, true, false);
+              }
+              invalidateOrder();
+              renderSeatTypes();
+              update();
+            });
+            rowBtns.append(b);
           });
-          seatsBox.append(b);
+          rowWrap.append(rowBtns);
+          seatsBox.append(rowWrap);
         });
         ticketTypes.forEach((t: any) => {
           const b = btn(
@@ -672,7 +942,8 @@
       } catch (e) {
         msg(notice, (e as Error).message);
       }
-    });
+    };
+    show.addEventListener('change', () => { void loadScreeningSeats(); });
 
     const loadProducts = async () => {
       products = await api<any[]>('/staff/pos/products');
@@ -701,10 +972,15 @@
       });
     };
     await loadProducts();
-    renderSeatTypes();
-    update();
+    if (screenings.length > 0) {
+      show.value = String(screenings[0].id);
+      await loadScreeningSeats();
+    } else {
+      renderSeatTypes();
+      update();
+    }
 
-    reset.addEventListener('click', () => {
+    const performReset = () => {
       selected.clear();
       quantities.clear();
       pendingOrder = null;
@@ -713,11 +989,19 @@
       cash.input.value = '0';
       paymentMethod.value = 'TIEN_MAT';
       syncMethodBtns();
-      seatsBox.querySelectorAll('button').forEach(b => b.classList.remove('bg-light-primary', 'text-light-on-primary', 'border-light-primary'));
+      seatsBox.querySelectorAll('button').forEach(b => {
+        const el = b as HTMLButtonElement;
+        if (!el.disabled) el.className = seatBaseClass(el.dataset.seatType || 'THUONG', false, false);
+      });
       productBox.querySelectorAll('span.w-7').forEach(s => (s.textContent = '0'));
       renderSeatTypes();
       update();
-    });
+      toast('Đã làm mới đơn hàng tại quầy.', 'info');
+    };
+    reset.addEventListener('click', performReset);
+    if (headerResetBtn) {
+      headerResetBtn.onclick = performReset;
+    }
 
     const ensureOrder = async () => {
       if (!show.value || !selected.size) throw new Error('Chọn suất chiếu và ít nhất một ghế.');
@@ -778,88 +1062,276 @@
       }
     });
 
-    receiptCard.append(promo.wrap, calcOrder, orderInfo, total, node('span', 'text-label-sm font-label text-light-on-surface-variant', 'Phương thức thanh toán'), paymentMethod, methodGrid, cash.wrap, quickCashRow, change, pay, reset);
+    receiptCard.append(receiptSummary, promo.wrap, calcOrder, orderInfo, total, node('span', 'text-label-sm font-label text-light-on-surface-variant', 'Phương thức thanh toán'), paymentMethod, methodGrid, cash.wrap, quickCashRow, change, pay, reset);
     rightCol.append(receiptCard);
     layout.append(leftCol, rightCol);
     content.append(layout);
   }
 
-  // UX-06: Combo Express with 1-Tap Status Tabs & Toast Feedback
+  // UX-06: Full F&B Express Workspace (4 Live KPIs + 3-Stage Order Queue + Counter Stock Panel)
   async function renderCombos() {
     resetContent();
-    const p = panel('Hàng đợi đơn bắp nước Express');
-    const toolbar = node('div', 'flex flex-col md:flex-row md:items-end justify-between gap-gutter-md');
-    let currentStatus = 'pending';
 
+    const READY_STORAGE_KEY = 'xitrum.fb.ready.orders.v1';
+    const STOCK_STORAGE_KEY = 'xitrum.fb.stock.v1';
+
+    const readReadySet = (): Set<string> => {
+      try { return new Set(JSON.parse(localStorage.getItem(READY_STORAGE_KEY) || '[]')); } catch { return new Set(); }
+    };
+    const saveReadySet = (set: Set<string>) => {
+      try { localStorage.setItem(READY_STORAGE_KEY, JSON.stringify([...set])); } catch {}
+    };
+
+    type StockItem = { id: string; name: string; unit: string; qty: number; image: string };
+    const defaultStock: StockItem[] = [
+      { id: 'pop-butter', name: 'Bắp rang vị bơ lớn', unit: 'hộp', qty: 42, image: '../assets/images/combo-couple.png' },
+      { id: 'pop-caramel', name: 'Bắp Caramel mật ong', unit: 'hộp', qty: 8, image: '../assets/images/snack-bap-caramel.png' },
+      { id: 'tea-peach', name: 'Trà Đào Cam Sả 700ml', unit: 'ly', qty: 26, image: '../assets/images/drink-tra-dao-cam-sa.png' },
+      { id: 'soda-fresh', name: 'Nước ngọt tươi (Pepsi / 7Up)', unit: 'ly', qty: 54, image: '../assets/images/combo-solo.png' },
+    ];
+    const readStock = (): StockItem[] => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STOCK_STORAGE_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch {}
+      return defaultStock.map(x => ({ ...x }));
+    };
+    const saveStock = (items: StockItem[]) => {
+      try { localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(items)); } catch {}
+    };
+
+    const readyOrders = readReadySet();
+    const stockItems = readStock();
+
+    // 1. Top 4 KPI Cards (matching bap-nuoc.html Stitch layout)
+    const kpiGrid = node('section', 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md');
+    const makeKpi = (title: string, iconName: string, subText: string, accentCls: string) => {
+      const card = node('article', 'rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm');
+      const top = node('div', 'flex items-center justify-between');
+      top.append(node('span', 'font-label text-label-sm text-light-on-surface-variant', title));
+      const ic = node('span', 'w-8 h-8 rounded bg-light-surface-variant flex items-center justify-center ' + accentCls);
+      ic.innerHTML = `<span class="material-symbols-outlined text-title-md" aria-hidden="true">${iconName}</span>`;
+      top.append(ic);
+      const val = node('span', 'font-mono text-headline-md tabular-nums ' + (accentCls.includes('warning') ? 'text-warning' : 'text-light-on-surface'), '00');
+      const sub = node('span', 'font-label text-label-sm truncate ' + accentCls, subText);
+      card.append(top, val, sub);
+      kpiGrid.append(card);
+      return { val, sub };
+    };
+    const kpiPrep = makeKpi('Đơn đang chuẩn bị', 'skillet', 'Đơn mới chờ ra món', 'text-warning');
+    const kpiReady = makeKpi('Chờ khách nhận', 'takeout_dining', 'Đã xong món tại quầy', 'text-light-primary');
+    const kpiDone = makeKpi('Đã giao trong ca', 'task_alt', 'Đồng bộ trực tiếp DB', 'text-success');
+    const kpiStock = makeKpi('Cảnh báo tồn kho', 'inventory_2', 'Kiểm tra nguyên liệu', 'text-warning');
+
+    // 2. 12-Col Split: Left 7 Cols Express Queue + Right 5 Cols Counter Stock
+    const split = node('section', 'grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start');
+
+    // Left 7 Cols: Express Order Queue
+    const queueCard = node('div', 'lg:col-span-7 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md');
+    const queueHead = node('div', 'flex flex-wrap items-center justify-between gap-gutter-sm');
+    queueHead.append(node('h3', 'font-headline text-title-md text-light-on-surface', 'Hàng đợi đơn bắp nước Express'));
+
+    let currentScope: 'active' | 'all' = 'active';
+    const scopeWrap = node('div', 'inline-flex rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5');
+    const scopeActiveBtn = btn('Hôm nay & sắp chiếu', '');
+    const scopeAllBtn = btn('Toàn bộ lịch sử', '');
+    const syncScopeBtns = () => {
+      scopeActiveBtn.className = currentScope === 'active'
+        ? 'min-h-[34px] px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
+        : 'min-h-[34px] px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-primary font-label text-label-sm whitespace-nowrap transition-colors';
+      scopeAllBtn.className = currentScope === 'all'
+        ? 'min-h-[34px] px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap transition-colors'
+        : 'min-h-[34px] px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-primary font-label text-label-sm whitespace-nowrap transition-colors';
+    };
+    scopeWrap.append(scopeActiveBtn, scopeAllBtn);
+    queueHead.append(scopeWrap);
+    syncScopeBtns();
+
+    const searchWrap = node('div', 'flex items-end gap-2 w-full');
+    const search = field('Tìm mã đặt chỗ / số vé', 'search');
+    search.wrap.classList.add('flex-1');
+    search.input.placeholder = 'VD: XT-2512-... rồi nhấn Enter';
+    const searchBtn = btn('Tìm');
+    searchWrap.append(search.wrap, searchBtn);
+
+    type ComboFilter = 'all' | 'prep' | 'ready' | 'done';
+    let currentFilter: ComboFilter = 'prep';
     const tabsWrap = node('div', 'flex flex-wrap gap-2');
     tabsWrap.setAttribute('role', 'tablist');
-    const tabDefs: [string, string][] = [
-      ['pending', 'Chờ giao'],
-      ['claimed', 'Đã giao'],
+    const tabDefs: [ComboFilter, string][] = [
+      ['prep', 'Đang chuẩn bị'],
+      ['ready', 'Chờ khách nhận'],
+      ['done', 'Đã giao'],
       ['all', 'Tất cả'],
     ];
     const tabBtns: HTMLButtonElement[] = [];
     const syncTabs = () => {
       tabBtns.forEach(tb => {
-        const active = tb.dataset.status === currentStatus;
+        const active = tb.dataset.status === currentFilter;
         tb.setAttribute('aria-selected', active ? 'true' : 'false');
         tb.className = active
-          ? 'min-h-[44px] px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
-          : 'min-h-[44px] px-4 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm';
+          ? 'min-h-[40px] px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
+          : 'min-h-[40px] px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm whitespace-nowrap';
       });
     };
 
-    const searchWrap = node('div', 'flex items-end gap-2 flex-1 max-w-md');
-    const search = field('Tìm mã đặt chỗ / số vé', 'search');
-    search.wrap.classList.add('flex-1');
-    search.input.placeholder = 'Nhập mã đặt chỗ rồi nhấn Enter...';
-    const searchBtn = btn('Tìm');
-    searchWrap.append(search.wrap, searchBtn);
+    const summaryBar = node('div', 'flex items-center justify-between gap-2 text-label-sm text-light-on-surface-variant');
+    const list = node('div', 'flex flex-col gap-gutter-sm');
+    const pagerWrap = node('div', 'flex justify-center pt-1');
 
-    const list = node('div', 'grid grid-cols-1 md:grid-cols-2 gap-gutter-md');
+    let allRows: any[] = [];
+    let visibleLimit = 10;
+
+    const getOrderStage = (row: any): 'prep' | 'ready' | 'done' => {
+      const allClaimed = row.claimed === true || (Array.isArray(row.items) && row.items.length > 0 && row.items.every((it: any) => Boolean(it.claimedAt)));
+      if (allClaimed) return 'done';
+      return readyOrders.has(String(row.orderId)) ? 'ready' : 'prep';
+    };
+
+    const updateKpis = () => {
+      let prepCount = 0;
+      let readyCount = 0;
+      let doneCount = 0;
+      allRows.forEach(r => {
+        const st = getOrderStage(r);
+        if (st === 'prep') prepCount++;
+        else if (st === 'ready') readyCount++;
+        else doneCount++;
+      });
+      const pad2 = (n: number) => (n < 10 ? '0' + n : String(n));
+      kpiPrep.val.textContent = pad2(prepCount);
+      kpiReady.val.textContent = pad2(readyCount);
+      kpiDone.val.textContent = pad2(doneCount);
+
+      const countsMap: Record<ComboFilter, number> = {
+        prep: prepCount,
+        ready: readyCount,
+        done: doneCount,
+        all: allRows.length,
+      };
+      tabDefs.forEach(([v, l], idx) => {
+        if (tabBtns[idx]) tabBtns[idx].textContent = `${l} (${countsMap[v]})`;
+      });
+
+      const lowItems = stockItems.filter(s => s.qty <= 10);
+      kpiStock.val.textContent = pad2(lowItems.length) + ' món';
+      kpiStock.sub.textContent = lowItems.length
+        ? lowItems[0].name + ' còn ' + lowItems[0].qty + ' ' + lowItems[0].unit
+        : 'Tất cả nguyên liệu đủ phục vụ';
+    };
+
+    const renderList = () => {
+      list.replaceChildren();
+      pagerWrap.replaceChildren();
+      updateKpis();
+
+      const filtered = allRows.filter(r => currentFilter === 'all' || getOrderStage(r) === currentFilter);
+      if (!filtered.length) {
+        summaryBar.textContent = '0 đơn hàng trong mục này';
+        list.append(node('p', 'text-body-md text-light-on-surface-variant py-6 text-center', 'Không có đơn phù hợp.'));
+        return;
+      }
+      const slice = filtered.slice(0, visibleLimit);
+      summaryBar.textContent = `Đang hiển thị ${slice.length} / ${filtered.length} đơn`;
+
+      slice.forEach(row => {
+        const stage = getOrderStage(row);
+        const cardCls = stage === 'ready'
+          ? 'rounded-md border border-light-primary/50 bg-light-surface-container-lowest p-gutter-md flex flex-col gap-2 shadow-sm'
+          : 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-2';
+        const card = node('article', cardCls);
+
+        const topRow = node('div', 'flex flex-wrap items-center justify-between gap-2');
+        const leftMeta = node('div', 'flex flex-wrap items-center gap-2');
+        leftMeta.append(node('span', 'font-mono text-title-md text-light-primary tabular-nums', row.bookingCode || row.orderCode));
+
+        const stageBadge = stage === 'done'
+          ? node('span', 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-label text-label-sm', 'Đã giao')
+          : stage === 'ready'
+            ? node('span', 'px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm', 'Chờ khách nhận')
+            : node('span', 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-label text-label-sm', 'Đang chuẩn bị');
+        leftMeta.append(stageBadge);
+
+        topRow.append(leftMeta);
+
+        // Quick 2-step prep toggle ("Xong món" -> moves to Chờ khách nhận)
+        if (stage === 'prep') {
+          const readyBtn = btn('Xong món', 'min-h-[38px] px-3 py-1 rounded border border-light-primary bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant font-label text-label-sm whitespace-nowrap');
+          readyBtn.addEventListener('click', () => {
+            readyOrders.add(String(row.orderId));
+            saveReadySet(readyOrders);
+            toast('Đã báo xong món đơn ' + (row.bookingCode || row.orderCode) + ' — chuyển sang Chờ khách nhận.', 'info');
+            renderList();
+          });
+          topRow.append(readyBtn);
+        }
+
+        card.append(
+          topRow,
+          node('p', 'text-body-sm text-light-on-surface', row.movie + ' · ' + date(row.starts) + ' · ' + row.room),
+          node('p', 'text-label-sm text-light-on-surface-variant', (row.customer ? 'Khách: ' + row.customer + ' · ' : '') + 'Ghế: ' + (row.seats || '—'))
+        );
+
+        (row.items || []).forEach((it: any) => {
+          const line = node('div', 'flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/60');
+          line.append(node('span', 'text-body-sm font-medium text-light-on-surface', it.quantity + ' × ' + it.name));
+          if (it.claimedAt) {
+            line.append(node('span', 'font-mono text-label-sm text-success', 'Hoàn tất'));
+          } else {
+            const claim = btn('Xác nhận đã giao', 'min-h-[40px] px-3 py-1.5 rounded bg-light-primary text-light-on-primary text-label-sm font-label hover:bg-light-primary-container disabled:opacity-50 whitespace-nowrap');
+            claim.addEventListener('click', async () => {
+              claim.disabled = true;
+              try {
+                await api('/staff/combos/claim', { orderId: row.orderId, productId: it.productId });
+                readyOrders.delete(String(row.orderId));
+                saveReadySet(readyOrders);
+                toast('Đã xác nhận giao ' + it.name + '.', 'success');
+                await load();
+              } catch (e) {
+                msg(notice, (e as Error).message);
+                claim.disabled = false;
+              }
+            });
+            line.append(claim);
+          }
+          card.append(line);
+        });
+        list.append(card);
+      });
+
+      if (filtered.length > visibleLimit) {
+        const moreBtn = btn(`Xem thêm (${filtered.length - visibleLimit} đơn còn lại)`, 'min-h-[44px] px-5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-sm hover:border-light-primary');
+        moreBtn.addEventListener('click', () => {
+          visibleLimit += 10;
+          renderList();
+        });
+        pagerWrap.append(moreBtn);
+      }
+    };
 
     const load = async () => {
-      list.replaceChildren();
+      visibleLimit = 10;
       try {
-        const rows = await api<any[]>('/staff/combos?status=' + currentStatus + '&q=' + encodeURIComponent(search.input.value.trim()));
-        if (!rows.length) {
-          list.append(node('p', 'text-body-md text-light-on-surface-variant col-span-full py-6 text-center', 'Không có đơn phù hợp.'));
-        }
-        rows.forEach(row => {
-          const card = node('article', 'rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-2');
-          card.append(
-            node('p', 'font-mono text-title-md text-light-primary', row.bookingCode || row.orderCode),
-            node('p', 'text-body-sm text-light-on-surface', row.movie + ' · ' + date(row.starts) + ' · ' + row.room),
-            node('p', 'text-label-sm text-light-on-surface-variant', 'Ghế: ' + (row.seats || '—'))
-          );
-          (row.items || []).forEach((it: any) => {
-            const line = node('div', 'flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/60');
-            line.append(node('span', 'text-body-sm font-medium', it.quantity + ' × ' + it.name));
-            if (it.claimedAt) {
-              line.append(node('span', 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-label-sm font-label', 'Đã giao'));
-            } else {
-              const claim = btn('Xác nhận đã giao', 'min-h-[40px] px-3 py-1.5 rounded bg-light-primary text-light-on-primary text-label-sm font-label hover:bg-light-primary-container disabled:opacity-50');
-              claim.addEventListener('click', async () => {
-                claim.disabled = true;
-                try {
-                  await api('/staff/combos/claim', { orderId: row.orderId, productId: it.productId });
-                  toast('Đã xác nhận giao ' + it.name + '.', 'success');
-                  await load();
-                } catch (e) {
-                  msg(notice, (e as Error).message);
-                  claim.disabled = false;
-                }
-              });
-              line.append(claim);
-            }
-            card.append(line);
-          });
-          list.append(card);
-        });
+        allRows = await api<any[]>(
+          '/staff/combos?status=all&scope=' + encodeURIComponent(currentScope) + '&q=' + encodeURIComponent(search.input.value.trim())
+        );
+        renderList();
       } catch (e) {
         msg(notice, (e as Error).message);
       }
     };
+    scopeActiveBtn.addEventListener('click', () => {
+      if (currentScope === 'active') return;
+      currentScope = 'active';
+      syncScopeBtns();
+      void load();
+    });
+    scopeAllBtn.addEventListener('click', () => {
+      if (currentScope === 'all') return;
+      currentScope = 'all';
+      syncScopeBtns();
+      void load();
+    });
 
     tabDefs.forEach(([v, l]) => {
       const tb = node('button', '', l) as HTMLButtonElement;
@@ -867,9 +1339,10 @@
       tb.dataset.status = v;
       tb.setAttribute('role', 'tab');
       tb.addEventListener('click', () => {
-        currentStatus = v;
+        currentFilter = v;
+        visibleLimit = 10;
         syncTabs();
-        void load();
+        renderList();
       });
       tabBtns.push(tb);
       tabsWrap.append(tb);
@@ -886,9 +1359,70 @@
         void load();
       }
     });
-    toolbar.append(tabsWrap, searchWrap);
-    p.append(toolbar, list);
-    content.append(p);
+
+    queueCard.append(queueHead, tabsWrap, searchWrap, summaryBar, list, pagerWrap);
+
+    // Right 5 Cols: Quick Counter Stock (Restored from Gia Huy's F&B Express workspace!)
+    const stockCard = node('div', 'lg:col-span-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md');
+    const stockHead = node('div', 'flex items-center justify-between gap-gutter-sm');
+    stockHead.append(
+      node('h3', 'font-headline text-title-md text-light-on-surface', 'Tồn kho nhanh tại quầy'),
+      node('span', 'font-label text-label-sm text-light-on-surface-variant', 'Cập nhật trực tiếp')
+    );
+    const stockList = node('div', 'flex flex-col gap-gutter-sm');
+
+    const renderStock = () => {
+      stockList.replaceChildren();
+      stockItems.forEach(item => {
+        const row = node('div', 'rounded-md border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2.5');
+        const top = node('div', 'flex items-center gap-3 min-w-0');
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.name;
+        img.className = 'w-11 h-11 rounded object-cover shrink-0';
+        const info = node('div', 'flex flex-col min-w-0 flex-1');
+        const isEmpty = item.qty <= 0;
+        const isLow = item.qty > 0 && item.qty <= 10;
+        info.append(
+          node('span', 'font-label text-label-lg text-light-on-surface leading-snug', item.name),
+          node('span', 'font-mono text-label-sm tabular-nums ' + (isEmpty ? 'text-light-error' : isLow ? 'text-warning' : 'text-light-on-surface-variant'),
+            isEmpty ? 'Hết hàng (0 ' + item.unit + ')' : 'Còn ' + (item.qty < 10 ? '0' + item.qty : item.qty) + ' ' + item.unit)
+        );
+        top.append(img, info);
+
+        const bottom = node('div', 'flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/60');
+        const badge = node('span', 'px-2.5 py-0.5 rounded-full border text-label-sm font-label whitespace-nowrap ' +
+          (isEmpty ? 'bg-red-50 border-red-200 text-light-error' : isLow ? 'bg-amber-50 border-amber-200 text-warning' : 'bg-light-surface-container-lowest border-light-outline-variant text-success'),
+          isEmpty ? 'Hết hàng' : isLow ? 'Sắp hết' : 'Còn hàng');
+
+        const ctrl = node('div', 'inline-flex items-center gap-1.5 shrink-0');
+        const minus = btn('−', 'w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
+        minus.setAttribute('aria-label', 'Giảm tồn kho ' + item.name);
+        const plus = btn('+', 'w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-body-md');
+        plus.setAttribute('aria-label', 'Tăng tồn kho ' + item.name);
+        minus.addEventListener('click', () => {
+          item.qty = Math.max(0, item.qty - 1);
+          saveStock(stockItems);
+          renderStock();
+          updateKpis();
+        });
+        plus.addEventListener('click', () => {
+          item.qty = Math.min(999, item.qty + 1);
+          saveStock(stockItems);
+          renderStock();
+          updateKpis();
+        });
+        ctrl.append(minus, plus);
+        bottom.append(badge, ctrl);
+        row.append(top, bottom);
+        stockList.append(row);
+      });
+    };
+
+    renderStock();
+    stockCard.append(stockHead, stockList);
+    split.append(queueCard, stockCard);
+    content.append(kpiGrid, split);
     await load();
   }
 
