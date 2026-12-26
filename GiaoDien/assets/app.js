@@ -485,11 +485,17 @@
   // 6. Live Movie Search Modal (wires all "Tìm kiếm phim" buttons on web & mobile)
   var FALLBACK_MOVIES = [
     { title: 'Dune: Hành Tinh Cát – Phần Hai', genre: 'Viễn tưởng, Hành động • 166 phút', format: 'IMAX 2D', age: 'T16', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=bien-nien-su-hanh-tinh-cat', seatHref: 'chon-ghe.html?movie=bien-nien-su-hanh-tinh-cat' },
+    { title: 'Dune: Hành Tinh Cát (Phần Một)', genre: 'Viễn tưởng, Phiêu lưu • 155 phút', format: 'IMAX 2D', age: 'T13', rating: '9.1', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=dune-hanh-tinh-cat-phan-mot', seatHref: 'chon-ghe.html?movie=dune-hanh-tinh-cat-phan-mot' },
     { title: 'Đào, Phở và Piano', genre: 'Lịch sử, Tâm lý • 100 phút', format: '2D Phụ đề', age: 'T13', rating: '8.9', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mua-dong-ha-noi-1946', seatHref: 'chon-ghe.html?movie=mua-dong-ha-noi-1946' },
+    { title: 'Vùng Đất Linh Hồn', genre: 'Hoạt hình, Gia đình • 125 phút', format: 'Studio Ghibli', age: 'P', rating: '9.3', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' },
+    { title: 'Lâu Đài Di Động Của Howl', genre: 'Hoạt hình, Kỳ ảo • 119 phút', format: 'Studio Ghibli', age: 'P', rating: '9.1', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=lau-dai-di-dong-cua-howl', seatHref: 'chon-ghe.html?movie=lau-dai-di-dong-cua-howl' },
+    { title: 'Hàng Xóm Của Tôi Là Totoro', genre: 'Hoạt hình, Gia đình • 86 phút', format: 'Studio Ghibli', age: 'P', rating: '9.2', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=hang-xom-cua-toi-la-totoro', seatHref: 'chon-ghe.html?movie=hang-xom-cua-toi-la-totoro' },
+    { title: 'Công Chúa Mononoke', genre: 'Hoạt hình, Phiêu lưu • 134 phút', format: 'Studio Ghibli', age: 'T13', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=cong-chua-mononoke', seatHref: 'chon-ghe.html?movie=cong-chua-mononoke' },
     { title: 'Người Dơi: Vạch Trần Sự Thật', genre: 'Hành động, Hình sự • 176 phút', format: '2D Phụ đề', age: 'T16', rating: '8.5', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=mat-ma-dem-mua', seatHref: 'chon-ghe.html?movie=mat-ma-dem-mua' },
-    { title: 'Vùng Đất Linh Hồn', genre: 'Hoạt hình, Gia đình • 125 phút', format: '2D Lồng tiếng', age: 'P', rating: '9.0', upcoming: false, detailHref: 'chi-tiet-phim.html?movie=khu-vuon-den-long', seatHref: 'chon-ghe.html?movie=khu-vuon-den-long' },
     { title: 'La La Land: Những Kẻ Khờ Mộng Mơ', genre: 'Tâm lý, Âm nhạc • 128 phút', format: '2D Phụ đề', age: 'T13', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=anh-trang-phuong-nam', seatHref: 'chon-ghe.html?movie=anh-trang-phuong-nam' },
-    { title: 'Avatar: Dòng Chảy Của Nước', genre: 'Viễn tưởng, Phiêu lưu • 192 phút', format: 'IMAX 2D', age: 'T13', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=tieng-vong-dai-duong', seatHref: 'chon-ghe.html?movie=tieng-vong-dai-duong' }
+    { title: 'Avatar: Dòng Chảy Của Nước', genre: 'Viễn tưởng, Phiêu lưu • 192 phút', format: 'IMAX 2D', age: 'T13', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=tieng-vong-dai-duong', seatHref: 'chon-ghe.html?movie=tieng-vong-dai-duong' },
+    { title: 'Dịch Vụ Giao Hàng Của Phù Thủy Kiki', genre: 'Hoạt hình, Kỳ ảo • 103 phút', format: 'Studio Ghibli', age: 'P', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=dich-vu-giao-hang-cua-kiki', seatHref: 'chon-ghe.html?movie=dich-vu-giao-hang-cua-kiki' },
+    { title: 'Cô Bé Người Cá Ponyo', genre: 'Hoạt hình, Gia đình • 101 phút', format: 'Studio Ghibli', age: 'P', rating: '', upcoming: true, detailHref: 'chi-tiet-phim.html?movie=co-be-nguoi-ca-ponyo', seatHref: 'chon-ghe.html?movie=co-be-nguoi-ca-ponyo' }
   ];
 
   function extractMoviesFromDom() {
@@ -724,16 +730,33 @@
       originalTitle: 'Dune: Part Two',
       duration: 166,
       ratingAge: 'T16',
+      score: 9.2,
+      trailerId: 'Way9Dexny3w',
       genres: ['Viễn tưởng', 'Hành động'],
       director: 'Denis Villeneuve',
       cast: ['Timothée Chalamet', 'Zendaya', 'Rebecca Ferguson', 'Javier Bardem'],
       description: 'Paul Atreides hợp sức cùng Chani và người Fremen trên sa mạc Arrakis trong siêu phẩm IMAX 4K của đạo diễn Denis Villeneuve.'
+    },
+    'dune-hanh-tinh-cat-phan-mot': {
+      title: 'Dune: Hành Tinh Cát (Phần Một)',
+      originalTitle: 'Dune: Part One',
+      duration: 155,
+      ratingAge: 'T13',
+      score: 9.1,
+      trailerId: '8g18jFHCLXk',
+      bannerUrl: '../assets/images/banner-hanh-tinh-cat.png',
+      genres: ['Viễn tưởng', 'Phiêu lưu'],
+      director: 'Denis Villeneuve',
+      cast: ['Timothée Chalamet', 'Rebecca Ferguson', 'Oscar Isaac', 'Zendaya'],
+      description: 'Khởi đầu hành trình định mệnh của Paul Atreides khi gia tộc Atreides tiếp quản hành tinh sa mạc Arrakis dưới hai mặt trời rực lửa.'
     },
     'mua-dong-ha-noi-1946': {
       title: 'Đào, Phở và Piano',
       originalTitle: 'Peach Blossom, Pho and Piano',
       duration: 100,
       ratingAge: 'T13',
+      score: 8.9,
+      trailerId: 'qn1t_biQigc',
       genres: ['Lịch sử', 'Tâm lý'],
       director: 'Phi Tiến Sơn',
       cast: ['Doãn Quốc Đam', 'Cao Thị Thùy Linh', 'NSND Trần Lực', 'NSƯT Nguyệt Hằng'],
@@ -744,16 +767,56 @@
       originalTitle: 'Spirited Away',
       duration: 125,
       ratingAge: 'P',
+      score: 9.3,
+      trailerId: 'ByXuk9QqQkk',
       genres: ['Hoạt hình', 'Gia đình'],
       director: 'Hayao Miyazaki',
       cast: ['Rumi Hiiragi', 'Miyu Irino', 'Mari Natsuki'],
       description: 'Kiệt tác hoạt hình của Hayao Miyazaki: cô bé Chihiro lạc vào thế giới linh hồn rực rỡ ánh đèn và hành trình giải cứu cha mẹ.'
+    },
+    'lau-dai-di-dong-cua-howl': {
+      title: 'Lâu Đài Di Động Của Howl',
+      originalTitle: "Howl's Moving Castle",
+      duration: 119,
+      ratingAge: 'P',
+      score: 9.1,
+      trailerId: 'iwROgK94zcM',
+      genres: ['Hoạt hình', 'Kỳ ảo', 'Lãng mạn'],
+      director: 'Hayao Miyazaki',
+      cast: ['Chieko Baisho', 'Takuya Kimura', 'Akihiro Miwa'],
+      description: 'Cô gái làm mũ Sophie bị dính lời nguyền hóa thành bà lão và bước lên tòa lâu đài bay kỳ diệu của pháp sư bí ẩn Howl.'
+    },
+    'hang-xom-cua-toi-la-totoro': {
+      title: 'Hàng Xóm Của Tôi Là Totoro',
+      originalTitle: 'My Neighbor Totoro',
+      duration: 86,
+      ratingAge: 'P',
+      score: 9.2,
+      trailerId: '92a7Hj0ijLs',
+      genres: ['Hoạt hình', 'Gia đình', 'Kỳ ảo'],
+      director: 'Hayao Miyazaki',
+      cast: ['Noriko Hidaka', 'Chika Sakamoto', 'Hitoshi Takagi'],
+      description: 'Hai chị em Satsuki và Mei chuyển về miền quê xanh mát và gặp gỡ thần rừng khổng lồ Totoro cùng chuyến xe buýt Mèo kỳ diệu.'
+    },
+    'cong-chua-mononoke': {
+      title: 'Công Chúa Mononoke',
+      originalTitle: 'Princess Mononoke',
+      duration: 134,
+      ratingAge: 'T13',
+      score: 9.0,
+      trailerId: '4OiMOHRDs14',
+      genres: ['Hoạt hình', 'Phiêu lưu', 'Kỳ ảo'],
+      director: 'Hayao Miyazaki',
+      cast: ['Yoji Matsuda', 'Yuriko Ishida', 'Yuko Tanaka'],
+      description: 'Hoàng tử Ashitaka bị vướng vào cuộc chiến khốc liệt giữa các vị thần rừng cổ đại và công chúa sói San với thị trấn luyện thép.'
     },
     'mat-ma-dem-mua': {
       title: 'Người Dơi: Vạch Trần Sự Thật',
       originalTitle: 'The Batman',
       duration: 176,
       ratingAge: 'T16',
+      score: 8.5,
+      trailerId: 'mqqft2x_Aa4',
       genres: ['Hành động', 'Hình sự'],
       director: 'Matt Reeves',
       cast: ['Robert Pattinson', 'Zoë Kravitz', 'Paul Dano', 'Colin Farrell'],
@@ -764,6 +827,8 @@
       originalTitle: 'La La Land',
       duration: 128,
       ratingAge: 'T13',
+      score: 8.8,
+      trailerId: '0pdqf4P9MB8',
       genres: ['Tâm lý', 'Âm nhạc'],
       director: 'Damien Chazelle',
       cast: ['Ryan Gosling', 'Emma Stone', 'John Legend'],
@@ -774,20 +839,52 @@
       originalTitle: 'Avatar: The Way of Water',
       duration: 192,
       ratingAge: 'T13',
+      score: 8.7,
+      trailerId: 'd9MyW72ELq0',
       genres: ['Viễn tưởng', 'Phiêu lưu'],
       director: 'James Cameron',
       cast: ['Sam Worthington', 'Zoe Saldaña', 'Sigourney Weaver', 'Kate Winslet'],
       description: 'Gia đình Jake Sully rời rừng xanh để tìm nơi trú ẩn cùng bộ tộc đại dương Metkayina giữa biển cả kỳ vĩ của Pandora.'
+    },
+    'dich-vu-giao-hang-cua-kiki': {
+      title: 'Dịch Vụ Giao Hàng Của Phù Thủy Kiki',
+      originalTitle: "Kiki's Delivery Service",
+      duration: 103,
+      ratingAge: 'P',
+      score: 8.9,
+      trailerId: '4bG17OYs-GA',
+      genres: ['Hoạt hình', 'Kỳ ảo', 'Gia đình'],
+      director: 'Hayao Miyazaki',
+      cast: ['Minami Takayama', 'Rei Sakuma', 'Kappei Yamaguchi'],
+      description: 'Cô phù thủy nhỏ 13 tuổi Kiki cùng chú mèo đen Jiji rời nhà đến thành phố ven biển lập nghiệp bằng dịch vụ giao hàng trên chổi bay.'
+    },
+    'co-be-nguoi-ca-ponyo': {
+      title: 'Cô Bé Người Cá Ponyo',
+      originalTitle: 'Ponyo',
+      duration: 101,
+      ratingAge: 'P',
+      score: 8.8,
+      trailerId: 'CsR3KVgBzSM',
+      genres: ['Hoạt hình', 'Gia đình', 'Phiêu lưu'],
+      director: 'Hayao Miyazaki',
+      cast: ['Yuria Nara', 'Hiroki Doi', 'Tomoko Yamaguchi'],
+      description: 'Nàng cá vàng phép thuật Ponyo đem lòng quý mến cậu bé Sosuke bên vách đá ven biển và ước mơ trở thành con người.'
     }
   };
 
   var TRAILER_IMG_BY_SLUG = {
     'bien-nien-su-hanh-tinh-cat': '../assets/images/trailer-bien-nien-su-hanh-tinh-cat.jpg',
+    'dune-hanh-tinh-cat-phan-mot': '../assets/images/poster-hanh-tinh-cat.png',
     'mua-dong-ha-noi-1946': '../assets/images/trailer-mua-dong-ha-noi-1946.jpg',
     'khu-vuon-den-long': '../assets/images/trailer-khu-vuon-den-long.jpg',
+    'lau-dai-di-dong-cua-howl': '../assets/images/trailer-lau-dai-di-dong-cua-howl.jpg',
+    'hang-xom-cua-toi-la-totoro': '../assets/images/trailer-hang-xom-cua-toi-la-totoro.jpg',
+    'cong-chua-mononoke': '../assets/images/trailer-cong-chua-mononoke.jpg',
     'mat-ma-dem-mua': '../assets/images/trailer-mat-ma-dem-mua.jpg',
     'anh-trang-phuong-nam': '../assets/images/trailer-anh-trang-phuong-nam.jpg',
-    'tieng-vong-dai-duong': '../assets/images/trailer-tieng-vong-dai-duong.jpg'
+    'tieng-vong-dai-duong': '../assets/images/trailer-tieng-vong-dai-duong.jpg',
+    'dich-vu-giao-hang-cua-kiki': '../assets/images/trailer-dich-vu-giao-hang-cua-kiki.jpg',
+    'co-be-nguoi-ca-ponyo': '../assets/images/trailer-co-be-nguoi-ca-ponyo.jpg'
   };
 
   function resolvePosterUrl(key, slug) {
@@ -799,9 +896,14 @@
   function vnDateParts(iso) {
     var d = new Date(iso);
     var dayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-    var labelStr = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', day: '2-digit', month: '2-digit' }).format(d);
+    var todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var ddmm = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' }).format(d);
+    var weekday = dayStr === todayStr
+      ? 'Hôm nay'
+      : new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' }).format(d);
+    var labelStr = weekday + ' · ' + ddmm;
     var timeStr = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
-    return { dayKey: dayStr, dayLabel: labelStr, time: timeStr };
+    return { dayKey: dayStr, weekday: weekday, ddmm: ddmm, dayLabel: labelStr, time: timeStr };
   }
 
   function formatVnd(v) {
@@ -832,19 +934,32 @@
         var fallbackMovie = CANONICAL_MOVIE_BY_SLUG[staticSlug];
         if (fallbackMovie) {
           var fallbackImg = TRAILER_IMG_BY_SLUG[staticSlug] || '../assets/images/trailer-bien-nien-su-hanh-tinh-cat.jpg';
+          var fallbackBanner = fallbackMovie.bannerUrl || fallbackImg;
           document.title = fallbackMovie.title + ' — XiTrum Cinemas';
           document.querySelectorAll('[data-detail-title]').forEach(function (el) { el.textContent = fallbackMovie.title; });
           document.querySelectorAll('[data-detail-breadcrumb]').forEach(function (el) { el.textContent = fallbackMovie.title; });
           document.querySelectorAll('[data-detail-age]').forEach(function (el) { el.textContent = fallbackMovie.ratingAge || 'P'; });
           document.querySelectorAll('[data-detail-duration]').forEach(function (el) { el.textContent = fallbackMovie.duration + ' phút'; });
+          if (fallbackMovie.score) {
+            document.querySelectorAll('[data-detail-score]').forEach(function (el) { el.textContent = String(fallbackMovie.score); });
+          }
           document.querySelectorAll('[data-detail-description]').forEach(function (el) { el.textContent = fallbackMovie.description; });
           document.querySelectorAll('[data-detail-genres]').forEach(function (el) { el.textContent = fallbackMovie.genres.join(', '); });
           document.querySelectorAll('[data-detail-director]').forEach(function (el) { el.textContent = fallbackMovie.director; });
           document.querySelectorAll('[data-detail-cast]').forEach(function (el) { el.textContent = fallbackMovie.cast.join(', '); });
-          document.querySelectorAll('[data-detail-poster],[data-detail-banner],[data-detail-trailer-img],[data-detail-modal-img]').forEach(function (img) {
+          document.querySelectorAll('[data-detail-poster]').forEach(function (img) {
             img.setAttribute('src', fallbackImg);
             img.setAttribute('alt', fallbackMovie.title);
           });
+          document.querySelectorAll('[data-detail-banner],[data-detail-trailer-img],[data-detail-modal-img]').forEach(function (img) {
+            img.setAttribute('src', fallbackBanner);
+            img.setAttribute('alt', fallbackMovie.title);
+          });
+          if (fallbackMovie.trailerId) {
+            document.querySelectorAll('[data-detail-trailer-link]').forEach(function (a) {
+              a.setAttribute('href', 'https://www.youtube.com/watch?v=' + fallbackMovie.trailerId);
+            });
+          }
           var staticModalTitle = document.getElementById('trailer-modal-title');
           if (staticModalTitle) staticModalTitle.textContent = 'Trailer: ' + fallbackMovie.title + ' (YouTube HD)';
           document.querySelectorAll('[data-detail-book-cta]').forEach(function (a) {
@@ -871,14 +986,74 @@
       return screenings.filter(function (s) { return s.slug === slug; })[0] || null;
     }
 
-    // 1. Home page hydration (Web + Mobile)
+    // 1. Home page hydration (Web + Mobile) — 100% synced with DB (only DANG_CHIEU & SAP_CHIEU)
     if (isHome) {
-      // Update all movie-specific buy links with the real first screening id + movie slug
+      var nowPanel = document.getElementById('panel-now-showing');
+      var nowShowingMovies = movies.filter(function (m) { return m.status === 'DANG_CHIEU'; });
+      if (nowPanel && nowShowingMovies.length) {
+        nowPanel.innerHTML = nowShowingMovies.map(function (m) {
+          var first = firstScreeningFor(m.slug);
+          var firstDayKey = first ? vnDateParts(first.starts).dayKey : '';
+          var buyHref = first
+            ? 'chon-ghe.html?screening=' + encodeURIComponent(first.id) + '&movie=' + encodeURIComponent(m.slug) + '&date=' + encodeURIComponent(firstDayKey)
+            : 'chon-ghe.html?movie=' + encodeURIComponent(m.slug);
+          var posterImg = resolvePosterUrl(m.poster, m.slug);
+          var trailerHref = m.trailerUrl || (m.trailerId ? 'https://www.youtube.com/watch?v=' + m.trailerId : 'chi-tiet-phim.html?movie=' + encodeURIComponent(m.slug));
+          var age = String(m.ratingAge || 'P').toUpperCase();
+          var ageCls = age === 'T16' || age === 'T18' ? 'xt-age-badge--t16' : (age === 'T13' ? 'xt-age-badge--t13' : 'xt-age-badge--p');
+          var isGhibli = String(m.director || '').indexOf('Miyazaki') !== -1;
+          var hasImax = screenings.some(function (s) { return s.slug === m.slug && String(s.format || '').toUpperCase().indexOf('IMAX') !== -1; });
+          var topBadge = hasImax
+            ? '<div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs z-10"><span class="px-gutter-sm py-0.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm shadow-sm">IMAX</span></div>'
+            : (isGhibli
+              ? '<div class="absolute top-gutter-sm left-gutter-sm flex items-center gap-gutter-xs z-10"><span class="px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest/85 text-light-on-primary font-label text-label-sm shadow-sm">Ghibli</span></div>'
+              : '');
+          var genres = Array.isArray(m.genres) && m.genres.length ? m.genres.join(', ') + ' • ' : '';
+          var scoreStr = m.score ? Number(m.score).toFixed(1) : '8.8';
+          return '<article class="xt-poster-card group h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg hover:border-light-outline transition duration-state-change ease-state-change flex flex-col">' +
+            '<div class="relative aspect-[2/3] overflow-hidden bg-dark-surface-container-lowest">' +
+              '<img src="' + escapeHtml(posterImg) + '" alt="' + escapeHtml(m.title) + '" class="w-full h-full object-cover group-hover:scale-105 group-hover:brightness-90 transition duration-surface-enter">' +
+              '<div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/40 to-transparent pointer-events-none"></div>' +
+              topBadge +
+              '<div class="absolute bottom-gutter-sm right-gutter-sm z-10 flex flex-col items-end gap-1.5">' +
+                '<div class="px-2 py-0.5 rounded bg-dark-surface-container-lowest/90 text-accent font-mono text-label-sm font-bold flex items-center gap-1 tabular-nums">' +
+                  '<span class="material-symbols-outlined text-body-md text-accent" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true">star</span>' +
+                  escapeHtml(scoreStr) +
+                '</div>' +
+                '<span class="xt-age-badge ' + ageCls + '">' + escapeHtml(age) + '</span>' +
+              '</div>' +
+              '<div class="xt-poster-overlay">' +
+                '<a href="' + escapeHtml(buyHref) + '" data-movie-buy="' + escapeHtml(m.slug) + '" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg shadow-md">' +
+                  '<span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span><span>Mua vé</span>' +
+                '</a>' +
+                '<a href="' + escapeHtml(trailerHref) + '" target="_blank" rel="noopener noreferrer" class="xt-poster-overlay__btn min-h-[44px] w-40 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-white/75 bg-white/10 text-light-on-primary hover:bg-white/20 font-label text-label-lg">' +
+                  '<span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span><span>Trailer</span>' +
+                '</a>' +
+              '</div>' +
+            '</div>' +
+            '<div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">' +
+              '<div>' +
+                '<h3 class="font-headline text-title-lg text-light-on-surface text-balance"><a href="chi-tiet-phim.html?movie=' + escapeHtml(m.slug) + '" class="hover:opacity-75 transition-opacity">' + escapeHtml(m.title) + '</a></h3>' +
+                '<p class="font-body text-body-md text-light-on-surface-variant">' + escapeHtml(genres + (m.duration || 110) + ' phút') + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-xs">' +
+                '<a href="' + escapeHtml(buyHref) + '" data-movie-buy="' + escapeHtml(m.slug) + '" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:brightness-90 font-label text-label-lg transition duration-state-change">Mua vé</a>' +
+                '<a href="chi-tiet-phim.html?movie=' + escapeHtml(m.slug) + '" aria-label="Xem chi tiết ' + escapeHtml(m.title) + '" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-gutter-sm py-2 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors">' +
+                  '<span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>' +
+                '</a>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      // Update all remaining movie-specific buy links (hero / mobile) with real first screening id + movie slug + date
       document.querySelectorAll('a[data-movie-buy]').forEach(function (a) {
         var sl = a.getAttribute('data-movie-buy');
         var first = firstScreeningFor(sl);
+        var firstDay = first ? vnDateParts(first.starts).dayKey : '';
         a.setAttribute('href', first
-          ? 'chon-ghe.html?screening=' + encodeURIComponent(first.id) + '&movie=' + encodeURIComponent(sl)
+          ? 'chon-ghe.html?screening=' + encodeURIComponent(first.id) + '&movie=' + encodeURIComponent(sl) + '&date=' + encodeURIComponent(firstDay)
           : 'chon-ghe.html?movie=' + encodeURIComponent(sl));
       });
 
@@ -905,9 +1080,12 @@
         function syncQbHref() {
           var slug = qbMovie.value;
           var sid = qbTime.value;
-          qbSubmit.setAttribute('href', sid
-            ? 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug)
-            : 'chon-ghe.html?movie=' + encodeURIComponent(slug));
+          var dayKey = qbDate.value;
+          var q = [];
+          if (sid) q.push('screening=' + encodeURIComponent(sid));
+          if (slug) q.push('movie=' + encodeURIComponent(slug));
+          if (dayKey) q.push('date=' + encodeURIComponent(dayKey));
+          qbSubmit.setAttribute('href', 'chon-ghe.html' + (q.length ? '?' + q.join('&') : ''));
         }
 
         function syncQbTimes() {
@@ -946,7 +1124,7 @@
             syncQbTimes();
             return;
           }
-          qbDate.innerHTML = dateList.slice(0, 7).map(function (d) {
+          qbDate.innerHTML = dateList.map(function (d) {
             return '<option value="' + escapeHtml(d.dayKey) + '">' + escapeHtml(d.dayLabel) + '</option>';
           }).join('');
           syncQbTimes();
@@ -1004,15 +1182,58 @@
         }).join('');
       }
 
-      // Hydrate Web Showtime Ticket Cards (#showtimes-grid) with REAL DB screenings + cinema filter
+      // Hydrate Web Showtime Ticket Cards (#showtimes-grid) with REAL DB screenings + cinema filter + date filter
       var showtimesGrid = document.getElementById('showtimes-grid');
       var cinemaFilters = document.getElementById('home-cinema-filters');
+      var dateFilters = document.getElementById('home-date-filters');
       var dock = document.getElementById('selection-dock');
       var dockMovie = document.getElementById('dock-movie');
       var dockMeta = document.getElementById('dock-meta');
       var dockCta = document.getElementById('dock-cta');
       if (showtimesGrid && screenings.length) {
         var activeCinemaId = cinemas[0] ? String(cinemas[0].id) : 'all';
+        var activeDateKey = '';
+
+        function availableDatesForCinema() {
+          var pool = activeCinemaId === 'all'
+            ? screenings
+            : screenings.filter(function (s) { return String(s.cinemaId) === activeCinemaId; });
+          var map = {};
+          var list = [];
+          pool.forEach(function (s) {
+            var p = vnDateParts(s.starts);
+            if (!map[p.dayKey]) {
+              map[p.dayKey] = { key: p.dayKey, weekday: p.weekday, ddmm: p.ddmm, label: p.dayLabel, count: 0 };
+              list.push(map[p.dayKey]);
+            }
+            map[p.dayKey].count += 1;
+          });
+          list.sort(function (a, b) { return a.key.localeCompare(b.key); });
+          return list;
+        }
+
+        function renderDateButtons() {
+          if (!dateFilters) return;
+          var dates = availableDatesForCinema();
+          if (!dates.some(function (d) { return d.key === activeDateKey; })) {
+            activeDateKey = dates[0] ? dates[0].key : '';
+          }
+          dateFilters.innerHTML = dates.map(function (d) {
+            var active = d.key === activeDateKey;
+            return '<button type="button" data-home-date="' + escapeHtml(d.key) + '" aria-pressed="' + (active ? 'true' : 'false') + '" class="min-h-[48px] px-3 py-1.5 rounded-lg font-label text-label-sm flex flex-col items-center justify-center transition ' +
+              (active
+                ? 'bg-light-primary text-light-on-primary shadow-sm hover:brightness-110'
+                : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:brightness-95') +
+              '"><span class="text-[11px] ' + (active ? 'opacity-90' : 'text-light-on-surface-variant') + '">' + escapeHtml(d.weekday) + '</span><span class="font-mono text-label-lg font-bold tabular-nums">' + escapeHtml(d.ddmm) + '</span></button>';
+          }).join('');
+          dateFilters.querySelectorAll('[data-home-date]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeDateKey = btn.getAttribute('data-home-date') || '';
+              renderDateButtons();
+              renderShowtimeTickets();
+            });
+          });
+        }
 
         function renderCinemaButtons() {
           if (!cinemaFilters) return;
@@ -1021,14 +1242,15 @@
           }));
           cinemaFilters.innerHTML = opts.map(function (c) {
             var active = activeCinemaId === c.id;
-            return '<button type="button" data-home-cinema="' + escapeHtml(c.id) + '" class="min-h-[40px] px-3 py-1.5 rounded-full font-label text-label-sm transition-colors ' +
-              (active ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary') +
+            return '<button type="button" data-home-cinema="' + escapeHtml(c.id) + '" class="min-h-[40px] px-3 py-1.5 rounded-full font-label text-label-sm transition ' +
+              (active ? 'bg-light-primary text-light-on-primary hover:brightness-110' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:brightness-95') +
               '">' + escapeHtml(c.name) + '</button>';
           }).join('');
           cinemaFilters.querySelectorAll('[data-home-cinema]').forEach(function (btn) {
             btn.addEventListener('click', function () {
               activeCinemaId = btn.getAttribute('data-home-cinema') || 'all';
               renderCinemaButtons();
+              renderDateButtons();
               renderShowtimeTickets();
             });
           });
@@ -1038,6 +1260,9 @@
           var pool = activeCinemaId === 'all'
             ? screenings
             : screenings.filter(function (s) { return String(s.cinemaId) === activeCinemaId; });
+          if (activeDateKey) {
+            pool = pool.filter(function (s) { return vnDateParts(s.starts).dayKey === activeDateKey; });
+          }
           var grouped = {};
           var order = [];
           pool.forEach(function (s) {
@@ -1048,14 +1273,14 @@
             grouped[s.slug].push(s);
           });
           if (!order.length) {
-            showtimesGrid.innerHTML = '<div class="col-span-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-center text-light-on-surface-variant">Chưa có suất chiếu mở bán tại rạp này.</div>';
+            showtimesGrid.innerHTML = '<div class="col-span-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-center text-light-on-surface-variant">Chưa có suất chiếu mở bán vào ngày này tại rạp đã chọn.</div>';
             return;
           }
           showtimesGrid.innerHTML = order.map(function (slug) {
             var list = grouped[slug];
-            var firstDay = vnDateParts(list[0].starts).dayKey;
+            var pickedDay = activeDateKey || vnDateParts(list[0].starts).dayKey;
             var dayLabel = vnDateParts(list[0].starts).dayLabel;
-            var sameDay = list.filter(function (s) { return vnDateParts(s.starts).dayKey === firstDay; }).slice(0, 6);
+            var sameDay = list.filter(function (s) { return vnDateParts(s.starts).dayKey === pickedDay; }).slice(0, 8);
             var movie = bySlug[slug] || { title: list[0].film, ratingAge: 'T13', duration: 110, genres: [], poster: list[0].poster };
             var posterUrl = resolvePosterUrl(movie.poster || list[0].poster, slug);
             var minPrice = Math.min.apply(null, sameDay.map(function (s) { return Number(s.priceStd || 85000); }));
@@ -1063,7 +1288,7 @@
             var genresText = Array.isArray(movie.genres) && movie.genres.length ? movie.genres.join(', ') + ' • ' : '';
             var btns = sameDay.map(function (s) {
               var p = vnDateParts(s.starts);
-              return '<button type="button" data-screening-id="' + escapeHtml(s.id) + '" data-slug="' + escapeHtml(slug) + '" data-movie="' + escapeHtml(movie.title) + '" data-cinema="' + escapeHtml(s.cinema) + '" data-room="' + escapeHtml(s.room) + '" data-time="' + escapeHtml(p.time + ' · ' + p.dayLabel) + '" data-format="' + escapeHtml(s.formatName || s.format || '2D') + '" data-price="' + escapeHtml(formatVnd(s.priceStd)) + '" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change"><span class="font-mono text-mono-md tabular-nums">' + escapeHtml(p.time) + '</span></button>';
+              return '<button type="button" data-screening-id="' + escapeHtml(s.id) + '" data-slug="' + escapeHtml(slug) + '" data-date="' + escapeHtml(p.dayKey) + '" data-movie="' + escapeHtml(movie.title) + '" data-cinema="' + escapeHtml(s.cinema) + '" data-room="' + escapeHtml(s.room) + '" data-time="' + escapeHtml(p.time + ' · ' + p.dayLabel) + '" data-format="' + escapeHtml(s.formatName || s.format || '2D') + '" data-price="' + escapeHtml(formatVnd(s.priceStd)) + '" class="showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-outline hover:bg-light-surface-container transition-colors duration-state-change"><span class="font-mono text-mono-md tabular-nums">' + escapeHtml(p.time) + '</span></button>';
             }).join('');
             return '<article class="flex flex-col sm:flex-row rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">' +
               '<div class="flex-1 p-gutter-lg flex flex-col justify-between gap-gutter-md min-w-0">' +
@@ -1089,7 +1314,7 @@
               '<div class="sm:w-36 bg-gradient-to-br from-light-primary to-light-secondary text-light-on-primary p-gutter-md flex sm:flex-col items-center justify-between gap-gutter-sm text-center shrink-0">' +
                 '<span class="px-gutter-sm py-0.5 rounded-full bg-accent text-light-on-surface font-label text-label-sm whitespace-nowrap">VÉ XEM PHIM</span>' +
                 '<div class="flex flex-col items-center"><span class="font-mono text-title-lg text-light-on-primary tabular-nums">' + escapeHtml(formatVnd(minPrice)) + '</span><span class="font-label text-label-sm text-light-on-primary-container">Giá từ / vé</span></div>' +
-                '<a href="chon-ghe.html?screening=' + escapeHtml(sameDay[0].id) + '&movie=' + escapeHtml(slug) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-on-primary/15 hover:bg-light-on-primary/25 text-light-on-primary font-label text-label-sm whitespace-nowrap">Chọn ghế →</a>' +
+                '<a href="chon-ghe.html?screening=' + escapeHtml(sameDay[0].id) + '&movie=' + escapeHtml(slug) + '&date=' + escapeHtml(pickedDay) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-on-primary/15 hover:bg-light-on-primary/25 text-light-on-primary font-label text-label-sm whitespace-nowrap">Chọn ghế →</a>' +
               '</div>' +
             '</article>';
           }).join('');
@@ -1102,11 +1327,12 @@
               btn.className = 'showtime-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-primary bg-light-primary text-light-on-primary transition-colors duration-state-change';
               var sid = btn.getAttribute('data-screening-id') || '';
               var slug = btn.getAttribute('data-slug') || '';
+              var dayKey = btn.getAttribute('data-date') || '';
               if (dock && dockMovie && dockMeta) {
                 dockMovie.textContent = btn.getAttribute('data-movie') || '';
                 dockMeta.textContent = (btn.getAttribute('data-cinema') || '') + ' • ' + (btn.getAttribute('data-room') || '') + ' • ' + (btn.getAttribute('data-time') || '') + ' • ' + (btn.getAttribute('data-format') || '') + ' • ' + (btn.getAttribute('data-price') || '') + '/vé';
                 if (dockCta) {
-                  dockCta.setAttribute('href', 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug));
+                  dockCta.setAttribute('href', 'chon-ghe.html?screening=' + encodeURIComponent(sid) + '&movie=' + encodeURIComponent(slug) + (dayKey ? '&date=' + encodeURIComponent(dayKey) : ''));
                 }
                 dock.classList.remove('hidden');
               }
@@ -1115,30 +1341,36 @@
         }
 
         renderCinemaButtons();
+        renderDateButtons();
         renderShowtimeTickets();
       }
 
-      // Hydrate Coming Soon panel with real SAP_CHIEU movies from DB
+      // Hydrate Coming Soon panel strictly from real SAP_CHIEU movies in DB
       var comingPanel = document.getElementById('panel-coming-soon');
       var comingMovies = movies.filter(function (m) { return m.status === 'SAP_CHIEU'; });
-      if (comingPanel && comingMovies.length) {
+      if (comingPanel) {
+        if (!comingMovies.length) {
+          comingPanel.innerHTML = '<div class="col-span-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg text-center text-light-on-surface-variant">Hiện chưa có phim sắp chiếu.</div>';
+        } else {
         comingPanel.innerHTML = comingMovies.map(function (m, idx) {
           var fallbackImg = idx % 2 === 0 ? '../assets/images/poster-hanh-tinh-cat.png' : '../assets/images/poster-khu-vuon-den-long.png';
           var posterImg = resolvePosterUrl(m.poster, m.slug) || fallbackImg;
           var rel = m.releaseDate ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(new Date(m.releaseDate)) : 'Sắp chiếu';
           var genres = Array.isArray(m.genres) && m.genres.length ? m.genres.join(', ') + ' • ' : '';
-          return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">' +
+          var isGhibli = String(m.director || '').indexOf('Miyazaki') !== -1;
+          return '<article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm flex flex-col">' +
             '<div class="relative aspect-[2/3] bg-dark-surface-container-lowest">' +
               '<img src="' + escapeHtml(posterImg) + '" alt="' + escapeHtml(m.title) + '" class="w-full h-full object-cover">' +
-              '<span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm">' + escapeHtml(rel) + '</span>' +
+              (isGhibli ? '<span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest/85 text-light-on-primary font-label text-label-sm shadow-sm">Ghibli</span>' : '') +
+              '<span class="absolute bottom-gutter-sm left-gutter-sm px-2.5 py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-mono text-label-sm font-bold shadow">' + escapeHtml(rel) + '</span>' +
             '</div>' +
             '<div class="p-gutter-md flex flex-col gap-1">' +
-              '<h3 class="font-headline text-title-lg text-light-on-surface">' + escapeHtml(m.title) + '</h3>' +
+              '<h3 class="font-headline text-title-lg text-light-on-surface"><a href="chi-tiet-phim.html?movie=' + escapeHtml(m.slug) + '" class="hover:opacity-75 transition-opacity">' + escapeHtml(m.title) + '</a></h3>' +
               '<p class="font-body text-body-md text-light-on-surface-variant">' + escapeHtml(genres + (m.duration || 105) + ' phút') + '</p>' +
-              '<a href="chi-tiet-phim.html?movie=' + escapeHtml(m.slug) + '" class="mt-2 font-label text-label-sm text-light-primary hover:underline">Xem chi tiết →</a>' +
             '</div>' +
           '</article>';
         }).join('');
+        }
       }
     }
 
@@ -1146,15 +1378,17 @@
     if (isDetail) {
       var params = new URLSearchParams(window.location.search);
       var reqSlug = params.get('movie') || '';
-      var movie = bySlug[reqSlug] || movies.filter(function (m) { return slugify(m.title) === reqSlug; })[0] || movies[0];
+      var canonFallback = CANONICAL_MOVIE_BY_SLUG[reqSlug] ? Object.assign({ slug: reqSlug }, CANONICAL_MOVIE_BY_SLUG[reqSlug]) : null;
+      var movie = bySlug[reqSlug] || canonFallback || movies.filter(function (m) { return slugify(m.title) === reqSlug; })[0] || movies[0];
       if (!movie) return;
 
       var movieScreenings = screenings.filter(function (s) { return s.slug === movie.slug; });
       var posterUrl = resolvePosterUrl(movie.poster, movie.slug);
-      var bannerUrl = TRAILER_IMG_BY_SLUG[movie.slug] || (movie.banner ? resolvePosterUrl(movie.banner, movie.slug) : posterUrl);
+      var bannerUrl = movie.bannerUrl || TRAILER_IMG_BY_SLUG[movie.slug] || (movie.banner ? resolvePosterUrl(movie.banner, movie.slug) : posterUrl);
       var firstShow = movieScreenings[0] || null;
+      var firstShowDay = firstShow ? vnDateParts(firstShow.starts).dayKey : '';
       var bookHref = firstShow
-        ? 'chon-ghe.html?screening=' + encodeURIComponent(firstShow.id) + '&movie=' + encodeURIComponent(movie.slug)
+        ? 'chon-ghe.html?screening=' + encodeURIComponent(firstShow.id) + '&movie=' + encodeURIComponent(movie.slug) + '&date=' + encodeURIComponent(firstShowDay)
         : 'chon-ghe.html?movie=' + encodeURIComponent(movie.slug);
 
       document.title = movie.title + ' — XiTrum Cinemas';
@@ -1247,7 +1481,7 @@
         var activeDay = days[0].key;
 
         function renderDetailDates() {
-          dateTabs.innerHTML = days.slice(0, 5).map(function (d) {
+          dateTabs.innerHTML = days.map(function (d) {
             var active = d.key === activeDay;
             return '<button type="button" data-detail-day="' + escapeHtml(d.key) + '" class="detail-date-btn min-h-[44px] inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full font-label text-label-sm ' +
               (active ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary') +
@@ -1277,7 +1511,7 @@
           showGrid.innerHTML = groups.map(function (g) {
             var links = g.items.map(function (s) {
               var p = vnDateParts(s.starts);
-              var href = 'chon-ghe.html?screening=' + encodeURIComponent(s.id) + '&movie=' + encodeURIComponent(movie.slug);
+              var href = 'chon-ghe.html?screening=' + encodeURIComponent(s.id) + '&movie=' + encodeURIComponent(movie.slug) + '&date=' + encodeURIComponent(p.dayKey);
               return '<a href="' + escapeHtml(href) + '" class="min-h-[44px] inline-flex flex-col items-center justify-center px-gutter-md py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors font-mono text-mono-md tabular-nums"><span>' + escapeHtml(p.time) + '</span><small class="text-[11px] opacity-75">' + escapeHtml(s.availableSeats + ' ghế trống') + '</small></a>';
             }).join('');
             return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">' +

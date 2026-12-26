@@ -67,7 +67,13 @@
 
       <!-- Screen + Spacious Touch-Friendly 8-Column Seat Map -->
       <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm shadow-sm flex flex-col gap-gutter-md">
-<label class="tv2-native-input">Suất chiếu <select data-screening></select></label><fieldset data-seat-map disabled></fieldset>
+        <div class="tv2-screening-picker" data-booking-picker>
+          <label class="tv2-native-input tv2-step-select">
+            <span class="tv2-step-label"><span class="tv2-step-badge" aria-hidden="true">3</span> Chọn suất chiếu</span>
+            <select data-screening></select>
+          </label>
+        </div>
+        <fieldset data-seat-map disabled></fieldset>
       </section>
 
       <!-- Next Step Preview: Combo & Promo -->

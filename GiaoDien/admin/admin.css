@@ -312,6 +312,43 @@ html, body { max-width: 100%; overflow-x: clip; }
   color: var(--admin-danger);
 }
 .admin-btn-xs--danger:hover { background: #fee4e2; }
+.admin-btn-xs--success {
+  border-color: #86efac;
+  background: #ecfdf3;
+  color: #087443;
+  font-weight: 700;
+}
+.admin-btn-xs--success:hover { background: #dcfce7; border-color: #4ade80; }
+.admin-movie-visibility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.admin-movie-vis-pill {
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border, #d8dfeb);
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.admin-movie-vis-pill:hover { filter: brightness(0.95); }
+.admin-movie-vis-pill.is-active {
+  background: var(--admin-primary, #244db5);
+  border-color: var(--admin-primary, #244db5);
+  color: #ffffff;
+}
+.admin-movie-vis-pill.is-active:hover { filter: brightness(1.08); }
+tr.is-hidden-movie td:not(.sticky-action) {
+  opacity: 0.68;
+  background: rgba(148, 163, 184, 0.08);
+}
 .admin-select-xs {
   min-height: 36px;
   padding: 0.25rem 0.5rem;
@@ -571,6 +608,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-badge--warning { background: #fff2cf; color: #845000; }
 .admin-badge--danger { background: #fee4e2; color: #b42318; }
 .admin-badge--info { background: #e8efff; color: #1d4ed8; }
+.admin-badge--muted { background: #e2e8f0; color: #475569; }
 
 /* Room Cards Grid */
 .admin-room-cards {

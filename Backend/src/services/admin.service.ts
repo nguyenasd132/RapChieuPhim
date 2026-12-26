@@ -11,6 +11,9 @@ export class AdminService {
       throw new ApiError(403, 'Tài khoản không có quyền quản lý mục này.');
     }
     if (method === 'GET') {
+      if (entity === 'movies' && query?.get('include_hidden') === '1') {
+        return { status: 200, body: await this.repo.listMoviesWithHidden(actor) };
+      }
       if (entity === 'seats' && query?.get('room')) {
         return { status: 200, body: await this.repo.listSeatsByRoom(actor, id(query.get('room'))) };
       }
@@ -161,6 +164,14 @@ export class AdminService {
     }
     if (entity === 'movies' && method === 'PATCH') {
       const movie = id(data.id);
+      if (data.restore === true) {
+        const nextStatus = typeof data.status === 'string' && ['SAP_CHIEU', 'DANG_CHIEU', 'NGUNG_CHIEU'].includes(data.status)
+          ? data.status
+          : 'SAP_CHIEU';
+        const restored = await this.repo.restoreMovie(actor, movie, nextStatus);
+        if (!restored) throw new ApiError(404, 'Không tìm thấy phim đã ẩn để khôi phục.');
+        return { status: 200, body: restored };
+      }
       const status = typeof data.status === 'string' ? data.status : 'SAP_CHIEU';
       const name = typeof data.name === 'string' ? data.name.trim() : null;
       const slug = typeof data.slug === 'string' ? data.slug.trim() : null;

@@ -119,5 +119,7 @@ setInterval(() => {
   const now = Date.now();
   for (const [key, session] of sessions) if (session.until <= now) sessions.delete(key);
   for (const [key, failure] of failures) if (failure.until <= now) failures.delete(key);
-  void otpRoutes.cleanup();
+  void otpRoutes.cleanup().catch((err: DbErrorLike) => {
+    console.error('OTP cleanup skipped:', err?.code || 'db_unavailable');
+  });
 }, 300000).unref();

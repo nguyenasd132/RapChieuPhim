@@ -187,7 +187,7 @@
   };
 
   const enumLabels = {
-    MO_BAN: 'Mở bán', SAP_CHIEU: 'Sắp chiếu', DANG_CHIEU: 'Đang chiếu', NGUNG_CHIEU: 'Ngừng chiếu',
+    MO_BAN: 'Mở bán', SAP_CHIEU: 'Sắp chiếu', DANG_CHIEU: 'Đang chiếu', NGUNG_CHIEU: 'Ngừng chiếu', DA_AN: 'Đã ẩn',
     HOAT_DONG: 'Đang hoạt động', BI_KHOA: 'Tạm khóa',
     NHAN_VIEN_BAN_VE: 'Nhân viên bán vé', QUAN_LY_CA: 'Quản lý ca (Trưởng ca)', QUAN_LY_RAP: 'Quản lý rạp',
     SO_TIEN: 'Giảm số tiền', PHAN_TRAM: 'Giảm phần trăm', DONG_GIA: 'Đồng giá',
@@ -213,9 +213,11 @@
       ? 'admin-badge admin-badge--success'
       : ['BI_KHOA', 'TAM_DUNG', 'CHO_DUYET', 'CHO_XU_LY', 'REQUESTED', 'PROCESSING'].includes(value) || value === false
         ? 'admin-badge admin-badge--warning'
-        : ['NGUNG_CHIEU', 'KET_THUC', 'CLOSED', 'TU_CHOI'].includes(value)
-          ? 'admin-badge admin-badge--danger'
-          : 'admin-badge admin-badge--info';
+        : value === 'DA_AN'
+          ? 'admin-badge admin-badge--muted'
+          : ['NGUNG_CHIEU', 'KET_THUC', 'CLOSED', 'TU_CHOI'].includes(value)
+            ? 'admin-badge admin-badge--danger'
+            : 'admin-badge admin-badge--info';
     return `<span class="${cls}">${esc(text)}</span>`;
   };
 
@@ -264,7 +266,12 @@
 
   const rowActions = (tab, row) => {
     const id = esc(row.id);
-    if (tab === 'movies') return `<button data-edit="movies" data-id="${id}" class="admin-btn-xs">Sửa</button>${statusSelect(tab, row)}<button data-save="movies" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button><button data-delete-movie="${id}" class="admin-btn-xs admin-btn-xs--danger">Ẩn</button>`;
+    if (tab === 'movies') {
+      if (row.hidden) {
+        return `<select aria-label="Trạng thái khi hiện lại" data-restore-status="${id}" class="admin-select-xs"><option value="SAP_CHIEU" selected>Sắp chiếu</option><option value="DANG_CHIEU">Đang chiếu</option><option value="NGUNG_CHIEU">Ngừng chiếu</option></select><button data-restore-movie="${id}" class="admin-btn-xs admin-btn-xs--success">Hiện lại</button>`;
+      }
+      return `<button data-edit="movies" data-id="${id}" class="admin-btn-xs">Sửa</button>${statusSelect(tab, row)}<button data-save="movies" data-id="${id}" class="admin-btn-xs admin-btn-xs--primary">Lưu</button><button data-delete-movie="${id}" class="admin-btn-xs admin-btn-xs--danger">Ẩn</button>`;
+    }
     if (tab === 'rooms') return `<button data-config-seats="${id}" class="admin-btn-xs admin-btn-xs--primary">Sơ đồ ghế</button><button data-edit="rooms" data-id="${id}" class="admin-btn-xs">Sửa</button><button data-active="rooms" data-id="${id}" data-value="${!row.active}" class="admin-btn-xs">${row.active ? 'Tắt' : 'Mở'}</button><button data-delete-room="${id}" class="admin-btn-xs admin-btn-xs--danger">Xóa</button>`;
     if (tab === 'screenings') {
       const canCancel = row.status !== 'DA_HUY' && Date.parse(row.starts) > Date.now();
@@ -335,7 +342,7 @@
     }
     const totals = ['so_suat', 've_ban', 'dt_ve', 'dt_combo', 'giam_gia', 'hoan_tien', 'dt_thuan'];
     const screeningTitle = (key, row) => key === 'movie' && row.movie_id ? `Mã phim: ${row.movie_id}` : key === 'room_format' && row.room ? `Mã phòng: ${row.room}` : '';
-    return `${window.AdminUI?.tableControls(rows) || ''}<div class="admin-table-wrap ${tab === 'screenings' ? 'admin-screenings-table-wrap' : ''}"><table data-admin-table class="${tab === 'screenings' ? 'admin-screenings-table' : ''}"><thead><tr>${keys.map((k, i) => `<th class="whitespace-nowrap ${tab === 'screenings' && k === 'schedule_time' ? 'screening-start-column' : ''}"><button type="button" data-sort-column="${i}" class="font-semibold">${esc(labels[k] || k)}</button></th>`).join('')}${tab ? '<th class="sticky-action whitespace-nowrap">Thao tác</th>' : ''}</tr></thead><tbody>${rows.map(row => `<tr data-record-row data-status="${esc(row.status || '')}" data-search="${esc(Object.values(row).map(v => String(v ?? '')).join(' ').toLocaleLowerCase('vi'))}">${keys.map(k => `<td class="${tab === 'screenings' && k === 'schedule_time' ? 'screening-start-column' : ''}" ${screeningTitle(k, row) ? `title="${esc(screeningTitle(k, row))}"` : ''}>${renderCompactCell(tab, k, row)}</td>`).join('')}${tab ? `<td class="sticky-action"><div class="admin-row-actions">${rowActions(tab, row)}</div></td>` : ''}</tr>`).join('')}</tbody>${withTotal ? `<tfoot><tr class="font-bold"><td colspan="2">Tổng cộng</td>${keys.slice(2).map(k => `<td>${totals.includes(k) ? display(k, rows.reduce((sum, r) => sum + Number(r[k] || 0), 0), {}) : k === 'ty_le_lap_day' ? '—' : ''}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+    return `${window.AdminUI?.tableControls(rows) || ''}<div class="admin-table-wrap ${tab === 'screenings' ? 'admin-screenings-table-wrap' : ''}"><table data-admin-table class="${tab === 'screenings' ? 'admin-screenings-table' : ''}"><thead><tr>${keys.map((k, i) => `<th class="whitespace-nowrap ${tab === 'screenings' && k === 'schedule_time' ? 'screening-start-column' : ''}"><button type="button" data-sort-column="${i}" class="font-semibold">${esc(labels[k] || k)}</button></th>`).join('')}${tab ? '<th class="sticky-action whitespace-nowrap">Thao tác</th>' : ''}</tr></thead><tbody>${rows.map(row => `<tr data-record-row class="${row.hidden ? 'is-hidden-movie' : ''}" data-hidden-movie="${row.hidden ? '1' : '0'}" data-status="${esc(row.status || '')}" data-search="${esc(Object.values(row).map(v => String(v ?? '')).join(' ').toLocaleLowerCase('vi'))}">${keys.map(k => `<td class="${tab === 'screenings' && k === 'schedule_time' ? 'screening-start-column' : ''}" ${screeningTitle(k, row) ? `title="${esc(screeningTitle(k, row))}"` : ''}>${renderCompactCell(tab, k, row)}</td>`).join('')}${tab ? `<td class="sticky-action"><div class="admin-row-actions">${rowActions(tab, row)}</div></td>` : ''}</tr>`).join('')}</tbody>${withTotal ? `<tfoot><tr class="font-bold"><td colspan="2">Tổng cộng</td>${keys.slice(2).map(k => `<td>${totals.includes(k) ? display(k, rows.reduce((sum, r) => sum + Number(r[k] || 0), 0), {}) : k === 'ty_le_lap_day' ? '—' : ''}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
   };
 
   function displayVietnamDate(iso) { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
@@ -1321,10 +1328,13 @@
         return;
       }
 
-      const [rows, cinemas] = await Promise.all([
-        api('/manager/admin/' + tab),
+      const [rawRows, cinemas] = await Promise.all([
+        api('/manager/admin/' + tab + (tab === 'movies' ? '?include_hidden=1' : '')),
         ['rooms', 'staff'].includes(tab) ? api('/manager/admin/cinemas').catch(() => []) : Promise.resolve([])
       ]);
+      const rows = tab === 'movies'
+        ? rawRows.map(r => (r.hidden || r.deleted_at) ? { ...r, hidden: true, _origStatus: r.status, status: 'DA_AN' } : { ...r, hidden: false })
+        : rawRows;
       const schedules = tab === 'staff' ? await api('/manager/admin/schedules').catch(() => []) : [];
       const availableRooms = tab === 'screenings' ? await api('/manager/admin/rooms').catch(() => []) : [];
       const availableMovies = tab === 'screenings' ? await api('/manager/admin/movies').catch(() => []) : [];
@@ -1401,6 +1411,9 @@
           </form>
         </details>${roomCardsHtml}`;
       } else if (tab === 'movies') {
+        const totalM = rows.length;
+        const hiddenM = rows.filter(r => r.hidden).length;
+        const visibleM = totalM - hiddenM;
         extra = `<details class="admin-create">
           <summary><span class="material-symbols-outlined text-title-md" aria-hidden="true">movie_edit</span> Thêm phim mới</summary>
           <form id="create-movie">
@@ -1417,7 +1430,12 @@
               <button type="submit" class="admin-btn-primary">Thêm phim</button>
             </div>
           </form>
-        </details>`;
+        </details>
+        <div class="admin-movie-visibility-bar" role="group" aria-label="Lọc phim hiển thị hoặc đã ẩn">
+          <button type="button" class="admin-movie-vis-pill is-active" data-movie-vis="all" aria-pressed="true">Tất cả (${totalM})</button>
+          <button type="button" class="admin-movie-vis-pill" data-movie-vis="visible" aria-pressed="false">Đang hiển thị (${visibleM})</button>
+          <button type="button" class="admin-movie-vis-pill" data-movie-vis="hidden" aria-pressed="false">Đã ẩn (${hiddenM})</button>
+        </div>`;
       } else if (tab === 'screenings') {
         extra = `<details class="admin-create">
           <summary><span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_add_on</span> Tạo suất chiếu mới</summary>
@@ -1820,16 +1838,67 @@
 
       // Hide movie
       target.querySelectorAll('[data-delete-movie]').forEach(b => b.onclick = async () => {
-        if (!(await openConfirmModal('Ẩn phim khỏi danh mục', 'Ẩn phim này khỏi danh mục? Suất chiếu tương lai sẽ chặn thao tác này.', { danger: true, confirmLabel: 'Ẩn phim' }))) return;
+        if (!(await openConfirmModal('Ẩn phim khỏi danh mục', 'Ẩn phim này khỏi danh mục công khai? Bạn luôn có thể bấm "Hiện lại" để khôi phục. (Suất chiếu tương lai sẽ chặn thao tác ẩn.)', { danger: true, confirmLabel: 'Ẩn phim' }))) return;
         try {
           await runFeedback(b, async () => {
             await api('/manager/admin/movies', { method: 'DELETE', body: JSON.stringify({ id: b.dataset.deleteMovie }) });
             await load(tab);
           }, { minDelay: 260 });
-          setNotice('Đã ẩn phim khỏi danh mục.', 'success');
-          window.XiTrumUI?.toast?.('Đã ẩn phim khỏi danh mục.', 'success');
+          setNotice('Đã ẩn phim khỏi danh mục. Có thể bấm "Hiện lại" bất cứ lúc nào.', 'success');
+          window.XiTrumUI?.toast?.('Đã ẩn phim — bấm "Hiện lại" để khôi phục.', 'success');
         } catch (e) { setNotice(e.message, 'error'); }
       });
+
+      // Restore hidden movie
+      target.querySelectorAll('[data-restore-movie]').forEach(b => b.onclick = async () => {
+        const mid = b.dataset.restoreMovie;
+        const row = rows.find(x => String(x.id) === mid);
+        const statusSel = target.querySelector(`[data-restore-status="${mid}"]`);
+        const nextStatus = statusSel?.value || 'SAP_CHIEU';
+        if (!(await openConfirmModal('Hiện lại phim', `Khôi phục phim "${row?.name || ('#' + mid)}" với trạng thái “${enumLabels[nextStatus] || nextStatus}”?`, { confirmLabel: 'Hiện lại phim' }))) return;
+        try {
+          await runFeedback(b, async () => {
+            await api('/manager/admin/movies', { method: 'PATCH', body: JSON.stringify({ id: mid, restore: true, status: nextStatus }) });
+            await load(tab);
+          }, { minDelay: 260 });
+          setNotice(`Đã hiện lại phim "${row?.name || ('#' + mid)}" (${enumLabels[nextStatus] || nextStatus}).`, 'success');
+          window.XiTrumUI?.toast?.('Đã hiện lại phim thành công.', 'success');
+        } catch (e) { setNotice(e.message, 'error'); }
+      });
+
+      // Visibility filter pills for Movies (Tất cả / Đang hiển thị / Đã ẩn)
+      if (tab === 'movies') {
+        const visBtns = target.querySelectorAll('[data-movie-vis]');
+        const statusDropdown = target.querySelector('[data-table-status]');
+        const tableRows = Array.from(target.querySelectorAll('tr[data-record-row]'));
+        visBtns.forEach(btn => {
+          btn.onclick = () => {
+            const mode = btn.dataset.movieVis || 'all';
+            visBtns.forEach(x => {
+              const active = x === btn;
+              x.classList.toggle('is-active', active);
+              x.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            if (mode === 'hidden' && statusDropdown) {
+              statusDropdown.value = 'DA_AN';
+              statusDropdown.dispatchEvent(new Event('change', { bubbles: true }));
+              return;
+            }
+            if (statusDropdown) {
+              statusDropdown.value = '';
+              statusDropdown.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (mode === 'visible') {
+              tableRows.forEach(tr => {
+                if (tr.dataset.hiddenMovie === '1') tr.hidden = true;
+              });
+              const countEl = target.querySelector('[data-table-count]');
+              const visibleNow = tableRows.filter(tr => !tr.hidden).length;
+              if (countEl) countEl.textContent = visibleNow ? `1–${visibleNow} / ${visibleNow}` : 'Không có kết quả';
+            }
+          };
+        });
+      }
     } catch (e) {
       target.innerHTML = box('Không tải được dữ liệu', `<p role="alert" class="mb-3 text-sm">${esc(e.message)}</p><button id="retry-data" class="admin-btn-primary">Thử lại</button>`);
       target.querySelector('#retry-data').onclick = () => load(tab, selectedRoom);

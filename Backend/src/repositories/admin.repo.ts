@@ -59,6 +59,17 @@ export class AdminRepository {
     return queryRows(sql, [actor]);
   }
 
+  listMoviesWithHidden(actor: string) {
+    return queryRows(
+      `SELECT ma_phim AS id,ten_phim AS name,slug,thoi_luong AS minutes,phan_loai_tuoi AS rating,mo_ta AS description,ngay_khoi_chieu AS release_date,trang_thai AS status,deleted_at,(deleted_at IS NOT NULL) AS hidden
+       FROM phim
+       WHERE fn_co_quyen($1,'phim:quan_ly')
+       ORDER BY (deleted_at IS NOT NULL) ASC, ma_phim DESC
+       LIMIT 250`,
+      [actor]
+    );
+  }
+
   listSeatsByRoom(actor: string, roomId: string) {
     return queryRows(
       `SELECT g.ma_ghe AS id,g.ma_phong AS room,g.hang_ghe AS row,g.so_ghe AS number,g.ten_ghe AS name,g.loai_ghe AS type,g.dang_hoat_dong AS active,g.pair_seat_id AS pair_id
@@ -401,6 +412,14 @@ export class AdminRepository {
     const r = await transaction(actor, db => db.query(
       "UPDATE phim SET deleted_at=now(),trang_thai='NGUNG_CHIEU' WHERE ma_phim=$1 AND NOT EXISTS(SELECT FROM suat_chieu WHERE ma_phim=$1 AND gio_bat_dau>now() AND trang_thai<>'DA_HUY') RETURNING ma_phim AS id",
       [movieId]
+    ));
+    return r.rowCount ? r.rows[0] : null;
+  }
+
+  async restoreMovie(actor: string, movieId: string, status: string) {
+    const r = await transaction(actor, db => db.query(
+      'UPDATE phim SET deleted_at=NULL,trang_thai=$2 WHERE ma_phim=$1 AND deleted_at IS NOT NULL RETURNING ma_phim AS id,trang_thai AS status',
+      [movieId, status]
     ));
     return r.rowCount ? r.rows[0] : null;
   }

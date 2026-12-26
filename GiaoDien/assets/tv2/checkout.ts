@@ -9,7 +9,7 @@ namespace TV2Client {
       while (tools.nextSibling) tools.nextSibling.remove();
       tools.insertAdjacentHTML(
         'afterend',
-        '<p>Chọn đơn đang giữ ghế hoặc bắt đầu đặt vé.</p><a href="chon-ghe.html">Chọn suất chiếu</a>' +
+        '<p>Chọn đơn đang giữ ghế hoặc bắt đầu đặt vé.</p><a href="trang-chu.html#phim">Chọn phim ngay</a>' +
           orders.filter(o => o.status === 'CHO_THANH_TOAN' && Date.parse(o.deadline) > Date.now())
             .map(o => `<a class="tv2-resume" href="?order=${o.id}">${safe(o.code)} · ${safe(o.film)} · ${money(o.amount)}</a>`).join('')
       );

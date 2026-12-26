@@ -12,44 +12,231 @@ namespace TV2Client {
     }
     const normSlug = (v: string) =>
       String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const CANON_TITLE: Record<string, string> = {
+      'bien-nien-su-hanh-tinh-cat': 'Dune: Hành Tinh Cát – Phần Hai',
+      'dune-hanh-tinh-cat-phan-mot': 'Dune: Hành Tinh Cát (Phần Một)',
+      'mua-dong-ha-noi-1946': 'Đào, Phở và Piano',
+      'khu-vuon-den-long': 'Vùng Đất Linh Hồn',
+      'lau-dai-di-dong-cua-howl': 'Lâu Đài Di Động Của Howl',
+      'hang-xom-cua-toi-la-totoro': 'Hàng Xóm Của Tôi Là Totoro',
+      'cong-chua-mononoke': 'Công Chúa Mononoke',
+      'mat-ma-dem-mua': 'Người Dơi: Vạch Trần Sự Thật'
+    };
+    for (const item of screenings) {
+      const k = normSlug(item.slug || item.film);
+      if (CANON_TITLE[k]) item.film = CANON_TITLE[k];
+    }
+
     const wantedScreening = ctx.params.get('screening');
     const wantedMovie = normSlug(ctx.params.get('movie') || '');
-    const movieMatches = wantedMovie
-      ? screenings.filter(item => normSlug(item.slug || item.film) === wantedMovie)
-      : [];
-    const visibleScreenings = (!wantedScreening && movieMatches.length) ? movieMatches : screenings;
-    select.innerHTML = choices(visibleScreenings);
-
+    const wantedDate = (ctx.params.get('date') || '').trim();
     const prior = readDraft();
-    if (wantedScreening && visibleScreenings.some(item => String(item.id) === String(wantedScreening))) {
-      select.value = String(wantedScreening);
-    } else if (movieMatches.length) {
-      select.value = String(movieMatches[0].id);
-    } else if (!wantedMovie && prior?.screening.id && visibleScreenings.some(item => String(item.id) === String(prior.screening.id))) {
-      select.value = String(prior.screening.id);
+
+    const todayKey = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    const dayInfo = (iso: string) => {
+      const d = new Date(iso);
+      const key = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(d);
+      const weekday = key === todayKey
+        ? 'Hôm nay'
+        : new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' }).format(d);
+      const ddmm = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        day: '2-digit',
+        month: '2-digit'
+      }).format(d);
+      const time = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(d);
+      return { key, weekday, ddmm, time, label: `${weekday} · ${ddmm}` };
+    };
+
+    // Build distinct movie list so user selects 1. Movie -> 2. Date -> 3. Showtime
+    const moviesBySlug = new Map<string, string>();
+    for (const item of screenings) {
+      const s = normSlug(item.slug || item.film);
+      if (!moviesBySlug.has(s)) moviesBySlug.set(s, item.film);
     }
 
-    if (wantedMovie && movieMatches.length && movieMatches.length < screenings.length) {
-      const pickerWrap = select.closest('.tv2-screening-picker') || select.parentElement;
-      if (pickerWrap && !ctx.root.querySelector('[data-show-all-movies]')) {
-        const showAll = document.createElement('button');
-        showAll.type = 'button';
-        showAll.dataset.showAllMovies = 'true';
-        showAll.className = 'tv2-link-muted';
-        showAll.style.justifySelf = 'end';
-        showAll.textContent = `Đang lọc phim "${movieMatches[0].film}" (${movieMatches.length} suất) · Xem tất cả phim`;
-        showAll.addEventListener('click', () => {
-          const cur = select.value;
-          select.innerHTML = choices(screenings);
-          if (screenings.some(item => String(item.id) === cur)) select.value = cur;
-          showAll.remove();
-        });
-        pickerWrap.appendChild(showAll);
+    let initialMovie = '';
+    let initialDate = '';
+    if (wantedScreening) {
+      const matched = screenings.find(item => String(item.id) === String(wantedScreening));
+      if (matched) {
+        initialMovie = normSlug(matched.slug || matched.film);
+        initialDate = dayInfo(matched.starts).key;
       }
     }
+    if (!initialMovie && wantedMovie && moviesBySlug.has(wantedMovie)) {
+      initialMovie = wantedMovie;
+    }
+    if (!initialMovie && prior?.screening.id) {
+      const matchedPrior = screenings.find(item => String(item.id) === String(prior.screening.id));
+      if (matchedPrior) {
+        initialMovie = normSlug(matchedPrior.slug || matchedPrior.film);
+        if (!initialDate) initialDate = dayInfo(matchedPrior.starts).key;
+      }
+    }
+    if (!initialMovie) {
+      initialMovie = Array.from(moviesBySlug.keys())[0] || '';
+    }
+    if (!initialDate && wantedDate) {
+      initialDate = wantedDate;
+    }
 
+    const filterForMovie = (movieSlug: string) => {
+      const list = movieSlug ? screenings.filter(item => normSlug(item.slug || item.film) === movieSlug) : screenings;
+      return list.length ? list : screenings;
+    };
+
+    const datesForMovie = (movieSlug: string) => {
+      const list = filterForMovie(movieSlug);
+      const map = new Map<string, { key: string; weekday: string; ddmm: string; label: string; count: number }>();
+      for (const item of list) {
+        const info = dayInfo(item.starts);
+        const existing = map.get(info.key);
+        if (existing) existing.count += 1;
+        else map.set(info.key, { key: info.key, weekday: info.weekday, ddmm: info.ddmm, label: info.label, count: 1 });
+      }
+      return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+    };
+
+    const filterForMovieAndDate = (movieSlug: string, dateKey: string) => {
+      const byMovie = filterForMovie(movieSlug);
+      if (!dateKey) return byMovie;
+      const byDate = byMovie.filter(item => dayInfo(item.starts).key === dateKey);
+      return byDate.length ? byDate : byMovie;
+    };
+
+    const screeningChoices = (rows: Screening[]) =>
+      rows.map(s => {
+        const info = dayInfo(s.starts);
+        return option(s.id, [info.time, s.cinema, s.room, info.ddmm].join(' · '));
+      }).join('');
+
+    const pickerHost = ctx.root.querySelector<HTMLElement>('[data-booking-picker]')
+      || select.closest<HTMLElement>('.tv2-screening-picker')
+      || select.parentElement;
+
+    let movieSelect = ctx.root.querySelector<HTMLSelectElement>('[data-movie-filter]');
+    let datePillsHost = ctx.root.querySelector<HTMLElement>('[data-date-pills]');
+    let timeChipsHost = ctx.root.querySelector<HTMLElement>('[data-showtime-chips]');
+
+    if (pickerHost && !movieSelect) {
+      pickerHost.classList.add('tv2-booking-steps');
+
+      const movieWrap = document.createElement('label');
+      movieWrap.className = 'tv2-native-input tv2-step-select';
+      movieWrap.innerHTML = '<span class="tv2-step-label"><span class="tv2-step-badge" aria-hidden="true">1</span> Chọn phim</span>';
+      movieSelect = document.createElement('select');
+      movieSelect.dataset.movieFilter = 'true';
+      movieSelect.className = select.className;
+      movieWrap.appendChild(movieSelect);
+
+      const dateGroup = document.createElement('div');
+      dateGroup.className = 'tv2-step-group';
+      dateGroup.innerHTML = '<span class="tv2-step-label"><span class="tv2-step-badge" aria-hidden="true">2</span> Chọn ngày chiếu</span>';
+      datePillsHost = document.createElement('div');
+      datePillsHost.className = 'tv2-date-pills';
+      datePillsHost.dataset.datePills = 'true';
+      datePillsHost.setAttribute('role', 'group');
+      datePillsHost.setAttribute('aria-label', 'Chọn ngày chiếu');
+      dateGroup.appendChild(datePillsHost);
+
+      const timeChipsWrap = document.createElement('div');
+      timeChipsWrap.className = 'tv2-time-chips';
+      timeChipsWrap.dataset.showtimeChips = 'true';
+      timeChipsWrap.setAttribute('role', 'group');
+      timeChipsWrap.setAttribute('aria-label', 'Chọn khung giờ chiếu');
+      timeChipsHost = timeChipsWrap;
+
+      pickerHost.insertBefore(dateGroup, pickerHost.firstChild);
+      pickerHost.insertBefore(movieWrap, pickerHost.firstChild);
+      pickerHost.appendChild(timeChipsWrap);
+    }
+
+    if (movieSelect) {
+      movieSelect.innerHTML = Array.from(moviesBySlug.entries())
+        .map(([slug, title]) => `<option value="${safe(slug)}">${safe(title)}</option>`)
+        .join('');
+      if (initialMovie) movieSelect.value = initialMovie;
+    }
+
+    let selectedDateKey = initialDate;
     let currentSeats: Seat[] = [];
     let version = 0;
+
+    function renderTimeChips(list: Screening[]) {
+      if (!timeChipsHost) return;
+      timeChipsHost.innerHTML = list.map(s => {
+        const info = dayInfo(s.starts);
+        const active = String(s.id) === String(select.value);
+        return `<button type="button" class="tv2-time-chip${active ? ' is-active' : ''}" data-time-pick="${safe(s.id)}" aria-pressed="${active}">
+          <span class="tv2-time-chip__hour">${safe(info.time)}</span>
+          <span class="tv2-time-chip__meta">${safe(s.cinema)} · ${safe(s.room)}</span>
+        </button>`;
+      }).join('');
+      timeChipsHost.querySelectorAll<HTMLButtonElement>('[data-time-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.timePick || '';
+          if (!sid || select.value === sid) return;
+          select.value = sid;
+          renderTimeChips(list);
+          void loadSeats();
+        });
+      });
+    }
+
+    function renderDatePills(movieSlug: string, preferredScreeningId?: string) {
+      const days = datesForMovie(movieSlug);
+      if (!days.some(d => d.key === selectedDateKey)) {
+        selectedDateKey = days[0]?.key || '';
+      }
+      if (datePillsHost) {
+        datePillsHost.innerHTML = days.map(d => {
+          const active = d.key === selectedDateKey;
+          return `<button type="button" class="tv2-date-pill${active ? ' is-active' : ''}" data-date-pick="${safe(d.key)}" aria-pressed="${active}">
+            <span class="tv2-date-pill__day">${safe(d.weekday)}</span>
+            <strong class="tv2-date-pill__date">${safe(d.ddmm)}</strong>
+            <span class="tv2-date-pill__count">${d.count} suất</span>
+          </button>`;
+        }).join('');
+        datePillsHost.querySelectorAll<HTMLButtonElement>('[data-date-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextDate = btn.dataset.datePick || '';
+            if (!nextDate || nextDate === selectedDateKey) return;
+            selectedDateKey = nextDate;
+            renderDatePills(movieSlug);
+            void loadSeats();
+          });
+        });
+      }
+      const list = filterForMovieAndDate(movieSlug, selectedDateKey);
+      select.innerHTML = screeningChoices(list);
+      if (preferredScreeningId && list.some(item => String(item.id) === String(preferredScreeningId))) {
+        select.value = String(preferredScreeningId);
+      } else if (list.length) {
+        select.value = String(list[0].id);
+      }
+      renderTimeChips(list);
+    }
+
+    const preferredInitialScreening =
+      wantedScreening || (!wantedMovie && !wantedDate ? prior?.screening.id : undefined);
+    renderDatePills(initialMovie, preferredInitialScreening);
 
     function selectedIds() {
       const ids: number[] = [];
@@ -178,7 +365,17 @@ namespace TV2Client {
     }
 
     seatPanel.addEventListener('change', updateSelection);
-    select.addEventListener('change', () => { void loadSeats(); });
+    if (movieSelect) {
+      movieSelect.addEventListener('change', () => {
+        renderDatePills(movieSelect!.value);
+        void loadSeats();
+      });
+    }
+    select.addEventListener('change', () => {
+      const movieSlug = movieSelect ? movieSelect.value : initialMovie;
+      renderTimeChips(filterForMovieAndDate(movieSlug, selectedDateKey));
+      void loadSeats();
+    });
     reserve.addEventListener('click', event => {
       event.preventDefault();
       const screening = screenings.find(item => item.id === select.value);

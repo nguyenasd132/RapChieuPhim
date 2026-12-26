@@ -95,12 +95,12 @@ namespace TV2Client {
           ${canRequest ? `<button type="button" class="tv2-button secondary" data-request="${o.id}" data-kind="DOI_SUAT">Đổi suất</button>
             <button type="button" class="tv2-button danger" data-request="${o.id}" data-kind="HUY_VE">Yêu cầu hủy vé</button>` : ''}
           <a class="tv2-link-muted" href="khieu-nai.html?order=${o.id}">Gửi khiếu nại</a></div></article>`;
-      }).join('') || '<div class="tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="chon-ghe.html">Chọn suất chiếu</a></div>'}</div>`;
+      }).join('') || '<div class="tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="trang-chu.html#phim">Chọn phim ngay</a></div>'}</div>`;
     } else {
       let activeId = filtered[0]?.id || '';
       const renderDesktop = () => {
         if (!filtered.length) {
-          target.innerHTML = `<div class="lg:col-span-12 md:col-span-2 tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="chon-ghe.html">Chọn suất chiếu</a></div>`;
+          target.innerHTML = `<div class="lg:col-span-12 md:col-span-2 tv2-card tv2-empty"><p>Chưa có vé trong mục này.</p><a class="tv2-button" href="trang-chu.html#phim">Chọn phim ngay</a></div>`;
           return;
         }
         const activeOrder = filtered.find(o => o.id === activeId) || filtered[0];

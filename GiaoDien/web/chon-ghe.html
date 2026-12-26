@@ -67,15 +67,17 @@
 
       <!-- Full-Width Spacious Seat Map -->
       <section class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
           <div class="flex items-center gap-gutter-xs">
             <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">calendar_month</span>
-            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Chọn suất chiếu</span>
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Chọn phim, ngày &amp; suất chiếu</span>
           </div>
-          <label class="tv2-native-input tv2-screening-picker">
-            <span class="sr-only">Suất chiếu</span>
-            <select data-screening></select>
-          </label>
+          <div class="tv2-screening-picker" data-booking-picker>
+            <label class="tv2-native-input tv2-step-select">
+              <span class="tv2-step-label"><span class="tv2-step-badge" aria-hidden="true">3</span> Chọn suất chiếu</span>
+              <select data-screening></select>
+            </label>
+          </div>
         </div>
         <fieldset data-seat-map disabled></fieldset>
       </section>

@@ -1,3 +1,4 @@
+import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, resolve } from 'node:path';
@@ -79,14 +80,18 @@ const mime: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
+  '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.md': 'text/markdown; charset=utf-8'
 };
 
 const compressible = new Set(['.html', '.js', '.css', '.svg', '.md']);
-const longCache = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.woff2', '.ico']);
+const longCache = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg', '.woff2', '.ico', '.mp4', '.webm']);
+const streamMedia = new Set(['.mp4', '.webm']);
 const staticCache = new Map<string, { etag: string; mtimeMs: number; size: number; raw: Buffer; gz: Buffer | null }>();
 
 export async function staticFile(res: ServerResponse, url: URL, req?: IncomingMessage) {
@@ -117,6 +122,41 @@ export async function staticFile(res: ServerResponse, url: URL, req?: IncomingMe
   if (req?.headers['if-none-match'] === etag) {
     res.writeHead(304, { ETag: etag, 'Cache-Control': cacheControl });
     res.end();
+    return;
+  }
+
+  if (streamMedia.has(ext)) {
+    const range = req?.headers.range;
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (m) {
+        const start = m[1] ? Number(m[1]) : 0;
+        const end = m[2] ? Math.min(Number(m[2]), info.size - 1) : info.size - 1;
+        if (start >= info.size || start > end) {
+          res.writeHead(416, { 'Content-Range': `bytes */${info.size}` });
+          res.end();
+          return;
+        }
+        res.writeHead(206, {
+          'Content-Type': type,
+          'Content-Range': `bytes ${start}-${end}/${info.size}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': String(end - start + 1),
+          'Cache-Control': cacheControl,
+          ETag: etag
+        });
+        createReadStream(localPath, { start, end }).pipe(res);
+        return;
+      }
+    }
+    res.writeHead(200, {
+      'Content-Type': type,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(info.size),
+      'Cache-Control': cacheControl,
+      ETag: etag
+    });
+    createReadStream(localPath).pipe(res);
     return;
   }
 

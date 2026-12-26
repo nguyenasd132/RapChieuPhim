@@ -38,12 +38,13 @@ export class CustomerRepository {
   listScreenings(actor: string, exchange: string | null) {
     return queryRows(`SELECT l.ma_suat AS id,l.ma_phim AS "movieId",f.slug,l.ten_phim AS film,l.ten_rap AS cinema,
       l.ten_phong AS room,l.dinh_dang AS format,l.gio_bat_dau AS starts,t.object_key AS poster FROM fn_lich_chieu(
-      (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+14) l
+      (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+21) l
       JOIN phim f ON f.ma_phim=l.ma_phim LEFT JOIN tep_tin t ON t.ma_tep=f.ma_tep_poster AND t.cong_khai
       WHERE l.trang_thai='MO_BAN' AND l.gio_bat_dau>now() AND l.ghe_trong>0
+        AND f.deleted_at IS NULL AND f.trang_thai IN ('DANG_CHIEU','SAP_CHIEU')
       AND ($2::bigint IS NULL OR EXISTS(SELECT FROM don_dat_ve d ${screeningJoin} WHERE d.ma_nguoi_dung=$1
         AND d.ma_don=$2 AND d.ma_suat<>l.ma_suat AND s.ma_phim=l.ma_phim AND p.ma_rap=l.ma_rap))
-      ORDER BY l.gio_bat_dau,l.ma_suat LIMIT 180`, [actor, exchange]);
+      ORDER BY l.gio_bat_dau,l.ma_suat LIMIT 600`, [actor, exchange]);
   }
 
   async publicCatalog() {
@@ -51,7 +52,7 @@ export class CustomerRepository {
       queryRows(`SELECT p.ma_phim AS id,p.ten_phim AS title,p.slug,p.the_loai AS genres,p.thoi_luong AS duration,
         p.phan_loai_tuoi AS "ratingAge",p.mo_ta AS description,p.dao_dien AS director,p.dien_vien AS "cast",
         p.diem_danh_gia AS score,p.rating_count AS "ratingCount",p.ngay_khoi_chieu AS "releaseDate",
-        p.trang_thai AS status,p.original_title AS "originalTitle",
+        p.trang_thai AS status,p.original_title AS "originalTitle",p.trailer_url AS "trailerUrl",
         tp.object_key AS poster,tb.object_key AS banner
         FROM phim p
         LEFT JOIN tep_tin tp ON tp.ma_tep=p.ma_tep_poster AND tp.cong_khai
@@ -65,11 +66,12 @@ export class CustomerRepository {
         l.ten_dinh_dang AS "formatName",l.gio_bat_dau AS starts,l.gia_thuong AS "priceStd",
         l.gia_vip AS "priceVip",l.gia_sweetbox AS "priceSweetbox",l.ghe_trong AS "availableSeats",
         t.object_key AS poster
-        FROM fn_lich_chieu((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+14) l
+        FROM fn_lich_chieu((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+21) l
         JOIN phim f ON f.ma_phim=l.ma_phim
         LEFT JOIN tep_tin t ON t.ma_tep=f.ma_tep_poster AND t.cong_khai
         WHERE l.trang_thai='MO_BAN' AND l.gio_bat_dau>now() AND l.ghe_trong>0
-        ORDER BY l.gio_bat_dau,l.ma_suat LIMIT 240`)
+          AND f.deleted_at IS NULL AND f.trang_thai IN ('DANG_CHIEU','SAP_CHIEU')
+        ORDER BY l.gio_bat_dau,l.ma_suat LIMIT 600`)
     ]);
     return { movies, cinemas, screenings };
   }
